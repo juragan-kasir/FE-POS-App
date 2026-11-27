@@ -44,6 +44,7 @@ import {
 } from "@/routes";
 import RegisterRequiredDialog from "@/components/organism/RegisterRequiredDialog";
 import { UnsavedChangesProvider } from "@/contexts/UnsavedChangesContext";
+import TenantBlockedOverlay from "@/components/organism/TenantBlockedOverlay";
 
 // Global lazy components
 const SupportComponent = React.lazy(() => import("@/components/organism/Support"));
@@ -83,6 +84,7 @@ const RootLayout = () => (
       <RouteProgress />
       <ShortcutHandler />
       <RegisterRequiredDialog />
+      <TenantBlockedOverlay />
       <DeferredSentry />
       <UnsavedChangesProvider>
         <RouteErrorBoundary isFullScreen>
