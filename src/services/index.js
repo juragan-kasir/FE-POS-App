@@ -1,4 +1,9 @@
 import axios, { AxiosError, CanceledError } from "axios";
+import {
+  isTenantBlockError,
+  tenantBlockFromError,
+  useTenantBlockStore
+} from "@/state/tenant-block";
 import { ENDPOINT } from "@/utils/endpoints";
 import { hasOwn } from "@/lib/safe-lookup";
 import { getToken, getCookie } from "@/utils/cookies";
@@ -136,6 +141,11 @@ const probeSessionState = () => {
       },
       (probeErr) => {
         if (probeErr?.response?.status === 403) {
+          // Tenant/outlet ditangguhkan: token masih sah, jangan akhiri sesi.
+          if (isTenantBlockError(probeErr)) {
+            useTenantBlockStore.getState().setBlock(tenantBlockFromError(probeErr));
+            return;
+          }
           endSession({ reason: SESSION_END_REASON.EXPIRED });
         }
       }
