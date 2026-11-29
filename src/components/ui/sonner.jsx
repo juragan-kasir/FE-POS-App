@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "sonner";
 import { useThemeStore } from "@/state/theme";
 
 const Toaster = ({ ...props }) => {
-  const theme = useThemeStore((s) => s.theme);
+  const theme = useThemeStore((s) => s.resolvedTheme || s.theme);
 
   return (
     <Sonner

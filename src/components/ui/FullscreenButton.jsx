@@ -27,13 +27,13 @@ export default function FullscreenButton() {
       data-slot="fullscreen"
       aria-label={label}
       aria-pressed={active}
-      title={label}
+      title={`${label} (F11)`}
       onClick={() =>
         document.fullscreenElement
           ? void document.exitFullscreen()
           : void document.documentElement.requestFullscreen().catch(() => undefined)
       }
-      className="p-1.5 sm:p-2 rounded-lg border border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+      className="hidden h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:inline-flex">
       {active ? (
         <Minimize2 size={16} className="sm:size-[18px]" />
       ) : (
