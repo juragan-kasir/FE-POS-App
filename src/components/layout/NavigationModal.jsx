@@ -22,7 +22,13 @@ const partitionBySubGroup = (items) => {
   return subs;
 };
 
-const NavigationModal = ({ open, onOpenChange, categories = [], onNavigate }) => {
+const MENU_PROFILE_OPTIONS = [
+  ["small", "Ringkas"],
+  ["medium", "Standar"],
+  ["large", "Lengkap"]
+];
+
+const NavigationModal = ({ open, onOpenChange, categories = [], onNavigate, menuProfile }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -303,6 +309,43 @@ const NavigationModal = ({ open, onOpenChange, categories = [], onNavigate }) =>
             </div>
           )}
         </div>
+
+        {menuProfile && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 px-6 py-2.5 text-xs">
+            <div
+              className="flex items-center gap-2"
+              role="group"
+              aria-label={t("component.navigationModal.menuProfile", {
+                defaultValue: "Tampilan menu"
+              })}>
+              <span className="text-muted-foreground">
+                {t("component.navigationModal.menuProfile", { defaultValue: "Tampilan menu" })}:
+              </span>
+              {MENU_PROFILE_OPTIONS.map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={menuProfile.profile === id}
+                  onClick={() => menuProfile.onChange(id)}
+                  className={`rounded-full border px-2.5 py-1 font-semibold transition-colors ${
+                    menuProfile.profile === id
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-border text-muted-foreground hover:bg-accent"
+                  }`}>
+                  {t(`component.navigationModal.profile.${id}`, { defaultValue: label })}
+                </button>
+              ))}
+            </div>
+            {menuProfile.hiddenCount > 0 && (
+              <span className="text-muted-foreground">
+                {t("component.navigationModal.hiddenByProfile", {
+                  count: menuProfile.hiddenCount,
+                  defaultValue: "{{count}} menu disembunyikan, tetap bisa dicari dengan ⌘K"
+                })}
+              </span>
+            )}
+          </div>
+        )}
 
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-3 border-t border-border/50 bg-muted/20 text-xs text-muted-foreground">

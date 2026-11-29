@@ -10288,5 +10288,10 @@
   "mode.hint.demo": "Demo mode: sample data, not saved to the server.",
   "mode.hint.live": "Live mode: every transaction is saved to your business server.",
   "mode.hint.loading": "Loading business data…",
-  "mode.hint.error": "Business data failed to load."
+  "mode.hint.error": "Business data failed to load.",
+  "component.navigationModal.menuProfile": "Menu view",
+  "component.navigationModal.profile.small": "Compact",
+  "component.navigationModal.profile.medium": "Standard",
+  "component.navigationModal.profile.large": "Full",
+  "component.navigationModal.hiddenByProfile": "{{count}} menus hidden, still searchable with ⌘K"
 }
