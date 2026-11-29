@@ -340,7 +340,7 @@ const DashboardLayout = () => {
   const tips = canOpenCurrent ? matchedKeys?.map((key) => t(key)) : undefined;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="h-screen overflow-hidden bg-background">
       {/* Desktop Sidebar */}
       <div className="hidden desk:block">
         <Sidebar collapsed={sidebarCollapsed} />
@@ -377,7 +377,7 @@ const DashboardLayout = () => {
           onOpenPalette={() => setIsPaletteOpen(true)}
           sidebarCollapsed={sidebarCollapsed}
         />
-        <main className="pt-16 lg:pt-20 lg:pb-6 p-4 lg:p-6">
+        <main className="lg:pb-6 p-4 lg:p-6">
           <SidebarContext.Provider value={sidebarCollapsed}>
             <div
               key={location.pathname}
