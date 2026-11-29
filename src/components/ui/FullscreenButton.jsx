@@ -24,6 +24,7 @@ export default function FullscreenButton() {
   return (
     <button
       type="button"
+      data-slot="fullscreen"
       aria-label={label}
       aria-pressed={active}
       title={label}

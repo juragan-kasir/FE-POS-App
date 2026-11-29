@@ -16,6 +16,7 @@ export default function FontSizeButton({ className = "" }) {
   return (
     <button
       type="button"
+      data-slot="fontsize"
       onClick={() => setFontScale(next)}
       aria-label={label}
       title={label}

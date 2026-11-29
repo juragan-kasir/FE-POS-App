@@ -24,6 +24,7 @@ export default function HeaderSignOut() {
       )}
       <button
         type="button"
+        data-slot="signout"
         aria-label={label}
         title={label}
         onClick={() => setOpen(true)}
