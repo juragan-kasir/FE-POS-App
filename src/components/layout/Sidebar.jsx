@@ -42,6 +42,7 @@ import { endSession, SESSION_END_REASON } from "@/services/session";
 import { Loading } from "@/components/ui/loading";
 import Modal from "@/components/organism/modal";
 import NavigationModal from "./NavigationModal";
+import { countHiddenItems, filterCategoriesByProfile, useMenuProfile } from "@/lib/menu-profile";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import logoImg from "@/assets/logo-sidebar.png";
 import logoImgAvif from "@/assets/logo-sidebar.avif";
@@ -84,7 +85,10 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
 
   const menuItems = useMemo(() => filterMenuByPermission(baseMenu, user), [baseMenu, user]);
 
-  const categories = useMemo(() => {
+  const userKey = user?.id != null ? String(user.id) : user?.userName || null;
+  const [menuProfile, setMenuProfile] = useMenuProfile(userKey);
+
+  const allCategories = useMemo(() => {
     const raw = hasAccessMenu || isSuperAdminRole(user) ? navCategories.super_admin || [] : [];
     let base = raw;
     if (isMenuControlled)
@@ -95,6 +99,12 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
     // the canonical permissions (independent of roleType/accessMenu).
     return withCanonicalLocationItems(base, { canAdministerTenants, canManageStores });
   }, [hasAccessMenu, isMenuControlled, user, canAdministerTenants, canManageStores]);
+
+  // Profil menu hanya merapikan tampilan; halaman tetap bisa dicari lewat ⌘K.
+  const categories = useMemo(
+    () => filterCategoriesByProfile(allCategories, menuProfile),
+    [allCategories, menuProfile]
+  );
 
   const directItems = useMemo(() => {
     const items = [];
@@ -508,6 +518,11 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
             // still appear.
             categories={[categories.find((c) => c.id === activeCategory.id) || activeCategory]}
             onNavigate={handleMouseLeave}
+            menuProfile={{
+              profile: menuProfile,
+              onChange: setMenuProfile,
+              hiddenCount: countHiddenItems(allCategories, menuProfile)
+            }}
           />
         )}
       </aside>

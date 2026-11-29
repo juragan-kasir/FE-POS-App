@@ -10288,5 +10288,10 @@
   "mode.hint.demo": "Mode demo: data contoh, tidak tersimpan ke server.",
   "mode.hint.live": "Mode live: semua transaksi tersimpan ke server usaha kamu.",
   "mode.hint.loading": "Sedang memuat data usaha…",
-  "mode.hint.error": "Data usaha gagal dimuat."
+  "mode.hint.error": "Data usaha gagal dimuat.",
+  "component.navigationModal.menuProfile": "Tampilan menu",
+  "component.navigationModal.profile.small": "Ringkas",
+  "component.navigationModal.profile.medium": "Standar",
+  "component.navigationModal.profile.large": "Lengkap",
+  "component.navigationModal.hiddenByProfile": "{{count}} menu disembunyikan, tetap bisa dicari dengan ⌘K"
 }
