@@ -10277,5 +10277,16 @@
   "page.cashier.outletClosed.message": "Di luar jam buka: BISA menampilkan outlet tutup dan pesanan QR ditolak.",
   "page.cashier.outletClosed.nextOpen": "Buka lagi {{time}}.",
   "page.cashier.outletClosed.editHours": "Atur jam buka",
-  "page.location.form.applyHoursToAllDays": "Samakan semua hari dengan {{day}}"
+  "page.location.form.applyHoursToAllDays": "Samakan semua hari dengan {{day}}",
+  "header.closeMenu": "Tutup menu",
+  "header.themeLight": "Tema: terang",
+  "header.themeDark": "Tema: gelap",
+  "header.themeSystem": "Tema: ikuti sistem",
+  "header.shiftOpenSignOut": "Shift kasir di {{outlet}} masih terbuka. Tutup shift dulu supaya kas dan selisihnya tercatat.",
+  "header.signOutAnyway": "Keluar saja",
+  "header.closeShiftFirst": "Tutup shift dulu",
+  "mode.hint.demo": "Mode demo: data contoh, tidak tersimpan ke server.",
+  "mode.hint.live": "Mode live: semua transaksi tersimpan ke server usaha kamu.",
+  "mode.hint.loading": "Sedang memuat data usaha…",
+  "mode.hint.error": "Data usaha gagal dimuat."
 }

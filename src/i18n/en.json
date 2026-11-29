@@ -10076,5 +10076,16 @@
   "page.cashier.outletClosed.message": "Outside opening hours: BISA shows this outlet as closed and QR orders are refused.",
   "page.cashier.outletClosed.nextOpen": "Opens {{time}}.",
   "page.cashier.outletClosed.editHours": "Edit opening hours",
-  "page.location.form.applyHoursToAllDays": "Use {{day}} hours for every day"
+  "page.location.form.applyHoursToAllDays": "Use {{day}} hours for every day",
+  "header.closeMenu": "Close menu",
+  "header.themeLight": "Theme: light",
+  "header.themeDark": "Theme: dark",
+  "header.themeSystem": "Theme: follow system",
+  "header.shiftOpenSignOut": "The cashier shift at {{outlet}} is still open. Close it first so the cash and any difference are recorded.",
+  "header.signOutAnyway": "Sign out anyway",
+  "header.closeShiftFirst": "Close shift first",
+  "mode.hint.demo": "Demo mode: sample data, not saved to the server.",
+  "mode.hint.live": "Live mode: every transaction is saved to your business server.",
+  "mode.hint.loading": "Loading business data…",
+  "mode.hint.error": "Business data failed to load."
 }

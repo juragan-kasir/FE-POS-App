@@ -376,6 +376,7 @@ const DashboardLayout = () => {
           onMenuToggle={handleMobileMenuToggle}
           onOpenPalette={() => setIsPaletteOpen(true)}
           sidebarCollapsed={sidebarCollapsed}
+          menuOpen={mobileSidebarOpen}
         />
         <main className="lg:pb-6 p-4 lg:p-6">
           <SidebarContext.Provider value={sidebarCollapsed}>

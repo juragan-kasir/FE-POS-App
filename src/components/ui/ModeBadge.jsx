@@ -30,7 +30,7 @@ export default function ModeBadge({ mode = "live", compact = false, className = 
     <span
       data-variant={variant}
       {...rest}
-      title={label}
+      title={t(`mode.hint.${variant}`, { defaultValue: label })}
       className={`inline-flex max-w-[12rem] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${VARIANTS[variant]} ${className}`}>
       <Icon size={12} className={variant === "loading" ? "shrink-0 animate-spin" : "shrink-0"} />
       <span className={compact ? "max-w-[7rem] truncate" : "truncate"}>{label}</span>

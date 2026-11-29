@@ -64,7 +64,8 @@ const LoginPage = () => {
     location.state?.openGuide && location.state?.guideContext === "login"
   );
   const { translation, updateTranslation } = translationSelect();
-  const { toggleTheme, theme } = useThemeStore();
+  const { toggleTheme, theme: themePref, resolvedTheme } = useThemeStore();
+  const theme = resolvedTheme || themePref;
   // Perf: hanya satu varian logo yang diunduh (img display:none tetap diunduh).
   const logo =
     theme === "dark"
