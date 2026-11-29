@@ -10293,5 +10293,21 @@
   "component.navigationModal.profile.small": "Ringkas",
   "component.navigationModal.profile.medium": "Standar",
   "component.navigationModal.profile.large": "Lengkap",
-  "component.navigationModal.hiddenByProfile": "{{count}} menu disembunyikan, tetap bisa dicari dengan ⌘K"
+  "component.navigationModal.hiddenByProfile": "{{count}} menu disembunyikan, tetap bisa dicari dengan ⌘K",
+  "header.startHere": "Mulai di sini",
+  "header.startHereTitle": "Siap jualan dalam 6 langkah",
+  "header.startHereDesc": "{{done}} dari {{total}} selesai. Status dihitung otomatis dari data tokomu.",
+  "header.startHereHide": "Sembunyikan, saya sudah paham",
+  "header.setup.outlet.title": "Buat outlet",
+  "header.setup.outlet.hint": "Nama, alamat, jam buka",
+  "header.setup.product.title": "Tambah menu/produk",
+  "header.setup.product.hint": "Minimal satu produk aktif dengan harga",
+  "header.setup.tax.title": "Atur pajak (PPN)",
+  "header.setup.tax.hint": "Pilih PPN atau 0% kalau belum PKP. Tanpa ini transaksi ditolak",
+  "header.setup.payment.title": "Pilih metode bayar",
+  "header.setup.payment.hint": "Tunai, QRIS, transfer",
+  "header.setup.team.title": "Tambah kasir",
+  "header.setup.team.hint": "Akun login untuk karyawan (opsional untuk usaha sendiri)",
+  "header.setup.sale.title": "Transaksi pertama",
+  "header.setup.sale.hint": "Buka kas, lalu jual satu pesanan"
 }

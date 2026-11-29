@@ -23,6 +23,7 @@ test("AppHeader kontrak: kelas bar, urutan slot, aria-label sesuai spesifikasi b
     'data-slot="menu"',
     "<StoreSelector",
     'data-slot="mode"',
+    "<SetupProgressButton",
     "<UserDropdown",
     'data-slot="extra"',
     "<FullscreenButton",

@@ -41,6 +41,7 @@ import FullscreenButton from "@/components/ui/FullscreenButton";
 import FontSizeButton from "@/components/ui/FontSizeButton";
 import ModeBadge from "@/components/ui/ModeBadge";
 import HeaderSignOut from "@/components/layout/HeaderSignOut";
+import SetupProgressButton from "@/components/onboarding/SetupProgressButton";
 
 const StoreSelector = ({ cookie, setCookie }) => {
   const { t } = useTranslation();
@@ -605,6 +606,7 @@ const Header = ({
       <div data-slot="mode" className="hidden md:block">
         <ModeBadge mode="live" compact />
       </div>
+      <SetupProgressButton />
 
       <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
         <UserDropdown />
