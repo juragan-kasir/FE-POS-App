@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "react-query";
-import { LogOut } from "lucide-react";
 import Modal from "@/components/organism/modal";
 import { endSession, SESSION_END_REASON } from "@/services/session";
 import { getCurrentCashRegister } from "@/services/cash-register";
@@ -10,12 +9,12 @@ import { CASH_REGISTER_PATHS } from "@/constants/cashRegister";
 import { useStore } from "@/contexts/StoreContext";
 import { Loading } from "@/components/ui/loading";
 
-// sumber: juragan-kasir header spec v1 — keluar selalu lewat konfirmasi; bila kas
-// kasir masih terbuka, tawarkan "Tutup shift dulu".
-export default function HeaderSignOut() {
+// sumber: juragan-kasir header spec v2 — tombol keluar tidak ada di header; keluar
+// lewat menu user (header) atau sidebar bawah, keduanya memakai konfirmasi ini.
+// Bila kas kasir masih terbuka, tawarkan "Tutup shift dulu".
+export default function SignOutConfirm({ open, onOpenChange }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { activeStoreId, activeStoreName } = useStore() || {};
 
@@ -28,30 +27,22 @@ export default function HeaderSignOut() {
   const register = data?.data?.register || null;
   const shiftOpen = !!register && !register.closedAt && register.status !== "closed";
 
+  // The session boundary revokes, clears (cart included — a shared POS
+  // terminal must not hand the next cashier an unpaid cart) and reloads to
+  // the login page, which shows the logout confirmation.
   const confirm = async () => {
     setIsLoggingOut(true);
     await endSession({ reason: SESSION_END_REASON.LOGOUT, revoke: true });
   };
-
-  const label = t("header.logout");
 
   return (
     <>
       {isLoggingOut && (
         <Loading fullscreen size="lg" label={t("header.loggingOut") || "Logging out..."} />
       )}
-      <button
-        type="button"
-        data-slot="signout"
-        aria-label={label}
-        title={label}
-        onClick={() => setOpen(true)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
-        <LogOut size={16} />
-      </button>
       <Modal
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={onOpenChange}
         type="confirm"
         title={t("header.logoutConfirmTitle")}
         description={
@@ -74,7 +65,7 @@ export default function HeaderSignOut() {
         onSecondary={
           shiftOpen
             ? () => {
-                setOpen(false);
+                onOpenChange(false);
                 navigate(CASH_REGISTER_PATHS.current);
               }
             : undefined
