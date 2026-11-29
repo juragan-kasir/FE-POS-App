@@ -339,8 +339,11 @@ const DashboardLayout = () => {
   useRouteDocumentTitle(location.pathname);
   const tips = canOpenCurrent ? matchedKeys?.map((key) => t(key)) : undefined;
 
+  // Scroll dokumen (bukan kontainer): header sticky top-0 & bayangan scroll
+  // mengikuti window.scrollY. Jangan h-screen overflow-hidden — konten jadi
+  // tidak bisa di-scroll.
   return (
-    <div className="h-screen overflow-hidden bg-background">
+    <div className="min-h-screen bg-background">
       {/* Desktop Sidebar */}
       <div className="hidden desk:block">
         <Sidebar collapsed={sidebarCollapsed} />

@@ -27,20 +27,17 @@ import { translationSelect } from "@/state/translation";
 import { useSocket } from "@/services/socket";
 import { useQueryClient } from "react-query";
 import { axiosInstance } from "@/services";
-import { endSession, SESSION_END_REASON } from "@/services/session";
 import { getUnreadCount } from "@/services/notification";
 import { useTourStore } from "@/state/tour";
 import { useThemeStore } from "@/state/theme";
 import { useThemeEffect } from "@/hooks/useThemeEffect";
-import { Loading } from "@/components/ui/loading";
-import Modal from "@/components/organism/modal";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useStore } from "@/contexts/StoreContext";
 import { useLocations } from "@/queries/useLocations";
 import FullscreenButton from "@/components/ui/FullscreenButton";
 import FontSizeButton from "@/components/ui/FontSizeButton";
 import ModeBadge from "@/components/ui/ModeBadge";
-import HeaderSignOut from "@/components/layout/HeaderSignOut";
+import SignOutConfirm from "@/components/layout/SignOutConfirm";
 import SetupProgressButton from "@/components/onboarding/SetupProgressButton";
 
 const StoreSelector = ({ cookie, setCookie }) => {
@@ -204,7 +201,6 @@ export const UserDropdown = () => {
   const ref = useRef(null);
   const [cookie] = useCookies();
   const [logoutModal, setLogoutModal] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const user = cookie?.user;
   const userName = user?.userName || user?.name || "Admin";
@@ -228,14 +224,11 @@ export const UserDropdown = () => {
     return () => document.removeEventListener("mousedown", handleClick);
   }, []);
 
-  // The session boundary revokes, clears and reloads to the login page, which
-  // shows the logout confirmation.
-  const confirmLogout = async () => {
-    setIsLoggingOut(true);
-    await endSession({ reason: SESSION_END_REASON.LOGOUT, revoke: true });
+  const handleLogout = () => {
+    setOpen(false);
+    setMobileOpen(false);
+    setLogoutModal(true);
   };
-
-  const handleLogout = () => setLogoutModal(true);
 
   const avatarButton = (onClick) => (
     <button
@@ -259,9 +252,6 @@ export const UserDropdown = () => {
     <>
       {/* Desktop: dropdown inline */}
       <div data-tour="header-user" data-slot="user" className="relative hidden md:block" ref={ref}>
-        {isLoggingOut && (
-          <Loading fullscreen size="lg" label={t("header.loggingOut") || "Logging out..."} />
-        )}
         <button
           type="button"
           onClick={() => setOpen(!open)}
@@ -411,15 +401,7 @@ export const UserDropdown = () => {
         </Dialog>
       </div>
 
-      <Modal
-        open={logoutModal}
-        onOpenChange={setLogoutModal}
-        type="confirm"
-        title={t("header.logoutConfirmTitle")}
-        description={t("header.logoutConfirmDesc")}
-        confirmText={t("header.logoutYes")}
-        onConfirm={confirmLogout}
-      />
+      <SignOutConfirm open={logoutModal} onOpenChange={setLogoutModal} />
     </>
   );
 };
@@ -609,8 +591,6 @@ const Header = ({
       <SetupProgressButton />
 
       <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
-        <UserDropdown />
-
         <div data-slot="extra" className="flex items-center gap-1 sm:gap-1.5">
           <button
             type="button"
@@ -681,7 +661,8 @@ const Header = ({
           <ThemeIcon size={16} />
         </button>
 
-        <HeaderSignOut />
+        {/* Menu user selalu paling kanan; keluar ada di dalamnya (dan di sidebar bawah). */}
+        <UserDropdown />
       </div>
     </header>
   );

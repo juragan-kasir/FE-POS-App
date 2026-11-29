@@ -38,9 +38,7 @@ import { useStoreManagePermission } from "@/hooks/useStoreManagePermission";
 import { useTenantManagePermission } from "@/hooks/useTenantManagePermission";
 import { canOpenMenu } from "@/utils/pageAccess";
 import { canonicalLocationNavItems, withCanonicalLocationItems } from "@/lib/canonical-nav";
-import { endSession, SESSION_END_REASON } from "@/services/session";
-import { Loading } from "@/components/ui/loading";
-import Modal from "@/components/organism/modal";
+import SignOutConfirm from "./SignOutConfirm";
 import NavigationModal from "./NavigationModal";
 import { countHiddenItems, filterCategoriesByProfile, useMenuProfile } from "@/lib/menu-profile";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
@@ -61,7 +59,6 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
   const [isHovered, setIsHovered] = useState(false);
 
   const [logoutModal, setLogoutModal] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [navModalOpen, setNavModalOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState(null);
 
@@ -156,14 +153,6 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
   const handleSupportClick = useCallback(() => {
     navigate("/support");
   }, [navigate]);
-
-  // The session boundary revokes, clears (cart included — a shared POS
-  // terminal must not hand the next cashier an unpaid cart) and reloads to
-  // the login page, which shows the logout confirmation.
-  const confirmLogout = async () => {
-    setIsLoggingOut(true);
-    await endSession({ reason: SESSION_END_REASON.LOGOUT, revoke: true });
-  };
 
   const handleLogout = () => setLogoutModal(true);
 
@@ -347,10 +336,6 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
               ? `${expandWidthClass} px-3 shadow-xl shadow-black/5`
               : "w-16 px-1.5 shadow-sm"
           }`}>
-        {isLoggingOut && (
-          <Loading fullscreen size="lg" label={t("header.loggingOut") || "Logging out..."} />
-        )}
-
         {/* Brand */}
         <div
           className={`mb-5 flex items-center overflow-hidden
@@ -499,15 +484,7 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
           </div>
         </div>
 
-        <Modal
-          open={logoutModal}
-          onOpenChange={setLogoutModal}
-          type="confirm"
-          title={t("header.logoutConfirmTitle")}
-          description={t("header.logoutConfirmDesc")}
-          confirmText={t("header.logoutYes")}
-          onConfirm={confirmLogout}
-        />
+        <SignOutConfirm open={logoutModal} onOpenChange={setLogoutModal} />
 
         {activeCategory && (
           <NavigationModal

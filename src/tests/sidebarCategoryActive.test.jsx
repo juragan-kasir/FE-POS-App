@@ -22,6 +22,8 @@ jest.mock("react-cookie", () => ({
 }));
 jest.mock("@/hooks/useUserSession", () => ({ useUserSession: () => mockUser }));
 jest.mock("@/assets/logo-sidebar.png", () => "logo.png");
+// Konfirmasi keluar (cek kas shift) bukan subjek tes ini.
+jest.mock("@/components/layout/SignOutConfirm", () => () => null);
 
 import Sidebar from "@/components/layout/Sidebar";
 
