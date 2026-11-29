@@ -10092,5 +10092,21 @@
   "component.navigationModal.profile.small": "Compact",
   "component.navigationModal.profile.medium": "Standard",
   "component.navigationModal.profile.large": "Full",
-  "component.navigationModal.hiddenByProfile": "{{count}} menus hidden, still searchable with ⌘K"
+  "component.navigationModal.hiddenByProfile": "{{count}} menus hidden, still searchable with ⌘K",
+  "header.startHere": "Start here",
+  "header.startHereTitle": "Ready to sell in 6 steps",
+  "header.startHereDesc": "{{done}} of {{total}} done. Progress is worked out from your store data.",
+  "header.startHereHide": "Hide, I've got it",
+  "header.setup.outlet.title": "Create an outlet",
+  "header.setup.outlet.hint": "Name, address, opening hours",
+  "header.setup.product.title": "Add menu items",
+  "header.setup.product.hint": "At least one active product with a price",
+  "header.setup.tax.title": "Set up tax (VAT)",
+  "header.setup.tax.hint": "Choose VAT or 0% if not VAT-registered. Sales are refused without it",
+  "header.setup.payment.title": "Pick payment methods",
+  "header.setup.payment.hint": "Cash, QRIS, transfer",
+  "header.setup.team.title": "Add a cashier",
+  "header.setup.team.hint": "Login accounts for staff (optional if you run it alone)",
+  "header.setup.sale.title": "First sale",
+  "header.setup.sale.hint": "Open the cash drawer, then sell one order"
 }
