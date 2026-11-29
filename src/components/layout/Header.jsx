@@ -79,7 +79,9 @@ const StoreSelector = ({ cookie, setCookie }) => {
   // One store: nothing to switch between ("Semua Toko" would be the same).
   if (locations.length === 1) {
     return (
-      <div className="flex items-center gap-1.5 md:gap-2 px-2 md:px-3 py-1.5 rounded-lg border border-border bg-muted/50 text-sm max-w-[160px] md:max-w-[200px]">
+      <div
+        data-slot="outlet"
+        className="flex items-center gap-1.5 md:gap-2 px-2 md:px-3 py-1.5 rounded-lg border border-border bg-muted/50 text-sm max-w-[160px] md:max-w-[200px]">
         <Building2 size={16} className="text-primary shrink-0" />
         <span className="truncate font-medium text-foreground hidden sm:inline">
           {locations[0].name || locations[0].storeName}
@@ -100,6 +102,7 @@ const StoreSelector = ({ cookie, setCookie }) => {
       <button
         type="button"
         onClick={() => setOpen(!open)}
+        data-slot="outlet"
         className="flex items-center gap-1.5 md:gap-2 px-2 md:px-3 py-1.5 rounded-lg border border-border bg-muted/50 hover:bg-accent transition-colors text-sm max-w-[160px] md:max-w-[200px]">
         <Building2 size={16} className="text-primary shrink-0" />
         <span className="truncate font-medium text-foreground hidden sm:inline">{storeName}</span>
@@ -240,7 +243,7 @@ export const UserDropdown = () => {
   return (
     <>
       {/* Desktop: dropdown inline */}
-      <div data-tour="header-user" className="relative hidden md:block" ref={ref}>
+      <div data-tour="header-user" data-slot="user" className="relative hidden md:block" ref={ref}>
         {isLoggingOut && (
           <Loading fullscreen size="lg" label={t("header.loggingOut") || "Logging out..."} />
         )}
@@ -525,6 +528,7 @@ const Header = ({ onMenuToggle, onOpenPalette, sidebarCollapsed, extraActions })
           <button
             type="button"
             aria-label={t("header.openMenu")}
+            data-slot="menu"
             onClick={onMenuToggle}
             className="desk:hidden p-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
             <Menu size={20} />
@@ -545,8 +549,10 @@ const Header = ({ onMenuToggle, onOpenPalette, sidebarCollapsed, extraActions })
 
         {/* Right */}
         <div className="flex items-center gap-1 sm:gap-2">
-          {extraActions}
-          <ModeBadge mode="live" compact className="hidden md:inline-flex" />
+          <div data-slot="extra" className="contents">
+            {extraActions}
+          </div>
+          <ModeBadge mode="live" compact className="hidden md:inline-flex" data-slot="mode" />
           {/* Mobile Search */}
           <button
             type="button"
@@ -579,6 +585,7 @@ const Header = ({ onMenuToggle, onOpenPalette, sidebarCollapsed, extraActions })
           <button
             type="button"
             data-tour="header-theme"
+            data-slot="theme"
             aria-label={t("header.toggleTheme")}
             onClick={toggleTheme}
             className="hidden md:block p-1.5 sm:p-2 rounded-lg border border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">

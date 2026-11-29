@@ -11,7 +11,7 @@ const VARIANTS = {
 
 const ICONS = { demo: FlaskConical, live: CircleDot, loading: Loader2, error: AlertTriangle };
 
-export default function ModeBadge({ mode = "live", compact = false, className = "" }) {
+export default function ModeBadge({ mode = "live", compact = false, className = "", ...rest }) {
   const { t } = useTranslation();
   const variant = VARIANTS[mode] ? mode : "live";
   const Icon = ICONS[variant];
@@ -29,6 +29,7 @@ export default function ModeBadge({ mode = "live", compact = false, className = 
   return (
     <span
       data-variant={variant}
+      {...rest}
       title={label}
       className={`inline-flex max-w-[12rem] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${VARIANTS[variant]} ${className}`}>
       <Icon size={12} className={variant === "loading" ? "shrink-0 animate-spin" : "shrink-0"} />
