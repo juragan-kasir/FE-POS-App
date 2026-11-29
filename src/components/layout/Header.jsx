@@ -35,6 +35,10 @@ import Modal from "@/components/organism/modal";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useStore } from "@/contexts/StoreContext";
 import { useLocations } from "@/queries/useLocations";
+import FullscreenButton from "@/components/ui/FullscreenButton";
+import FontSizeButton from "@/components/ui/FontSizeButton";
+import ModeBadge from "@/components/ui/ModeBadge";
+import HeaderSignOut from "@/components/layout/HeaderSignOut";
 
 const StoreSelector = ({ cookie, setCookie }) => {
   const { t } = useTranslation();
@@ -494,7 +498,7 @@ const globalPages = [
   "/edit-discount"
 ];
 
-const Header = ({ onMenuToggle, onOpenPalette, sidebarCollapsed }) => {
+const Header = ({ onMenuToggle, onOpenPalette, sidebarCollapsed, extraActions }) => {
   const { t } = useTranslation();
   const { translation, updateTranslation } = translationSelect();
   const navigate = useNavigate();
@@ -504,6 +508,7 @@ const Header = ({ onMenuToggle, onOpenPalette, sidebarCollapsed }) => {
   useThemeEffect();
   const location = useLocation();
   const isGlobalPage = globalPages.some((p) => location.pathname.startsWith(p));
+  const [cookie, setCookie] = useCookies();
 
   const toggleTheme = () => toggleThemeStore();
 
@@ -513,9 +518,8 @@ const Header = ({ onMenuToggle, onOpenPalette, sidebarCollapsed }) => {
   ];
 
   return (
-    <header
-      className={`fixed top-0 right-0 z-40 bg-background/80 backdrop-blur-md border-b border-border transition-[left] duration-300 ${sidebarCollapsed ? "desk:left-16" : "desk:left-64"} left-0`}>
-      <div className="flex items-center justify-between px-4 lg:px-6 py-3 gap-4">
+    <header className="sticky top-0 z-40 h-16 bg-card/95 backdrop-blur-md border-b border-border">
+      <div className="flex h-full items-center justify-between px-4 lg:px-6 gap-4">
         {/* Left */}
         <div className="flex items-center gap-3 flex-1">
           <button
@@ -525,6 +529,7 @@ const Header = ({ onMenuToggle, onOpenPalette, sidebarCollapsed }) => {
             className="desk:hidden p-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
             <Menu size={20} />
           </button>
+          <StoreSelector cookie={cookie} setCookie={setCookie} />
           <button
             type="button"
             data-tour="header-search"
@@ -540,6 +545,8 @@ const Header = ({ onMenuToggle, onOpenPalette, sidebarCollapsed }) => {
 
         {/* Right */}
         <div className="flex items-center gap-1 sm:gap-2">
+          {extraActions}
+          <ModeBadge mode="live" compact className="hidden md:inline-flex" />
           {/* Mobile Search */}
           <button
             type="button"
@@ -574,7 +581,7 @@ const Header = ({ onMenuToggle, onOpenPalette, sidebarCollapsed }) => {
             data-tour="header-theme"
             aria-label={t("header.toggleTheme")}
             onClick={toggleTheme}
-            className="hidden md:block p-1.5 sm:p-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+            className="hidden md:block p-1.5 sm:p-2 rounded-lg border border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
             <Sun size={16} className="hidden dark:block sm:size-[18px]" />
             <Moon size={16} className="block dark:hidden sm:size-[18px]" />
           </button>
@@ -589,6 +596,10 @@ const Header = ({ onMenuToggle, onOpenPalette, sidebarCollapsed }) => {
             title={t("guide.dashboard.startTour")}>
             <LifeBuoy size={16} className="sm:size-[18px]" />
           </button>
+
+          <FullscreenButton />
+          <FontSizeButton />
+          <HeaderSignOut />
 
           {/* Notifications */}
           <NotificationBell />
