@@ -14,18 +14,13 @@ import {
   Users,
   Smartphone,
   Loader2,
-  AlertCircle,
   Wallet,
-  RotateCcw,
   Search,
-  Plus,
-  UserPlus,
-  ShoppingBag
+  Plus
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Combobox } from "@/components/ui/combobox";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { quoteOrder, createOrder, getOrderById } from "@/services/order";
 import {
   checkoutAttempts,
@@ -44,8 +39,7 @@ import { getTableAvailability, getTablesWithActiveOrders } from "@/services/tabl
 import {
   findPaymentOption,
   paymentTypeIdPayload,
-  REFERENCE_REQUIRED_METHODS,
-  MAX_REFERENCE_LENGTH
+  REFERENCE_REQUIRED_METHODS
 } from "@/utils/payment";
 import { safeGet } from "@/lib/safe-lookup";
 import { buildOrderItemsPayload, parsePriceChangedError } from "@/utils/orderPayload";
@@ -58,7 +52,14 @@ import { isRegisterRequiredError } from "@/state/registerRequired";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { Input } from "@/components/ui/input";
 import { quickCashAmounts } from "../quickCash";
-import OpenBillButton from "./OpenBillButton";
+import CheckoutOrderSummary from "./CheckoutOrderSummary";
+import CheckoutOrderTypeSection from "./CheckoutOrderTypeSection";
+import CheckoutPaymentMethods from "./CheckoutPaymentMethods";
+import CheckoutCashSection from "./CheckoutCashSection";
+import CheckoutDiscardDialog from "./CheckoutDiscardDialog";
+import CheckoutAddCustomerDialog from "./CheckoutAddCustomerDialog";
+import CheckoutFooter from "./CheckoutFooter";
+import CheckoutReferenceField from "./CheckoutReferenceField";
 
 // The customer/discount dropdowns render in a fixed-position portal anchored
 // to their input's rect — always below it, with no bounds check. On a
@@ -1077,57 +1078,17 @@ const CheckoutModal = ({
   // for card/transfer/other and on the QRIS confirmation step for QRIS and
   // e-wallet, whose reference exists only once the customer has paid.
   const renderReferenceField = () => (
-    <div className="space-y-1">
-      <label htmlFor="checkout-payment-reference" className="text-sm font-medium">
-        {t(
-          isOtherMethod
-            ? "page.cashier.collectPayment.reference.otherLabel"
-            : "page.cashier.collectPayment.reference.label"
-        )}
-      </label>
-      <input
-        id="checkout-payment-reference"
-        value={referenceInput}
-        maxLength={MAX_REFERENCE_LENGTH}
-        autoComplete="off"
-        placeholder={t(
-          isOtherMethod
-            ? "page.cashier.collectPayment.reference.otherPlaceholder"
-            : "page.cashier.collectPayment.reference.placeholder"
-        )}
-        onChange={(e) => {
-          setReferenceInput(e.target.value);
-          setReferenceRefused(false);
-          setReferenceDuplicate(false);
-        }}
-        aria-invalid={referenceRefused || undefined}
-        aria-describedby="checkout-payment-reference-hint"
-        className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
-      />
-      {referenceRefused ? (
-        <p
-          id="checkout-payment-reference-hint"
-          role="alert"
-          className="flex items-start gap-1.5 text-sm text-destructive">
-          <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-          {t(
-            referenceDuplicate
-              ? "page.cashier.collectPayment.reference.duplicate"
-              : isOtherMethod
-                ? "page.cashier.collectPayment.reference.otherRequired"
-                : "page.cashier.collectPayment.reference.required"
-          )}
-        </p>
-      ) : (
-        <p id="checkout-payment-reference-hint" className="text-xs text-muted-foreground">
-          {t(
-            isOtherMethod
-              ? "page.cashier.collectPayment.reference.otherHint"
-              : "page.cashier.collectPayment.reference.hint"
-          )}
-        </p>
-      )}
-    </div>
+    <CheckoutReferenceField
+      isOtherMethod={isOtherMethod}
+      value={referenceInput}
+      onChange={(v) => {
+        setReferenceInput(v);
+        setReferenceRefused(false);
+        setReferenceDuplicate(false);
+      }}
+      refused={referenceRefused}
+      duplicate={referenceDuplicate}
+    />
   );
 
   const formatPrice = (value) => {
@@ -1217,249 +1178,38 @@ const CheckoutModal = ({
         </div>
 
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
-          {items.length > 0 && (
-            <div className="overflow-hidden rounded-xl border border-border/40 bg-background">
-              <div className="flex items-center justify-between border-b border-border/40 px-4 py-2.5">
-                <span className="flex items-center gap-1.5 text-sm font-semibold">
-                  <ShoppingBag size={14} className="text-muted-foreground" aria-hidden="true" />
-                  {t("page.cashier.checkoutItemsTitle")}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {t("page.cashier.checkoutItemsCount", { count: items.length })}
-                </span>
-              </div>
-              <ul className="max-h-36 divide-y divide-border/30 overflow-y-auto">
-                {items.map((item, index) => {
-                  const lineTotal =
-                    Number(item.totalPrice) || Number(item.price) * Number(item.count) || 0;
-                  return (
-                    <li
-                      key={item.cartKey || item.idProduct || index}
-                      className="flex items-start justify-between gap-3 px-4 py-2">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-foreground">
-                          {item.nameProduct}
-                        </p>
-                        {item.variantName && (
-                          <p className="truncate text-xs text-muted-foreground">
-                            {item.variantName}
-                          </p>
-                        )}
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <p className="text-sm font-medium tabular-nums text-foreground">
-                          Rp {formatPrice(lineTotal)}
-                        </p>
-                        <p className="text-xs text-muted-foreground">×{item.count}</p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
+          <CheckoutOrderSummary
+            items={items}
+            formatPrice={formatPrice}
+            quote={quote}
+            quotedSubtotal={quotedSubtotal}
+            taxAmount={taxAmount}
+            orderDiscount={orderDiscount}
+            pointsDiscount={pointsDiscount}
+            matchedTier={matchedTier}
+            selectedDiscount={selectedDiscount}
+            total={total}
+            quoteFailed={quoteFailed}
+            priceChangePending={priceChangePending}
+            quoteErrorMessage={quoteErrorMessage}
+            refetchQuote={refetchQuote}
+            quoteCurrent={quoteCurrent}
+          />
 
-          <div className="bg-muted/40 rounded-xl p-4 border border-border/40 space-y-1.5">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">{t("page.cashier.subtotal")}</span>
-              <span className="font-medium tabular-nums">
-                {quote ? `Rp ${formatPrice(quotedSubtotal)}` : "…"}
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">
-                {t("page.cashier.tax")}
-                {quote ? ` (${Math.round(Number(quote.taxRate) || 0)}%)` : ""}
-              </span>
-              <span className="font-medium tabular-nums">
-                {quote ? `Rp ${formatPrice(taxAmount)}` : "…"}
-              </span>
-            </div>
-            {orderDiscount > 0 && (
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                  <Percent size={12} aria-hidden="true" />
-                  {quote.discountSource === "tier"
-                    ? `${t("page.cashier.quote.tierDiscount")}${matchedTier?.name ? ` · ${matchedTier.name}` : ""}`
-                    : quote.discountSource === "campaign"
-                      ? t("page.cashier.quote.campaignDiscount")
-                      : selectedDiscount?.nameDiscount ||
-                        selectedDiscount?.name ||
-                        t("page.cashier.discount")}
-                </span>
-                <span className="font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
-                  -Rp {formatPrice(orderDiscount)}
-                </span>
-              </div>
-            )}
-            {pointsDiscount > 0 && (
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-violet-600 dark:text-violet-400">
-                  {t("page.cashier.quote.pointsDiscount")}
-                </span>
-                <span className="font-medium text-violet-600 dark:text-violet-400 tabular-nums">
-                  -Rp {formatPrice(pointsDiscount)}
-                </span>
-              </div>
-            )}
-            <div className="border-t border-border/40 pt-1.5 mt-1.5">
-              <div className="flex items-center justify-between">
-                <span className="font-bold">{t("page.cashier.total")}</span>
-                <span className="font-bold text-lg text-primary tabular-nums">
-                  {quote ? `Rp ${formatPrice(total)}` : "…"}
-                </span>
-              </div>
-              {quoteFailed ? (
-                <div
-                  role="alert"
-                  className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-                  {priceChangePending ? (
-                    // P1: the quote itself reported PRICE_CHANGED — resending
-                    // the same prices would fail again, so the apply-prices
-                    // panel below is the recovery path, not Recalculate.
-                    <span className="flex-1">
-                      {t("page.cashier.priceChanged.title", "Prices changed")}
-                    </span>
-                  ) : (
-                    <>
-                      <span className="flex-1">{quoteErrorMessage}</span>
-                      <button
-                        type="button"
-                        onClick={() => refetchQuote()}
-                        className="font-semibold underline underline-offset-2">
-                        {t("page.cashier.quote.retry")}
-                      </button>
-                    </>
-                  )}
-                </div>
-              ) : (
-                !quoteCurrent &&
-                items.length > 0 && (
-                  <p
-                    className="mt-1 text-xs text-muted-foreground"
-                    data-testid="checkout-quote-pending">
-                    {t("page.cashier.quote.updating")}
-                  </p>
-                )
-              )}
-            </div>
-          </div>
-
-          <div>
-            <p
-              id="checkout-order-type"
-              className="block text-sm font-medium mb-2 text-muted-foreground">
-              {t("page.cashier.modal.orderType")}
-            </p>
-            <div role="group" aria-labelledby="checkout-order-type" className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setOrderType("dine-in");
-                  setSelectedTable(null);
-                }}
-                className={`flex-1 p-3 rounded-xl border text-sm font-medium transition-all ${
-                  orderType === "dine-in"
-                    ? "border-primary bg-primary/10 shadow-sm"
-                    : "border-border/50 bg-card/50 hover:border-border"
-                }`}>
-                {t("page.cashier.modal.dineIn")}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setOrderType("take-away");
-                  setSelectedTable(null);
-                }}
-                className={`flex-1 p-3 rounded-xl border text-sm font-medium transition-all ${
-                  orderType === "take-away"
-                    ? "border-primary bg-primary/10 shadow-sm"
-                    : "border-border/50 bg-card/50 hover:border-border"
-                }`}>
-                {t("page.cashier.modal.takeAway")}
-              </button>
-            </div>
-            {orderType === "dine-in" && (
-              <div className="mt-2 space-y-2">
-                <div className="flex items-start gap-2">
-                  <div className="w-[38%] shrink-0">
-                    <label
-                      htmlFor="checkout-modal-guests"
-                      className="block text-xs font-medium text-muted-foreground mb-1">
-                      {t("page.cashier.guests", "Jumlah orang")}
-                    </label>
-                    <div className="flex items-center gap-1.5 rounded-lg border border-border/60 bg-background px-2.5 focus-within:border-primary">
-                      <Users size={14} className="text-muted-foreground shrink-0" />
-                      <input
-                        id="checkout-modal-guests"
-                        type="number"
-                        min="1"
-                        value={partySize}
-                        onChange={(e) => setPartySize(e.target.value)}
-                        placeholder="0"
-                        className="w-full py-2 text-sm outline-none bg-transparent"
-                      />
-                    </div>
-                  </div>
-                  <div className="flex-1">
-                    <label
-                      htmlFor="checkout-modal-table"
-                      className="block text-xs font-medium text-muted-foreground mb-1">
-                      {t("page.cashier.modal.table", "Pilih Meja")}{" "}
-                      <span className="font-normal">({t("common.optional")})</span>
-                    </label>
-                    <Combobox
-                      id="checkout-modal-table"
-                      options={[
-                        { value: "", label: t("page.cashier.noTable") },
-                        ...allTables.map((tbl) => {
-                          const hasActiveOrder = tableIdsWithActiveOrders.has(tbl.id);
-                          const isAvailable = tbl.status === "available" && !hasActiveOrder;
-                          const statusKey = hasActiveOrder ? "occupied" : tbl.status || "available";
-                          const statusLabel = t(`page.table.status.${statusKey}`, statusKey);
-                          return {
-                            value: String(tbl.id),
-                            label: `${tbl.name} (${t("page.cashier.capacity", "Kapasitas")}: ${tbl.capacity}) — ${statusLabel}`,
-                            disabled: !isAvailable || !canResolveTableSafety
-                          };
-                        })
-                      ]}
-                      value={String(selectedTable?.id || "")}
-                      loading={!canResolveTableSafety}
-                      onChange={(v) => {
-                        const tbl = allTables.find(
-                          (tb) =>
-                            String(tb.id) === v &&
-                            tb.status === "available" &&
-                            !tableIdsWithActiveOrders.has(tb.id)
-                        );
-                        setSelectedTable(tbl || null);
-                      }}
-                      placeholder={t("page.cashier.selectTable", "Pilih Meja")}
-                      searchPlaceholder={t("common.search.table")}
-                    />
-                    {occupancyError && (
-                      <p className="mt-1 text-xs text-destructive flex items-center gap-1">
-                        <AlertCircle size={12} />
-                        {t(
-                          "page.cashier.tableOccupancyError",
-                          "Gagal memuat status meja, mohon coba lagi"
-                        )}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                {partySizeNum > 0 && canResolveTableSafety && availableTables.length === 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    {t(
-                      "page.cashier.guestsNoTable",
-                      "Tidak ada meja kosong untuk jumlah orang tersebut"
-                    )}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
+          <CheckoutOrderTypeSection
+            orderType={orderType}
+            setOrderType={setOrderType}
+            setSelectedTable={setSelectedTable}
+            selectedTable={selectedTable}
+            partySize={partySize}
+            setPartySize={setPartySize}
+            allTables={allTables}
+            tableIdsWithActiveOrders={tableIdsWithActiveOrders}
+            canResolveTableSafety={canResolveTableSafety}
+            occupancyError={occupancyError}
+            availableTables={availableTables}
+            partySizeNum={partySizeNum}
+          />
 
           {/* Who is buying and what comes off the bill come before payment:
               the total the cashier collects is the one after them. */}
@@ -1789,618 +1539,102 @@ const CheckoutModal = ({
             </div>
           )}
 
-          <div>
-            <p
-              id="checkout-payment-method"
-              className="block text-sm font-medium mb-2 text-muted-foreground">
-              {t("page.cashier.paymentMethod")}
-            </p>
-            <div
-              role="group"
-              aria-labelledby="checkout-payment-method"
-              className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {paymentMethods.length === 0 ? (
-                <p className="col-span-full text-sm text-muted-foreground text-center py-3">
-                  {t("page.cashier.noPaymentMethods")}
-                </p>
-              ) : (
-                paymentMethods.map((method) => {
-                  const Icon = method.icon;
-                  const isSelected = selectedPaymentKey === method.key;
-                  return (
-                    <button
-                      type="button"
-                      key={method.key}
-                      onClick={() => {
-                        setSelectedPaymentKey(method.key);
-                        setReferenceRefused(false);
-                        setReferenceDuplicate(false);
-                        clearPendingQris();
-                      }}
-                      className={`relative flex flex-col items-center gap-1.5 p-3 rounded-xl border transition-all duration-200 ${
-                        isSelected
-                          ? "border-primary bg-primary/10 shadow-sm shadow-primary/10 scale-[1.02]"
-                          : "border-border/50 bg-card/50 hover:border-border hover:bg-accent/50"
-                      }`}>
-                      <div
-                        className={`w-9 h-9 rounded-lg flex items-center justify-center bg-gradient-to-br ${method.color} shadow-sm`}>
-                        <Icon size={16} className="text-white" />
-                      </div>
-                      <span
-                        className={`text-xs font-medium ${
-                          isSelected ? "text-primary" : "text-muted-foreground"
-                        }`}>
-                        {method.label}
-                      </span>
-                      {isSelected && (
-                        <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-primary flex items-center justify-center shadow-lg">
-                          <Check size={10} className="text-primary-foreground" />
-                        </div>
-                      )}
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </div>
+          <CheckoutPaymentMethods
+            paymentMethods={paymentMethods}
+            selectedPaymentKey={selectedPaymentKey}
+            onSelect={(key) => {
+              setSelectedPaymentKey(key);
+              setReferenceRefused(false);
+              setReferenceDuplicate(false);
+              clearPendingQris();
+            }}
+          />
 
           {needsReference && !isQrisPayment && renderReferenceField()}
 
           {paymentMethod === "cash" && (
-            <div className="bg-muted/30 rounded-xl p-4 border border-border/40 space-y-3">
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="checkout-cash-amount"
-                  className="text-sm font-medium text-muted-foreground">
-                  {t("page.cashier.cashAmount")}
-                </label>
-                <button
-                  type="button"
-                  onClick={applyFullPayment}
-                  className="flex items-center gap-1 text-xs font-medium text-primary hover:text-primary/80 transition-colors">
-                  <RotateCcw size={12} />
-                  {t("page.cashier.roundUp")}
-                </button>
-              </div>
-              <div className="relative">
-                <input
-                  id="checkout-cash-amount"
-                  ref={cashInputRef}
-                  type="text"
-                  value={cashAmount ? `Rp ${Number(cashAmount).toLocaleString("id-ID")}` : ""}
-                  onChange={(e) => {
-                    setCashAmount(e.target.value.replace(/[^0-9]/g, ""));
-                    setFullPayment(false);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key !== "Enter") return;
-                    if (e.nativeEvent?.isComposing || e.isComposing) return;
-                    if (paymentMethod !== "cash") return;
-                    if (!canSubmit || mutation.isLoading || isSubmittingRef.current) return;
-                    e.preventDefault();
-                    handleSubmit();
-                  }}
-                  placeholder="Rp 0"
-                  className="w-full h-12 px-4 text-lg font-bold rounded-xl bg-accent/50 border border-border/60 outline-none focus:border-primary/50 transition-colors text-right"
-                  inputMode="numeric"
-                />
-              </div>
-              {cashAmountNum > 0 && remainingTotal > 0 && cashAmountNum < remainingTotal && (
-                <div className="flex items-center gap-1.5 text-xs text-destructive bg-destructive/5 rounded-lg px-3 py-2">
-                  <AlertCircle size={12} />
-                  {t("page.cashier.insufficientCash")}
-                </div>
-              )}
-              {cashAmountNum >= remainingTotal && (
-                <div className="flex items-center justify-between text-sm bg-emerald-500/5 rounded-lg px-3 py-2">
-                  <span className="text-emerald-500 font-medium">{t("page.cashier.change")}</span>
-                  <span className="font-bold text-emerald-500">Rp {formatPrice(change)}</span>
-                </div>
-              )}
-              {!fullPayment && (
-                <div className="flex flex-wrap gap-1.5">
-                  {total > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCashAmount(String(total));
-                        setFullPayment(false);
-                      }}
-                      className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-primary/10 text-primary border border-primary/30 hover:bg-primary/15 transition-all">
-                      {t("page.cashier.exactCash")}
-                    </button>
-                  )}
-                  {quickAmounts.map((amt) => (
-                    <button
-                      key={amt}
-                      type="button"
-                      onClick={() => {
-                        setCashAmount(String(amt));
-                        setFullPayment(false);
-                      }}
-                      className="px-3 py-1.5 text-xs font-medium rounded-lg bg-accent/50 border border-border/50 hover:bg-accent hover:border-border transition-all">
-                      Rp {formatPrice(amt)}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <CheckoutCashSection
+              cashInputRef={cashInputRef}
+              cashAmount={cashAmount}
+              setCashAmount={setCashAmount}
+              setFullPayment={setFullPayment}
+              applyFullPayment={applyFullPayment}
+              paymentMethod={paymentMethod}
+              canSubmit={canSubmit}
+              mutationLoading={mutation.isLoading}
+              isSubmittingRef={isSubmittingRef}
+              handleSubmit={handleSubmit}
+              cashAmountNum={cashAmountNum}
+              remainingTotal={remainingTotal}
+              change={change}
+              fullPayment={fullPayment}
+              total={total}
+              quickAmounts={quickAmounts}
+              formatPrice={formatPrice}
+            />
           )}
         </div>
 
-        {closeConfirmOpen && (
-          <Dialog open onOpenChange={(open) => !open && setCloseConfirmOpen(false)}>
-            <DialogContent className="max-w-md p-0" withX={false}>
-              <div className="p-5 space-y-2">
-                <DialogTitle className="font-semibold">
-                  {t("page.cashier.checkoutDiscardTitle")}
-                </DialogTitle>
-                <DialogDescription>{t("page.cashier.checkoutDiscardDesc")}</DialogDescription>
-                {qrisPending && (
-                  <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
-                    {t("page.cashier.checkoutDiscardQris")}
-                  </p>
-                )}
-              </div>
-              <div className="flex flex-col-reverse gap-2 px-5 pb-5 sm:flex-row sm:justify-end">
-                <Button variant="outline" onClick={() => setCloseConfirmOpen(false)}>
-                  {t("page.cashier.keepEditing")}
-                </Button>
-                <Button variant="destructive" onClick={discardCheckout}>
-                  {t("page.cashier.discardCheckout")}
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-        )}
+        <CheckoutDiscardDialog
+          open={closeConfirmOpen}
+          onClose={() => setCloseConfirmOpen(false)}
+          qrisPending={qrisPending}
+          onDiscard={discardCheckout}
+        />
 
         {/* F9-04: a second, independent Dialog for the add-customer
             sub-flow — Radix supports these stacked, and closes only the
             topmost one on Escape, matching the prior "closes whichever
             layer is on top" behavior of the manual handler this replaced. */}
-        {addCustomerOpen && (
-          <Dialog open onOpenChange={(open) => !open && setAddCustomerOpen(false)}>
-            <DialogContent className="max-w-md p-0 overflow-y-auto" withX={false}>
-              <div className="flex items-center justify-between px-5 py-4 border-b border-border/50">
-                <div className="flex items-center gap-2">
-                  <UserPlus size={18} className="text-primary" />
-                  <DialogTitle className="font-semibold">
-                    {t("page.cashier.addCustomerTitle")}
-                  </DialogTitle>
-                </div>
-                <button
-                  type="button"
-                  aria-label={t("common.close")}
-                  onClick={() => setAddCustomerOpen(false)}
-                  className="p-1 rounded-lg hover:bg-accent transition-colors">
-                  <X size={16} />
-                </button>
-              </div>
-              <div className="p-5">
-                <div className="mb-3">
-                  <label
-                    htmlFor="checkout-modal-add-customer-name"
-                    className="block text-sm font-medium mb-1.5 text-muted-foreground">
-                    {t("page.cashier.addCustomerName")}
-                  </label>
-                  <Input
-                    id="checkout-modal-add-customer-name"
-                    unstyled
-                    type="text"
-                    value={newCustomerName}
-                    onChange={(e) => setNewCustomerName(e.target.value)}
-                    placeholder={t("page.cashier.addCustomerName")}
-                    className="w-full h-10 px-4 text-sm rounded-xl bg-accent/50 border border-border/60 outline-none focus:border-primary/50 transition-colors"
-                    autoFocus
-                    maxLength={FIELD_LIMITS.PERSON_NAME}
-                  />
-                </div>
-                <div className="mb-3">
-                  <label
-                    htmlFor="checkout-modal-add-customer-phone"
-                    className="block text-sm font-medium mb-1.5 text-muted-foreground">
-                    {t("page.cashier.addCustomerPhone")}
-                  </label>
-                  <Input
-                    id="checkout-modal-add-customer-phone"
-                    unstyled
-                    type="text"
-                    value={newCustomerPhone}
-                    onChange={(e) =>
-                      setNewCustomerPhone(e.target.value.replace(/\D/g, "").slice(0, 14))
-                    }
-                    placeholder={t("page.cashier.addCustomerPhone")}
-                    className="w-full h-10 px-4 text-sm rounded-xl bg-accent/50 border border-border/60 outline-none focus:border-primary/50 transition-colors"
-                    inputMode="numeric"
-                    maxLength={FIELD_LIMITS.PHONE}
-                  />
-                  <p className="text-xs text-muted-foreground mt-1">{t("common.phoneHint")}</p>
-                </div>
-                <div>
-                  <p
-                    id="checkout-new-customer-tier"
-                    className="block text-sm font-medium mb-1.5 text-muted-foreground">
-                    {t("page.cashier.addCustomerMemberTier")}
-                  </p>
-                  <div
-                    role="group"
-                    aria-labelledby="checkout-new-customer-tier"
-                    className="grid grid-cols-2 gap-2">
-                    {memberTiers.length === 0 ? (
-                      <div className="col-span-2 text-sm text-muted-foreground bg-accent/30 rounded-xl px-3 py-2">
-                        {t("page.cashier.addCustomerNoTier")}
-                      </div>
-                    ) : (
-                      memberTiers.map((tier) => {
-                        const isSelected = selectedTier?.id === tier.id;
-                        return (
-                          <button
-                            type="button"
-                            key={tier.id}
-                            onClick={() => setSelectedTier(isSelected ? null : tier)}
-                            className={`text-left p-3 rounded-xl border transition-all ${
-                              isSelected
-                                ? "border-primary bg-primary/10 shadow-sm"
-                                : "border-border/50 bg-accent/30 hover:border-border hover:bg-accent/50"
-                            }`}>
-                            <div className="flex items-center gap-2">
-                              <div
-                                className="w-2.5 h-2.5 rounded-full shrink-0"
-                                style={{ backgroundColor: tier.color || "#f59e0b" }}
-                              />
-                              <span className="text-sm font-semibold">{tier.name}</span>
-                            </div>
-                            <span className="text-xs text-muted-foreground mt-1 block">
-                              {tier.discountPercent > 0
-                                ? `${tier.discountPercent}% ${t("page.cashier.discount")}`
-                                : "-"}
-                            </span>
-                            {isSelected &&
-                              (Array.isArray(tier.benefits)
-                                ? tier.benefits
-                                : (tier.benefits || "").split("\n").filter(Boolean)
-                              ).length > 0 && (
-                                <div className="mt-2 pt-2 border-t border-border/40 space-y-1">
-                                  {(Array.isArray(tier.benefits)
-                                    ? tier.benefits
-                                    : (tier.benefits || "").split("\n").filter(Boolean)
-                                  ).map((b, i) => (
-                                    <div key={i} className="flex items-start gap-1.5">
-                                      <Check
-                                        size={10}
-                                        className="text-emerald-500 mt-0.5 shrink-0"
-                                      />
-                                      <span className="text-xs text-muted-foreground">{b}</span>
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                          </button>
-                        );
-                      })
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div className="flex gap-2 px-5 py-4 border-t border-border/50 bg-muted/20">
-                <Button
-                  variant="outline"
-                  onClick={() => setAddCustomerOpen(false)}
-                  className="flex-1">
-                  {t("page.cashier.addCustomerCancel")}
-                </Button>
-                <Button
-                  variant="success"
-                  onClick={handleAddCustomer}
-                  disabled={!newCustomerName.trim() || addCustomerMutation.isLoading}
-                  disabledReason={
-                    addCustomerMutation.isLoading
-                      ? undefined
-                      : t("page.cashier.disabledReason.enterCustomerName")
-                  }
-                  className="flex-1">
-                  {addCustomerMutation.isLoading ? (
-                    <Loader2 size={16} className="animate-spin" />
-                  ) : (
-                    <UserPlus size={16} />
-                  )}
-                  {t("page.cashier.addCustomerSave")}
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-        )}
+        <CheckoutAddCustomerDialog
+          open={addCustomerOpen}
+          onClose={() => setAddCustomerOpen(false)}
+          name={newCustomerName}
+          setName={setNewCustomerName}
+          phone={newCustomerPhone}
+          setPhone={setNewCustomerPhone}
+          memberTiers={memberTiers}
+          selectedTier={selectedTier}
+          setSelectedTier={setSelectedTier}
+          onSave={handleAddCustomer}
+          saving={addCustomerMutation.isLoading}
+        />
 
-        <div className="border-t border-border/50 p-4 shrink-0 space-y-2">
-          {/* Payment sits at the bottom of the form now, so the amount to
-              collect stays in view here while the cash is typed. */}
-          <div
-            className="flex items-baseline justify-between gap-3"
-            data-testid="checkout-footer-total">
-            <span className="text-sm font-medium text-muted-foreground">
-              {t("page.cashier.total")}
-            </span>
-            <span className="text-xl font-bold text-primary tabular-nums">
-              {quote ? `Rp ${formatPrice(total)}` : "…"}
-            </span>
-          </div>
-          {priceChange && (
-            <div
-              data-testid="price-change-panel"
-              role={priceChange.applied ? "status" : "alert"}
-              aria-live={priceChange.applied ? "polite" : "assertive"}
-              className={`rounded-xl border p-3 space-y-2 ${
-                priceChange.applied
-                  ? "border-emerald-500/30 bg-emerald-500/5"
-                  : "border-amber-500/40 bg-amber-500/10"
-              }`}>
-              <div className="flex items-start gap-2">
-                {priceChange.applied ? (
-                  <Check
-                    size={16}
-                    className="mt-0.5 shrink-0 text-emerald-600"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <AlertCircle
-                    size={16}
-                    className="mt-0.5 shrink-0 text-amber-600"
-                    aria-hidden="true"
-                  />
-                )}
-                <div className="space-y-0.5">
-                  <p className="text-sm font-semibold text-foreground">
-                    {priceChange.applied
-                      ? t("page.cashier.priceChanged.appliedTitle", "Prices updated")
-                      : t("page.cashier.priceChanged.title", "Prices changed")}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {priceChange.applied
-                      ? t(
-                          "page.cashier.priceChanged.appliedDesc",
-                          "Review the new total, then confirm payment again."
-                        )
-                      : t(
-                          "page.cashier.priceChanged.desc",
-                          "This order was not created. The prices below changed at this outlet. Apply the updated prices and review the total before confirming payment again."
-                        )}
-                  </p>
-                </div>
-              </div>
-              <ul className="space-y-1">
-                {priceChange.items.map((entry) => (
-                  <li key={entry.index} className="flex items-start justify-between gap-2 text-xs">
-                    <span className="min-w-0 break-words text-foreground">
-                      {entry.name ||
-                        t("page.cashier.priceChanged.unmatched", "Item no longer in cart")}
-                      {entry.variantName ? ` (${entry.variantName})` : ""}
-                    </span>
-                    <span className="shrink-0 tabular-nums">
-                      <span className="text-muted-foreground line-through">
-                        Rp {formatPrice(entry.expectedPrice)}
-                      </span>
-                      <span className="mx-1 text-muted-foreground" aria-hidden="true">
-                        →
-                      </span>
-                      <span className="sr-only">{t("page.cashier.priceChanged.now", "now")} </span>
-                      <span className="font-semibold text-foreground">
-                        Rp {formatPrice(entry.currentPrice)}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              {!priceChange.applied && (
-                <Button
-                  type="button"
-                  variant="draft"
-                  onClick={handleApplyServerPrices}
-                  className="w-full h-11 rounded-xl font-semibold text-sm">
-                  <RotateCcw size={16} aria-hidden="true" />
-                  {t("page.cashier.priceChanged.apply", "Apply updated prices")}
-                </Button>
-              )}
-            </div>
-          )}
-          {attemptBlocking && (
-            <div
-              role="alert"
-              data-testid="checkout-attempt-panel"
-              data-attempt-status={attemptStatus}
-              className="flex flex-col gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
-              <div className="flex items-start gap-2">
-                <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <div className="flex-1 space-y-1">
-                  {attemptStatus === ATTEMPT_STATUS.UNKNOWN && (
-                    <>
-                      {attempt?.reason === "unconfirmed" ? (
-                        <>
-                          <p className="font-semibold">
-                            {t("page.cashier.attempt.unconfirmedTitle")}
-                          </p>
-                          <p>{t("page.cashier.attempt.unconfirmedBody")}</p>
-                          {attempt?.serverMessage && (
-                            <p data-testid="checkout-attempt-server-message">
-                              {t("page.cashier.attempt.serverMessage")}: {attempt.serverMessage}
-                            </p>
-                          )}
-                        </>
-                      ) : (
-                        <>
-                          <p className="font-semibold">{t("page.cashier.attempt.unknownTitle")}</p>
-                          <p>{t("page.cashier.attempt.unknownBody")}</p>
-                        </>
-                      )}
-                      {Number.isInteger(attempt?.payload?.expectedTotal) && (
-                        <p data-testid="checkout-attempt-total">
-                          {t("page.cashier.attempt.originalTotal")}: Rp{" "}
-                          {formatPrice(attempt.payload.expectedTotal)}
-                        </p>
-                      )}
-                    </>
-                  )}
-                  {attemptStatus === ATTEMPT_STATUS.IN_FLIGHT && (
-                    <p className="font-semibold">{t("page.cashier.attempt.inFlight")}</p>
-                  )}
-                  {(attemptStatus === ATTEMPT_STATUS.CONFLICT ||
-                    attemptStatus === ATTEMPT_STATUS.RECORDED) &&
-                    (recordedOrder?.id ? (
-                      <>
-                        <p className="font-semibold">{t("page.cashier.attempt.recordedTitle")}</p>
-                        <p data-testid="checkout-attempt-order">
-                          {recordedOrder.orderNumber || `#${recordedOrder.id}`}
-                          {Number.isFinite(recordedOrder.totalPrice)
-                            ? ` · Rp ${formatPrice(recordedOrder.totalPrice)}`
-                            : ""}
-                        </p>
-                        <p>{t("page.cashier.attempt.recordedBody")}</p>
-                      </>
-                    ) : (
-                      <>
-                        <p className="font-semibold">{t("page.cashier.attempt.conflictTitle")}</p>
-                        <p>{t("page.cashier.attempt.conflictBody")}</p>
-                      </>
-                    ))}
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {attemptStatus === ATTEMPT_STATUS.UNKNOWN && attempt?.payload && (
-                  <Button
-                    size="sm"
-                    variant="success"
-                    onClick={handleRetryAttempt}
-                    disabled={mutation.isLoading}>
-                    {t("page.cashier.attempt.retrySame")}
-                  </Button>
-                )}
-                {recordedOrder?.id &&
-                  (attemptStatus === ATTEMPT_STATUS.CONFLICT ||
-                    attemptStatus === ATTEMPT_STATUS.RECORDED) && (
-                    <Button
-                      size="sm"
-                      variant="success"
-                      onClick={handleOpenRecordedOrder}
-                      loading={recovering}>
-                      {t("page.cashier.attempt.openRecorded")}
-                    </Button>
-                  )}
-                {(attemptStatus === ATTEMPT_STATUS.UNKNOWN ||
-                  (attemptStatus === ATTEMPT_STATUS.CONFLICT && !recordedOrder?.id)) && (
-                  <Button
-                    size="sm"
-                    variant="danger"
-                    onClick={handleDiscardAttempt}
-                    disabled={mutation.isLoading}>
-                    {confirmDiscard
-                      ? t("page.cashier.attempt.discardConfirm")
-                      : t("page.cashier.attempt.discard")}
-                  </Button>
-                )}
-              </div>
-            </div>
-          )}
-          {qrisInvalidated && !qrisPending && (
-            <div
-              role="alert"
-              data-testid="qris-invalidated"
-              className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-xs text-destructive">
-              <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span>
-                {t(
-                  "page.cashier.qris.invalidated",
-                  "QRIS dibatalkan karena checkout berubah. QR di layar pelanggan tidak berlaku — mulai QRIS lagi."
-                )}
-              </span>
-            </div>
-          )}
-          {qrisPending && isQrisPayment ? (
-            <>
-              <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 text-sm dark:bg-amber-900/20 dark:border-amber-800/50">
-                <Wallet
-                  size={16}
-                  className="text-amber-600 dark:text-amber-400 mt-0.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="font-semibold text-amber-800 dark:text-amber-300">
-                    {t("page.cashier.qris.manualTitle", "Pembayaran manual")}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {t(
-                      "page.cashier.qris.manualDesc",
-                      "Minta pelanggan membayar, lalu masukkan nomor referensi setelah dana diterima."
-                    )}
-                  </p>
-                  <p className="mt-1.5 flex items-start gap-1 text-xs font-medium text-amber-700 dark:text-amber-400">
-                    <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                    {t(
-                      "page.cashier.qris.confirmWarning",
-                      "Jangan konfirmasi sebelum dana benar-benar diterima."
-                    )}
-                  </p>
-                </div>
-              </div>
-              {renderReferenceField()}
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  onClick={clearPendingQris}
-                  className="flex-1 h-12 rounded-xl">
-                  {t("page.cashier.cancel", "Batal")}
-                </Button>
-                <Button
-                  variant="success"
-                  onClick={handleQrisConfirm}
-                  disabled={mutation.isLoading || referenceTrimmed === ""}
-                  disabledReason={
-                    mutation.isLoading
-                      ? undefined
-                      : t("page.cashier.collectPayment.reference.required")
-                  }
-                  className="flex-[2] h-12 rounded-xl font-semibold text-sm">
-                  {mutation.isLoading ? (
-                    <Loader2 size={16} className="animate-spin" />
-                  ) : (
-                    <Check size={16} />
-                  )}
-                  {mutation.isLoading
-                    ? t("page.cashier.processing")
-                    : t("page.cashier.qris.confirmReceived", "Konfirmasi Pembayaran Diterima")}
-                </Button>
-              </div>
-            </>
-          ) : (
-            <Button
-              variant="success"
-              onClick={handleSubmit}
-              disabled={!canSubmit || mutation.isLoading}
-              disabledReason={mutation.isLoading ? undefined : submitBlockedReason}
-              className="w-full h-12 rounded-xl font-semibold text-sm relative overflow-hidden group/btn">
-              <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary to-primary/90 opacity-90 group-hover/btn:opacity-100 transition-opacity" />
-              <span className="relative flex items-center justify-center gap-2">
-                {mutation.isLoading ? (
-                  <Loader2 size={16} className="animate-spin" />
-                ) : (
-                  <Check size={16} />
-                )}
-                {mutation.isLoading
-                  ? t("page.cashier.processing")
-                  : t("page.cashier.confirmPayment")}
-              </span>
-            </Button>
-          )}
-          {canSaveOpenBill && (
-            <OpenBillButton
-              store={store}
-              items={items}
-              table={selectedTable}
-              cashierId={cashierId}
-              cashierName={cashierName}
-              hasDiscount={hasOrderDiscount}
-              onSaved={onBillSaved}
-            />
-          )}
-        </div>
+        <CheckoutFooter
+          total={total}
+          quote={quote}
+          formatPrice={formatPrice}
+          priceChange={priceChange}
+          onApplyServerPrices={handleApplyServerPrices}
+          attemptBlocking={attemptBlocking}
+          attemptStatus={attemptStatus}
+          attempt={attempt}
+          recordedOrder={recordedOrder}
+          mutationLoading={mutation.isLoading}
+          onRetryAttempt={handleRetryAttempt}
+          onOpenRecordedOrder={handleOpenRecordedOrder}
+          recovering={recovering}
+          onDiscardAttempt={handleDiscardAttempt}
+          confirmDiscard={confirmDiscard}
+          qrisInvalidated={qrisInvalidated}
+          qrisPending={qrisPending}
+          isQrisPayment={isQrisPayment}
+          renderReferenceField={renderReferenceField}
+          onClearPendingQris={clearPendingQris}
+          onQrisConfirm={handleQrisConfirm}
+          referenceTrimmed={referenceTrimmed}
+          canSubmit={canSubmit}
+          submitBlockedReason={submitBlockedReason}
+          onSubmit={handleSubmit}
+          canSaveOpenBill={canSaveOpenBill}
+          store={store}
+          items={items}
+          selectedTable={selectedTable}
+          cashierId={cashierId}
+          cashierName={cashierName}
+          hasOrderDiscount={hasOrderDiscount}
+          onBillSaved={onBillSaved}
+        />
       </DialogContent>
       <MemberSearchModal
         open={isMemberSearchOpen}
