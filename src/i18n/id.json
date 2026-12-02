@@ -1701,6 +1701,7 @@
   "page.product.table.stock": "Stok",
   "page.product.table.stockFromItem": "Ikut item persediaan",
   "page.product.table.stockFromRecipe": "Ikut bahan resep",
+  "page.product.table.recipeMissing": "Resep belum ada",
   "page.product.table.available": "Ketersediaan",
   "page.product.table.estimationTime": "Est. Waktu",
   "page.product.table.status": "Status",

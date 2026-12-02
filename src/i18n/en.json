@@ -1703,6 +1703,7 @@
   "page.product.table.stock": "Stock",
   "page.product.table.stockFromItem": "From inventory item",
   "page.product.table.stockFromRecipe": "From recipe ingredients",
+  "page.product.table.recipeMissing": "No recipe yet",
   "page.product.table.available": "Available",
   "page.product.table.estimationTime": "Est. Time",
   "page.product.table.status": "Status",

@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { usePageParam, useSearchParam } from "@/hooks/usePageParam";
 import { useGlobalStoreFilter } from "@/hooks/useGlobalStoreFilter";
+import { useStore } from "@/contexts/StoreContext";
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useCookies } from "react-cookie";
@@ -24,8 +25,10 @@ import {
   getAllProductTable,
   deleteProduct,
   downloadProductTemplate,
-  downloadProductExcel
+  downloadProductExcel,
+  getRecipeAvailability
 } from "@/services/product";
+import { missingRecipeProductIds } from "@/lib/recipe-availability";
 import { getAllCategoryActive } from "@/services/category";
 import NoStore from "@/components/ui/NoStore";
 import { Button } from "@/components/ui/button";
@@ -53,6 +56,7 @@ const ProductList = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [cookie] = useCookies();
+  const { activeStoreId } = useStore();
   const [searchParams] = useSearchParams();
   const [page, setPage] = usePageParam();
   const [limit, setLimit] = useState(12);
@@ -129,10 +133,21 @@ const ProductList = () => {
 
   const categories = categoriesData?.data || [];
 
+  const recipeStore = effectiveLocation || (isSuperAdmin ? "" : String(activeStoreId || ""));
+  const { data: recipeAvailability } = useQuery(
+    ["recipe-availability", recipeStore],
+    () => getRecipeAvailability({ location: recipeStore }),
+    { enabled: !!recipeStore, staleTime: 60000 }
+  );
+
   const products = data?.data || data?.products || [];
   const total = data?.total || data?.pagination?.total || 0;
   const totalPages = data?.pagination?.totalPages || Math.ceil(total / limit) || 1;
   const stats = data?.stats || { total: 0, active: 0, nonActive: 0, draft: 0 };
+  const missingRecipeIds = useMemo(
+    () => missingRecipeProductIds(products, recipeAvailability),
+    [products, recipeAvailability]
+  );
 
   const handleDelete = (id) => {
     setDeleteTarget(id);
@@ -242,6 +257,11 @@ const ProductList = () => {
         <div>
           <p className="font-medium text-foreground text-sm">{product.nameProduct}</p>
           <p className="text-xs text-muted-foreground font-mono">{product.sku || "-"}</p>
+          {missingRecipeIds.has(Number(product.id ?? product._id)) && (
+            <span className="mt-1 inline-flex items-center rounded-full border border-amber-200 bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+              {t("page.product.table.recipeMissing")}
+            </span>
+          )}
         </div>
       )
     },
