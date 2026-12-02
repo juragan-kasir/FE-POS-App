@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { getOrdersByStore, updateOrderStatus } from "@/services/order";
 import { readSeenIds, writeSeenIds } from "@/lib/session-seen";
+import { useAttentionAlert } from "@/hooks/useAttentionAlert";
 
 const P = "page.cashier.qrAlert";
 
@@ -43,6 +44,8 @@ const IncomingQrOrderAlert = ({ store, actor }) => {
     [pending, seen]
   );
   const order = queue[0];
+
+  useAttentionAlert(order?.id ?? null, t(`${P}.attentionTitle`));
 
   const markSeen = (id) => {
     setConfirmReject(false);
