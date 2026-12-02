@@ -63,7 +63,7 @@ const PromoTargetingTab = ({
           />
           {!isStoreReady && (
             <p className="text-xs text-muted-foreground">
-              {t("page.bundle.form.storeSection.desc")}
+              {t("page.promo.form.storeSection.desc")}
             </p>
           )}
         </div>

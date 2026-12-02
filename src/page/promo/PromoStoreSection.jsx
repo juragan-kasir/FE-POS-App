@@ -23,10 +23,10 @@ const PromoStoreSection = ({ storeScope }) => {
           </div>
           <div>
             <h3 className="text-base font-semibold text-white">
-              {t("page.bundle.form.storeSection.title")}
+              {t("page.promo.form.storeSection.title")}
             </h3>
             <p className="text-xs text-white/80 mt-0.5">
-              {t("page.bundle.form.storeSection.desc")}
+              {t("page.promo.form.storeSection.desc")}
             </p>
           </div>
         </div>
@@ -39,10 +39,10 @@ const PromoStoreSection = ({ storeScope }) => {
           isSuperAdmin={true}
           user={{ store: null }}
           t={t}
-          title={t("page.bundle.form.storeSection.title")}
-          description={t("page.bundle.form.storeSection.desc")}
-          noStoreLabel={t("page.bundle.form.storeSection.noStore")}
-          addStoreLabel={t("page.bundle.form.storeSection.addStore")}
+          title={t("page.promo.form.storeSection.title")}
+          description={t("page.promo.form.storeSection.desc")}
+          noStoreLabel={t("page.promo.form.storeSection.noStore")}
+          addStoreLabel={t("page.promo.form.storeSection.addStore")}
           storeInfoLabel={t("page.bundle.form.storeInfo")}
           allStores={storeScope.allStores}
           onAllStoresChange={storeScope.handleAllStoresChange}
