@@ -23,3 +23,5 @@
 - [tests] Several tests read source files as text (`index.html`, `App.jsx`, layouts); grep `src/tests` for the exact line before changing it, because lint and build will not catch the break. (2026-11-08)
 - [i18n] `ready` from `useTranslation` can be true before the locale file arrives (seen at 143 ms against a 2.5 s fetch); use `isLocaleLoaded(language)` when raw keys must never show. (2026-11-08)
 - [tooling] A second worktree directory (`.worktrees-fe/`, next to `.worktrees/`) must be added to `.gitignore` *and* Jest `modulePathIgnorePatterns` together — one without the other breaks `npm test` (haste map) or stages embedded gitlinks into the commit. (2026-11-07)
+- [tests] AGENTS §12 "tests off by default" overrides the TDD skill — write only tests the owner explicitly approved (here: the pure-helper unit test), and skip extra component tests. (2026-12-02)
+- [promo] `maxDiscount` 0 means "no cap"; `campaignToFormValues` maps 0→null and clearing the field stores 0, so preview/apply logic must treat 0 as unset, not as a zero ceiling. (2026-12-02)

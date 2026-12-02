@@ -6,6 +6,7 @@ import { FormDescription } from "@/components/ui/form";
 import { Combobox } from "@/components/ui/combobox";
 import { formatIDR, parseIDR } from "./promoForm";
 import { usePromoTypeFlags } from "./usePromoTypeFlags";
+import PromoPreviewCard from "./PromoPreviewCard";
 
 const MONEY_INPUT_CLASS = "h-10 text-right";
 
@@ -14,6 +15,7 @@ const PromoDiscountTab = ({ idPrefix, form, onDiscountTypeChange }) => {
   const { isBirthday, isFreeItem, isPercentage, isSpendGet, isBuyXGetY, isManual } =
     usePromoTypeFlags(form);
   const showDiscountSettings = !isManual;
+  const watchedDiscountType = form.watch("discountType");
   const watchedDiscountValue = form.watch("discountValue");
   const watchedMaxDiscount = form.watch("maxDiscount");
   const watchedMinPurchase = form.watch("minPurchase");
@@ -39,7 +41,7 @@ const PromoDiscountTab = ({ idPrefix, form, onDiscountTypeChange }) => {
                   { value: "fixed", label: t("page.promo.ui.fixedAmount") },
                   { value: "free_item", label: t("page.promo.ui.freeItem") }
                 ]}
-                value={form.watch("discountType")}
+                value={watchedDiscountType}
                 onChange={onDiscountTypeChange}
                 disabled={isBirthday}
                 placeholder={t("page.discount.form.typePlaceholder")}
@@ -122,6 +124,12 @@ const PromoDiscountTab = ({ idPrefix, form, onDiscountTypeChange }) => {
               </div>
             )}
           </div>
+          <PromoPreviewCard
+            discountType={watchedDiscountType}
+            discountValue={watchedDiscountValue}
+            maxDiscount={watchedMaxDiscount}
+            minPurchase={watchedMinPurchase}
+          />
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">{t("page.promo.ui.aManualCampaignNeedsNo")}</p>
