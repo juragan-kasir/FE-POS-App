@@ -7,6 +7,8 @@
 // Returns Map<productId, { portions, limitingIngredients: [{ id, name }] }>.
 // A recipe product absent from the server's list has no active recipe at
 // this outlet: 0 portions (the sale would be refused).
+import { usesRecipeMode } from "@/lib/inventory-mode";
+
 const round4 = (n) => Math.round(n * 10000) / 10000;
 
 export const remainingRecipePortions = (availability, cart = []) => {
@@ -57,4 +59,19 @@ export const recipePortionsFor = (product, portionsById, loaded) => {
     return null;
   }
   return portionsById.get(Number(product.id)) || { portions: 0, limitingIngredients: [] };
+};
+
+// Recipe-mode products sold at an outlet but with no active recipe there:
+// the cashier would refuse the sale. Absent from the availability list means
+// no recipe, so the product list can warn before the owner hits that wall.
+export const missingRecipeProductIds = (products = [], availability) => {
+  const missing = new Set();
+  if (!availability) return missing;
+  const withRecipe = new Set((availability.products || []).map((row) => Number(row.productId)));
+  for (const product of products) {
+    if (!usesRecipeMode(product?.inventoryMode)) continue;
+    const id = Number(product.id ?? product._id);
+    if (!withRecipe.has(id)) missing.add(id);
+  }
+  return missing;
 };
