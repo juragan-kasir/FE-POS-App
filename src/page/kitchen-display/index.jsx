@@ -1,5 +1,5 @@
 import { safeGet } from "@/lib/safe-lookup";
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useGlobalStoreFilter } from "@/hooks/useGlobalStoreFilter";
 // import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "react-query";
@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { playNotificationSound } from "@/utils/notificationSound";
+import { useBeepOnNewIds } from "@/hooks/useBeepOnNewIds";
 import {
   Clock,
   ChefHat,
@@ -129,6 +130,8 @@ const KitchenDisplay = () => {
     { enabled: !!storeId || storeId === "", refetchInterval: connected && roomOk ? false : 15000 }
   );
   const orders = data?.data || [];
+  const orderIds = useMemo(() => orders.map((order) => order.id), [orders]);
+  useBeepOnNewIds(orderIds, { enabled: !(connected && roomOk), ready: !isLoading });
 
   useEffect(() => {
     if (!socket) return;
