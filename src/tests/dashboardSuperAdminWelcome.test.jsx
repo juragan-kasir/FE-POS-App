@@ -34,6 +34,11 @@ jest.mock("@/services/expense", () => ({
   getUpcomingPayments: jest.fn(() => Promise.resolve({ data: [] }))
 }));
 jest.mock("@/services/dashboard", () => ({ getSuperAdminDashboard: jest.fn() }));
+// BackupStatusCard (owner only) pulls in the API client; keep it offline.
+jest.mock("@/services/backup", () => ({
+  getDatabaseBackups: jest.fn(() => Promise.resolve({ data: [] })),
+  getBackupSchedule: jest.fn(() => Promise.resolve({ data: null }))
+}));
 jest.mock("@/services/product", () => ({ getAllProductTable: jest.fn() }));
 
 const emptySummary = { revenue: 0, orders: 0, totalMembers: 0, newMembers: 0, growth: {} };

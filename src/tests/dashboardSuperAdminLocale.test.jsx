@@ -56,6 +56,11 @@ jest.mock("@/queries/useLocations", () => ({
 jest.mock("@/services/expense", () => ({
   getUpcomingPayments: jest.fn(() => Promise.resolve({ data: [] }))
 }));
+// BackupStatusCard (owner only) pulls in the API client; keep it offline.
+jest.mock("@/services/backup", () => ({
+  getDatabaseBackups: jest.fn(() => Promise.resolve({ data: [] })),
+  getBackupSchedule: jest.fn(() => Promise.resolve({ data: null }))
+}));
 jest.mock("@/services/product", () => ({
   getAllProductTable: jest.fn(() => Promise.resolve({ stats: { total: 3 } }))
 }));

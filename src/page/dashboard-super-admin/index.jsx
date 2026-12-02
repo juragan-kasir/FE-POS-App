@@ -31,6 +31,9 @@ import { useLocations } from "@/queries/useLocations";
 import PageHeader from "@/components/ui/PageHeader";
 import PosWelcomeModal from "@/components/organism/PosWelcomeModal";
 import { usePosWelcome } from "@/hooks/usePosWelcome";
+import BackupStatusCard from "@/components/dashboard/BackupStatusCard";
+import { useUserSession } from "@/hooks/useUserSession";
+import { hasMenuAccess } from "@/utils/permission";
 
 const PRESETS = ["7d", "30d", "thisMonth", "lastMonth", "all"];
 
@@ -69,6 +72,9 @@ const DashboardSuperAdmin = () => {
   const locale = i18n.language === "en" ? "en-US" : "id-ID";
   const { activeStoreId, setActiveStore } = useStore();
   const navigate = useNavigate();
+  // Owner/super admin lands here (getDashboardHref), not on /dashboard-admin.
+  const user = useUserSession();
+  const canBackup = hasMenuAccess(user, "/backup", ["view"]);
   const [preset, setPreset] = useState("thisMonth");
   const [dateRange, setDateRange] = useState(() => getRange("thisMonth"));
 
@@ -296,6 +302,8 @@ const DashboardSuperAdmin = () => {
           </div>
 
           <ActivitySection activity={d.activity} />
+
+          {canBackup && <BackupStatusCard />}
 
           <div className="flex items-center justify-between px-2 text-xs text-muted-foreground">
             <span>
