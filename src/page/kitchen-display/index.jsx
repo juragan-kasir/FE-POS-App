@@ -1,5 +1,5 @@
 import { safeGet } from "@/lib/safe-lookup";
-import React, { useEffect, useCallback } from "react";
+import React, { useEffect } from "react";
 import { useGlobalStoreFilter } from "@/hooks/useGlobalStoreFilter";
 // import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "react-query";
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { playNotificationSound } from "@/utils/notificationSound";
 import {
   Clock,
   ChefHat,
@@ -129,34 +130,6 @@ const KitchenDisplay = () => {
   );
   const orders = data?.data || [];
 
-  const playNotificationSound = useCallback(() => {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.frequency.value = 800;
-      osc.type = "sine";
-      gain.gain.value = 0.3;
-      osc.start();
-      osc.stop(ctx.currentTime + 0.15);
-      setTimeout(() => {
-        const osc2 = ctx.createOscillator();
-        const gain2 = ctx.createGain();
-        osc2.connect(gain2);
-        gain2.connect(ctx.destination);
-        osc2.frequency.value = 1000;
-        osc2.type = "sine";
-        gain2.gain.value = 0.3;
-        osc2.start();
-        osc2.stop(ctx.currentTime + 0.15);
-      }, 200);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
   useEffect(() => {
     if (!socket) return;
     const handleNewOrder = () => {
@@ -174,7 +147,7 @@ const KitchenDisplay = () => {
       socket.off("order-updated", handleUpdate);
       socket.off("item-status-updated", handleUpdate);
     };
-  }, [socket, queryClient, playNotificationSound]);
+  }, [socket, queryClient]);
 
   const updateMut = useMutation(
     ({ orderId, itemId, status }) => updateOrderItemStatus(orderId, itemId, status),

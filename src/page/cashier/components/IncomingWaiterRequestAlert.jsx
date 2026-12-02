@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "react-query";
@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { getWaiterRequestList } from "@/services/waiterRequest";
 import { safeGet } from "@/lib/safe-lookup";
 import { readSeenIds, writeSeenIds } from "@/lib/session-seen";
+import { useAttentionAlert } from "@/hooks/useAttentionAlert";
 import {
   WAITER_REQUEST_ALERT_LIMIT,
   WAITER_REQUEST_ALERT_MS,
@@ -37,9 +38,15 @@ const IncomingWaiterRequestAlert = ({ store }) => {
   const navigate = useNavigate();
   const pending = usePendingWaiterRequests(store);
   const seen = useRef(readSeenIds(seenKey(store)));
+  const fresh = useMemo(
+    () => pending.filter((request) => !seen.current.has(String(request.id))),
+    [pending]
+  );
+  const latestFreshId = fresh.length ? fresh[fresh.length - 1].id : null;
+
+  useAttentionAlert(latestFreshId, t("page.cashier.waiterAlert.attentionTitle"));
 
   useEffect(() => {
-    const fresh = pending.filter((request) => !seen.current.has(String(request.id)));
     if (fresh.length === 0) return;
     fresh.forEach((request) => {
       const typeKey = safeGet(WAITER_REQUEST_TYPE_LABEL_KEYS, request.type, null);
@@ -55,7 +62,7 @@ const IncomingWaiterRequestAlert = ({ store }) => {
       seen.current.add(String(request.id));
     });
     writeSeenIds(seenKey(store), seen.current);
-  }, [pending, store, navigate, t]);
+  }, [fresh, store, navigate, t]);
 
   return null;
 };

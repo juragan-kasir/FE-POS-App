@@ -25,3 +25,5 @@
 - [tooling] A second worktree directory (`.worktrees-fe/`, next to `.worktrees/`) must be added to `.gitignore` *and* Jest `modulePathIgnorePatterns` together — one without the other breaks `npm test` (haste map) or stages embedded gitlinks into the commit. (2026-11-07)
 - [tests] AGENTS §12 "tests off by default" overrides the TDD skill — write only tests the owner explicitly approved (here: the pure-helper unit test), and skip extra component tests. (2026-12-02)
 - [promo] `maxDiscount` 0 means "no cap"; `campaignToFormValues` maps 0→null and clearing the field stores 0, so preview/apply logic must treat 0 as unset, not as a zero ceiling. (2026-12-02)
+- [alerts] QR-order and waiter-call attention already ship a dialog/toast; layer sound + tab blink via `useAttentionAlert` (beep always, blink only when `document.hidden`, stop on focus); KDS shares `src/utils/notificationSound.js`. (2026-12-02)
+- [routing] `document.title` is owned by `useRouteDocumentTitle`; any temporary title change must capture and restore the original or it leaks after the alert. (2026-12-02)
