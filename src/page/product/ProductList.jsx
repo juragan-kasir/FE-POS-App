@@ -258,7 +258,7 @@ const ProductList = () => {
           <p className="font-medium text-foreground text-sm">{product.nameProduct}</p>
           <p className="text-xs text-muted-foreground font-mono">{product.sku || "-"}</p>
           {missingRecipeIds.has(Number(product.id ?? product._id)) && (
-            <span className="mt-1 inline-flex items-center rounded-full border border-amber-200 bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+            <span className="mt-1 inline-flex items-center rounded-full border border-amber-200 bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
               {t("page.product.table.recipeMissing")}
             </span>
           )}
