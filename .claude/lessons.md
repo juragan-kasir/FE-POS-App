@@ -27,3 +27,4 @@
 - [promo] `maxDiscount` 0 means "no cap"; `campaignToFormValues` maps 0→null and clearing the field stores 0, so preview/apply logic must treat 0 as unset, not as a zero ceiling. (2026-12-02)
 - [alerts] QR-order and waiter-call attention already ship a dialog/toast; layer sound + tab blink via `useAttentionAlert` (beep always, blink only when `document.hidden`, stop on focus); KDS shares `src/utils/notificationSound.js`. (2026-12-02)
 - [routing] `document.title` is owned by `useRouteDocumentTitle`; any temporary title change must capture and restore the original or it leaks after the alert. (2026-12-02)
+- [kds] KDS beep only fired on socket `new-order`; on Vercel (no socket) polling never beeped. Use `useBeepOnNewIds(orderIds, { enabled: !(connected && roomOk), ready: !isLoading })` so polling additions beep, initial load is seeded, and the socket path does not double-beep. (2026-12-02)
