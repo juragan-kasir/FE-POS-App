@@ -38,6 +38,7 @@ import { useUserSession } from "@/hooks/useUserSession";
 import { hasMenuAccess } from "@/utils/permission";
 import DashboardStats from "@/components/dashboard/DashboardStats";
 import DashboardAlerts from "@/components/dashboard/DashboardAlerts";
+import BackupStatusCard from "@/components/dashboard/BackupStatusCard";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import PageHeader from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -115,6 +116,7 @@ const Dashboard = () => {
   const canMembers = hasMenuAccess(user, "/member-list", ["view"]);
   const canPos = hasMenuAccess(user, "/home", ["view"]);
   const canSalesReport = hasMenuAccess(user, "/report/sales", ["view"]);
+  const canBackup = hasMenuAccess(user, "/backup", ["view"]);
 
   const greeting = (() => {
     const h = new Date().getHours();
@@ -536,6 +538,8 @@ const Dashboard = () => {
           </div>
 
           <DashboardStats summaryCards={summaryCards} />
+
+          {canBackup && <BackupStatusCard />}
 
           {/* Quick actions */}
           {quickActions.length > 0 && (

@@ -29,3 +29,4 @@
 - [routing] `document.title` is owned by `useRouteDocumentTitle`; any temporary title change must capture and restore the original or it leaks after the alert. (2026-12-02)
 - [kds] KDS beep only fired on socket `new-order`; on Vercel (no socket) polling never beeped. Use `useBeepOnNewIds(orderIds, { enabled: !(connected && roomOk), ready: !isLoading })` so polling additions beep, initial load is seeded, and the socket path does not double-beep. (2026-12-02)
 - [product] "Resep belum ada" badge: recipe-mode product (`make_to_order`/`hybrid`) absent from `/product/recipe-availability` for the outlet has no recipe. Product list must resolve the outlet as `effectiveLocation || activeStoreId` (non-super-admin) or it never warns. (2026-12-02)
+- [dashboard] Backup status card is gated by `hasMenuAccess(user, "/backup", ["view"])`; reuse `["db-backup-schedule"]` key, and return null on query error so a 403 never renders as "Belum ada backup". (2026-12-02)
