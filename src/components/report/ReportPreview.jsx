@@ -28,7 +28,21 @@ const SAMPLE_NUMBERS = {
   date: ["2026-10-01", "2026-10-02", "2026-10-03"]
 };
 
-const sampleValue = (col, i) => {
+// Cost and profit columns get their own sample so a preview never reads
+// "HPP = Pendapatan = Laba": cost is 55% of the sample revenue, profit the rest.
+const SAMPLE_COST = [706750, 517000, 338250];
+const SAMPLE_PROFIT = SAMPLE_NUMBERS.currency.map((revenue, i) => revenue - SAMPLE_COST[i]);
+const SAMPLE_CURRENCY_BY_KEY = {
+  cost: SAMPLE_COST,
+  totalHpp: SAMPLE_COST,
+  profit: SAMPLE_PROFIT,
+  grossProfit: SAMPLE_PROFIT,
+  netProfit: SAMPLE_PROFIT
+};
+
+export const sampleValue = (col, i) => {
+  if (col.type === "currency" && SAMPLE_CURRENCY_BY_KEY[col.key])
+    return SAMPLE_CURRENCY_BY_KEY[col.key][i];
   if (SAMPLE_NUMBERS[col.type]) return SAMPLE_NUMBERS[col.type][i];
   return (SAMPLE_TEXT[col.key] || ["Item A", "Item B", "Item C"])[i];
 };
