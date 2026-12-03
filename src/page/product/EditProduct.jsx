@@ -835,6 +835,7 @@ const EditProduct = () => {
                         noStoreLabel={t("page.product.add.storeSection.noStore")}
                         addStoreLabel={t("page.product.add.storeSection.addStore")}
                         storeInfoLabel={t("page.product.add.storeInfo")}
+                        allStoresDescription={t("page.product.add.storeSection.allStoresDesc")}
                         allStores={allStores}
                         onAllStoresChange={(val) => {
                           markStoresTouched();

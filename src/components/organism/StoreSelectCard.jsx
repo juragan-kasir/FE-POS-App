@@ -20,6 +20,7 @@ const StoreSelectCard = ({
   t,
   title,
   description,
+  allStoresDescription,
   noStoreLabel,
   addStoreLabel,
   storeInfoLabel,
@@ -165,7 +166,7 @@ const StoreSelectCard = ({
             <div className="flex items-start gap-2 p-3 rounded-lg bg-muted/40 border border-border/50">
               <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground">
-                {t("page.category.form.storeSection.allStoresDesc")}
+                {allStoresDescription ?? t("page.category.form.storeSection.allStoresDesc")}
               </p>
             </div>
           ) : (

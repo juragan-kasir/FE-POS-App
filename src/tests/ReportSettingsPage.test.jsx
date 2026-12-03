@@ -198,7 +198,7 @@ describe("ReportSettingsPage", () => {
       .map((th) => th.textContent);
     expect(headers).toEqual(["Laba Bersih", "Tanggal"]);
     expect(within(pdf).getByText("01 Okt 2026")).toBeInTheDocument();
-    expect(within(pdf).getByText("Rp 2.840.000")).toBeInTheDocument(); // totals row
+    expect(within(pdf).getByText("Rp 1.278.000")).toBeInTheDocument(); // totals row (sample profit = revenue − 55% cost)
     expect(within(pdf).getByText("page.reportSettings.previewBrandPhone")).toBeInTheDocument();
     expect(
       within(pdf).queryByText("page.reportSettings.previewBrandEmail")
