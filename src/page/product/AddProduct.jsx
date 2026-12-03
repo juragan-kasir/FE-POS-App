@@ -99,7 +99,7 @@ const AddProduct = () => {
   const { data: categoriesData } = useQuery(
     ["categories-for-product", firstStore],
     () => getAllCategoryActive({ location: firstStore }),
-    { enabled: true }
+    { enabled: true, refetchOnWindowFocus: "always" }
   );
   const categories = categoriesData?.data || categoriesData?.categories || [];
 
