@@ -1,9 +1,10 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { QueryClient, QueryClientProvider } from "react-query";
+import { focusManager, QueryClient, QueryClientProvider } from "react-query";
 import AddProduct from "../page/product/AddProduct";
 import { addProduct } from "../services/product";
+import { getAllCategoryActive } from "../services/category";
 import { getAllLocation } from "../services/location";
 
 // UX audit #12, step A: pins down what Tambah Produk sends and how it
@@ -107,6 +108,27 @@ jest.mock("@/components/ui/combobox", () => ({
 const renderPage = () => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
+  });
+  render(
+    <QueryClientProvider client={queryClient}>
+      <AddProduct />
+    </QueryClientProvider>
+  );
+};
+
+// Mirrors src/index.jsx: focus refetch is off globally, so a query that must
+// pick up changes from another tab has to opt in by itself.
+const renderPageWithAppDefaults = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+        staleTime: 30000,
+        refetchOnWindowFocus: false,
+        refetchOnMount: "always"
+      },
+      mutations: { retry: false }
+    }
   });
   render(
     <QueryClientProvider client={queryClient}>
@@ -245,5 +267,23 @@ describe("AddProduct — characterization", () => {
     fireEvent.click(screen.getByText("page.product.form.baseUnitPcs"));
     await waitFor(() => expect(factor()).toBeDisabled());
     await waitFor(() => expect(factor()).toHaveValue(1));
+  });
+
+  test("category list refreshes on tab focus (a category added in another tab)", async () => {
+    getAllCategoryActive.mockResolvedValue({ data: [{ id: 5, name: "Minuman" }] });
+    renderPageWithAppDefaults();
+    expect(await screen.findByText("Minuman")).toBeInTheDocument();
+
+    getAllCategoryActive.mockResolvedValue({
+      data: [
+        { id: 5, name: "Minuman" },
+        { id: 6, name: "Kopi" }
+      ]
+    });
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    expect(await screen.findByText("Kopi")).toBeInTheDocument();
   });
 });

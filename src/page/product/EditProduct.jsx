@@ -141,7 +141,7 @@ const EditProduct = () => {
   const { data: categoriesData } = useQuery(
     ["categories-for-edit", productStore],
     () => getAllCategoryActive({ location: productStore }),
-    { enabled: true }
+    { enabled: true, refetchOnWindowFocus: "always" }
   );
   const categories = categoriesData?.data || categoriesData?.categories || [];
 
