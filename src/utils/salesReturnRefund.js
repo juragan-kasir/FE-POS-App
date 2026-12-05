@@ -1,6 +1,15 @@
 import { safeGet } from "@/lib/safe-lookup";
 
-export const KNOWN_REFUND_METHODS = Object.freeze(["cash", "debit", "credit", "e-wallet", "other"]);
+// "original" = refund each part in the tender it was paid with (BE G-02).
+export const ORIGINAL_REFUND_METHOD = "original";
+export const KNOWN_REFUND_METHODS = Object.freeze([
+  ORIGINAL_REFUND_METHOD,
+  "cash",
+  "debit",
+  "credit",
+  "e-wallet",
+  "other"
+]);
 
 const REFUND_METHOD_ALIASES = Object.freeze({
   tunai: "cash",

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { isReturnable } from "@/utils/paymentStatus";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "react-query";
 import { useCookies } from "react-cookie";
@@ -55,9 +56,7 @@ const choiceLabel = (choice) =>
   typeof choice === "string" ? choice : choice?.name || choice?.label || "";
 
 export const canReturnOrder = (order) =>
-  !!order &&
-  ["paid", "partial"].includes(order.paymentStatus) &&
-  !["cancelled", "void"].includes(order.status);
+  !!order && isReturnable(order.paymentStatus) && !["cancelled", "void"].includes(order.status);
 
 const DetailOrder = () => {
   const { t } = useTranslation();

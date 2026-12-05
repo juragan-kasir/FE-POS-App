@@ -9,5 +9,8 @@ export const CASHIER_ORDER_QUEUE_STATUSES = Object.freeze([
 export const ORDER_PAYMENT_STATUS = Object.freeze({
   unpaid: "unpaid",
   partial: "partial",
-  paid: "paid"
+  partiallyPaid: "partially_paid",
+  paid: "paid",
+  partiallyRefunded: "partially_refunded",
+  refunded: "refunded"
 });
