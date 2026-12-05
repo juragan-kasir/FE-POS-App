@@ -5,7 +5,7 @@
 
 Point of Sale (POS) web application frontend built with React, Vite, and shadcn/ui.
 
-> **Checkpoint:** reconciled against `master` `ab03f3ab` on 2026-10-23. 192 `<Route>` tags, 69 service files, 200 Jest test files. The route tables below list the main screens; the full catalog is `POS-MASTER-PRODUCT-DOCUMENTATION.md` §10 in the parent POS-APP folder. Socket.IO is unavailable on serverless Vercel; KDS/queue fall back to polling.
+> **Checkpoint:** reconciled against `development` `0a68ca9e` on 2026-12-05. 199 `<Route>` tags (`src/App.jsx` + `src/routes/*.routes.jsx`), 74 service files, 303 Jest test files. The route tables below list the main screens; the full catalog is `POS-MASTER-PRODUCT-DOCUMENTATION.md` §10 in the parent POS-APP folder. Socket.IO is unavailable on serverless Vercel; KDS/queue fall back to polling.
 
 ## Tech Stack
 
@@ -45,13 +45,14 @@ npm install
 
 ### Environment Variables
 
-Create `.env` file:
-
 Copy `.env.example` to `.env`:
 
 ```env
 VITE_BASE_URL=https://be.juragankasir.com           # required
 VITE_ORDER_APP_URL=https://order-app-dun.vercel.app # BISA-MAKAN-APP base URL for table QR codes (this is the default)
+VITE_CONSULT_WHATSAPP_NUMBER=                        # optional: sales WhatsApp for homepage CTAs (empty = email)
+VITE_GA_MEASUREMENT_ID=                              # optional: GA4 on public pages (empty = no analytics)
+VITE_PUBLIC_REGISTRATION_ENABLED=false               # optional: true reopens /register for a demo build (BE needs PUBLIC_REGISTRATION_ENABLED too)
 ```
 
 Vite inlines `VITE_*` at build time, so a change needs a rebuild/redeploy.
@@ -73,7 +74,7 @@ npm run preview    # Preview production build
 
 ```bash
 npm run lint       # Run ESLint
-npm run test       # Run Jest tests (200 files)
+npm run test       # Run Jest tests (303 files)
 ```
 
 ---
@@ -90,8 +91,9 @@ src/
 ├── hooks/                # Custom hooks (useDebounce, useKeyboardShortcuts, etc.)
 ├── i18n/                 # Translations (en.json, id.json)
 ├── lib/                  # Utility libraries, constants
-├── page/                 # Page components (45+ modules, lazy-loaded)
-├── services/             # API service layer (69 files, Axios-based)
+├── page/                 # Page components (69 modules, lazy-loaded)
+├── routes/               # Route groups (*.routes.jsx) composed in App.jsx
+├── services/             # API service layer (74 files, Axios-based)
 ├── state/                # Zustand stores (theme, checkout, order, tour, etc.)
 ├── utils/                # Utilities (permissions, sidebar menu, formatters)
 ├── App.jsx               # Root router config
@@ -121,7 +123,7 @@ src/
 
 ### People & Access
 - **Employee Management** - CRUD with avatar, salary, contract info
-- **Role-Based Access Control (RBAC)** - 4 role types, granular per-menu permissions (menu enforcement partial: 30/77 BE route files write-gated)
+- **Role-Based Access Control (RBAC)** - 4 role types, granular per-menu permissions (menu enforcement partial: 48/81 BE route files write-gated)
 - **Departments & Positions** - Hierarchical organization management
 - **Members & Loyalty** - Points accumulation, redemption, tier system
 
@@ -250,6 +252,20 @@ src/
 | `/notification` | Notifications |
 | `/profile` | User Profile |
 | `/backup` | Backup & Restore |
+| `/tenant` | Business (tenant) profile |
+| `/store-configuration` | Store configuration |
+| `/thermal-printer` | Thermal printer setup |
+
+### More screens
+| Route | Description |
+|-------|-------------|
+| `/promo-list`, `/bundle` | Promotions, product bundles |
+| `/queue-list`, `/waiter-request`, `/customer-display-board` | Queue, waiter calls, queue display board |
+| `/delivery-orders`, `/driver-list` | Delivery orders and drivers |
+| `/accounting`, `/ap-dashboard`, `/audit-log` | Accounting, accounts payable dashboard, audit log |
+| `/shift-template-list`, `/my-shift`, `/my-overtime`, `/overtime-approval`, `/business-trip` | Staff scheduling, overtime, business trips |
+| `/goods-request`, `/stock-forecast`, `/supplier-comparison`, `/supplier-score-list` | Goods requests, stock forecast, supplier scoring |
+| `/dashboard-user`, `/support` | Staff dashboard, support |
 
 ---
 
@@ -272,15 +288,20 @@ Sidebar menus, page access, and button permissions are all controlled by RBAC. S
 |----------|-------------|---------|
 | `VITE_BASE_URL` | Backend API URL (required) | `https://be.juragankasir.com` |
 | `VITE_ORDER_APP_URL` | BISA-MAKAN-APP base URL used in table QR codes | `https://order-app-dun.vercel.app` (default) |
+| `VITE_CONSULT_WHATSAPP_NUMBER` | Sales WhatsApp number (digits with country code) for homepage CTAs; empty = email | `628xxxxxxxxxx` |
+| `VITE_GA_MEASUREMENT_ID` | GA4 measurement ID for public pages; empty = no analytics | `G-XXXXXXXXXX` |
+| `VITE_PUBLIC_REGISTRATION_ENABLED` | `true` reopens `/register` (read in `vite.config.js` `define`); default closed | `false` |
 
 ---
 
 ## Deployment
 
-Deployed on **Vercel** with SPA rewrites configured in `vercel.json`.
+| Branch | Environment | Host |
+|--------|-------------|------|
+| `development` | **UAT** | Vercel (SPA rewrites in `vercel.json`): https://bisa-nota-demo.vercel.app → API https://api-bisa-nota.vercel.app |
+| `master` | **Production** | Railway, built from the `Dockerfile`: https://pos.juragankasir.com → API https://be.juragankasir.com |
 
-- **App**: https://pos.juragankasir.com
-- **API**: https://be.juragankasir.com
+`VITE_*` values are build-time: set them in the host (Vercel env / Railway build args) and redeploy.
 - **CI**: GitHub Actions is currently disabled at the organisation level; run `npm run lint` and `npm test` locally before pushing.
 
 ---
