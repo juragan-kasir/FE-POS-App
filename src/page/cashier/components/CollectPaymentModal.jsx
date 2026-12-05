@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { isSettled } from "@/utils/paymentStatus";
 import { useOrderQueueRefresh } from "../hooks/useOrderQueueRefresh";
 import PropTypes from "prop-types";
 import { X, CheckCircle2, Users, Banknote, Loader2, AlertCircle, Coins } from "lucide-react";
@@ -131,7 +132,7 @@ const CollectPaymentModal = ({ order, store, onClose, onOpenReceipt }) => {
   const [openingReceipt, setOpeningReceipt] = useState(false);
   const isAlreadySettled =
     confirmedPaid ||
-    freshOrder?.paymentStatus === "paid" ||
+    isSettled(freshOrder?.paymentStatus) ||
     ["cancelled", "void"].includes(freshOrder?.status);
   const isTerminal = ["cancelled", "void"].includes(freshOrder?.status);
 

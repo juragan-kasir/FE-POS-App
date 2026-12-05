@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
+import { hasOutstanding } from "@/utils/paymentStatus";
 import PropTypes from "prop-types";
 import {
   X,
@@ -232,7 +233,7 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
   // still due; after a normal checkout the order is already paid, so the
   // Split action is hidden instead of leading to a server refusal. An order
   // without a status keeps the old behavior.
-  const awaitingPayment = data?.paymentStatus === "unpaid" || data?.paymentStatus === "partial";
+  const awaitingPayment = hasOutstanding(data?.paymentStatus) && data?.paymentStatus != null;
   const canSplit = awaitingPayment || data?.paymentStatus == null;
   const [settledHere, setSettledHere] = useState(false);
   const showAwaiting = awaitingPayment && !settledHere;

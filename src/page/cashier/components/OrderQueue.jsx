@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { hasOutstanding, isPartiallyPaid, isSettled } from "@/utils/paymentStatus";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "react-query";
@@ -71,6 +72,12 @@ const paymentStatusConfig = {
   partial: {
     color: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
   },
+  partially_paid: {
+    color: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
+  },
+  partially_refunded: {
+    color: "bg-muted-foreground/10 text-muted-foreground border-border"
+  },
   unpaid: {
     color: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30"
   },
@@ -91,7 +98,7 @@ function timeAgo(dateStr, t) {
 // The queue lists today's orders plus older ones that still have money to
 // collect; a finished (paid) order from an earlier day is history, not work.
 const isTodayOrUnpaid = (order, startOfToday) =>
-  order.paymentStatus !== "paid" || new Date(order.createdAt) >= startOfToday;
+  hasOutstanding(order.paymentStatus) || new Date(order.createdAt) >= startOfToday;
 
 // Phase 39 Batch 6B: `readOnly` is set only for an order of an EARLIER
 // (closed) register whose payment is already finalized (paymentStatus ===
@@ -119,7 +126,7 @@ const OrderCard = ({
   // here) — so "Collect Payment" is offered whenever the caller wired it up,
   // regardless of the order's kitchen-progress status.
   const canCollectPayment =
-    !readOnly && typeof onCollectPayment === "function" && order.paymentStatus !== "paid";
+    !readOnly && typeof onCollectPayment === "function" && hasOutstanding(order.paymentStatus);
   // DR-08: cancel ends an order only before payment (server enforces
   // CANCEL_REQUIRES_VOID once anything was collected — void itself needs an
   // elevated capability and lives outside this queue). Offered for unpaid
@@ -134,7 +141,7 @@ const OrderCard = ({
   // the user holds order.void) and only for part-paid orders — fully paid
   // orders are not in this queue.
   const canVoid =
-    !readOnly && typeof onVoidOrder === "function" && order.paymentStatus === "partial";
+    !readOnly && typeof onVoidOrder === "function" && isPartiallyPaid(order.paymentStatus);
   const canAddItems =
     !readOnly &&
     typeof onAddItems === "function" &&
@@ -541,7 +548,7 @@ const OrderQueue = ({ store, onLoadOrder, onCollectPayment, onAddItems, canVoid 
     currentRegisterKnown &&
     order.cashRegisterId != null &&
     order.cashRegisterId !== currentRegisterId &&
-    order.paymentStatus === "paid";
+    isSettled(order.paymentStatus);
 
   // The common case (no unassigned orders) renders one flat rail with no
   // section headers.

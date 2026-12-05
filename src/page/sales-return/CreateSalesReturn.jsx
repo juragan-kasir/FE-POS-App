@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useId } from "react";
+import { isReturnable } from "@/utils/paymentStatus";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import { toast } from "sonner";
@@ -43,7 +44,8 @@ import { dateLocale } from "@/lib/locale";
 import {
   estimateRefund,
   normalizeRefundMethod,
-  refundMethodLabel
+  refundMethodLabel,
+  ORIGINAL_REFUND_METHOD
 } from "@/utils/salesReturnRefund";
 
 const reasonKeys = [
@@ -74,7 +76,7 @@ const CreateSalesReturn = () => {
   const [reason, setReason] = useState("");
   const [restockOverride, setRestockOverride] = useState(null);
   const [notes, setNotes] = useState("");
-  const [refundMethod, setRefundMethod] = useState("cash");
+  const [refundMethod, setRefundMethod] = useState(ORIGINAL_REFUND_METHOD);
   const [confirmModal, setConfirmModal] = useState(false);
   const [voidOpen, setVoidOpen] = useState(false);
 
@@ -138,16 +140,19 @@ const CreateSalesReturn = () => {
       value: normalizeRefundMethod(pm.type),
       label: pm.name
     }));
-    let opts = storeOptions.length > 0 ? storeOptions : fallback;
-    const orderMethod = normalizeRefundMethod(order?.paymentMethod);
-    if (orderMethod && !opts.some((o) => o.value === orderMethod)) {
-      opts = [{ value: orderMethod, label: refundMethodLabel(orderMethod, t) }, ...opts];
-    }
-    return opts;
+    const opts = storeOptions.length > 0 ? storeOptions : fallback;
+    // G-02/G-01: the default refunds each part in the tender it was paid
+    // with (BE splits it LIFO over the order's settlements). The header
+    // method is NOT offered as a default any more: for a QR order it is only
+    // the diner's declared intent ("Postpaid", "Split Bill").
+    return [
+      { value: ORIGINAL_REFUND_METHOD, label: refundMethodLabel(ORIGINAL_REFUND_METHOD, t) },
+      ...opts
+    ];
   }, [paymentMethodsData, order?.paymentMethod, t]);
 
   useEffect(() => {
-    setRefundMethod(normalizeRefundMethod(order?.paymentMethod) || "cash");
+    setRefundMethod(ORIGINAL_REFUND_METHOD);
   }, [order?.paymentMethod]);
 
   const todayStr = todayDateOnly();
@@ -370,7 +375,7 @@ const CreateSalesReturn = () => {
     );
   }
 
-  if (order?.paymentStatus !== "paid") {
+  if (!isReturnable(order?.paymentStatus)) {
     return (
       <EmptyState
         icon={Ban}
