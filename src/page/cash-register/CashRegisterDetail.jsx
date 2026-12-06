@@ -140,10 +140,9 @@ const CashRegisterDetail = () => {
   const ordersTotal = ordersData?.pagination?.total ?? orders.length;
   const ordersTotalPages = ordersData?.pagination?.totalPages || 1;
 
-  // Phase 39 Batch 4 follow-up: the outside-window population behind the
-  // reconciliation OUTSIDE_WINDOW bucket (same membership, listed 1:1) so
-  // users can audit exactly which transactions fell outside the register
-  // lifecycle window and why the closing balance ignores them.
+  // G-04 (DR-23 §I): orders created before the register window but paid in
+  // this shift. They count in its sales, so they are listed here (BE
+  // reconciliation.sales.createdOutsideWindow, same membership, 1:1).
   const { data: outsideData } = useQuery(
     ["register-orders-outside", storeId, item?.id, outsidePage],
     () =>
