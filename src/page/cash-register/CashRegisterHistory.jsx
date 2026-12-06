@@ -191,10 +191,9 @@ const CashRegisterHistory = () => {
       render: (item) => <span className="font-mono text-sm">{formatIDR(item.totalExpenses)}</span>
     },
     {
-      // Phase 39 Batch 4 follow-up: outside-window population per
-      // register (BE `outsideWindow`, same membership as the
-      // reconciliation OUTSIDE_WINDOW bucket) so the list explains why a
-      // closing balance only reflects its own window.
+      // G-04: per-register count of orders created outside the window but
+      // paid in that shift (BE `outsideWindow`, same membership as
+      // reconciliation.sales.createdOutsideWindow).
       header: t("page.cashRegister.history.outside"),
       align: "right",
       render: (item) => (

@@ -4187,6 +4187,7 @@
   "page.cashRegister.detail.reason.CANCELLED_VOID": "Dibatalkan / void",
   "page.cashRegister.detail.reason.REFUNDED": "Dikembalikan (refund)",
   "page.cashRegister.detail.reason.OTHER_CREATOR": "Kasir lain",
+  "page.cashRegister.detail.reason.OTHER_REGISTER": "Dibayar di kas lain",
   "page.cashRegister.detail.reason.OUTSIDE_WINDOW": "Di luar periode register",
   "page.cashRegister.detail.reason.NON_CASH_METHOD": "Non-tunai",
   "page.cashRegister.detail.reason.NOT_APPROVED": "Belum disetujui",

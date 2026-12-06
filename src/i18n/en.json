@@ -4247,6 +4247,7 @@
   "page.cashRegister.detail.reason.CANCELLED_VOID": "Cancelled / void",
   "page.cashRegister.detail.reason.REFUNDED": "Refunded",
   "page.cashRegister.detail.reason.OTHER_CREATOR": "Other cashier",
+  "page.cashRegister.detail.reason.OTHER_REGISTER": "Paid at another register",
   "page.cashRegister.detail.reason.OUTSIDE_WINDOW": "Outside register window",
   "page.cashRegister.detail.reason.NON_CASH_METHOD": "Non-cash",
   "page.cashRegister.detail.reason.NOT_APPROVED": "Not approved",
