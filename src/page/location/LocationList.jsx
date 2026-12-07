@@ -8,7 +8,6 @@ import { useTranslation } from "react-i18next";
 import {
   Plus,
   Edit,
-  Trash2,
   Eye,
   Store,
   Map,
@@ -23,7 +22,6 @@ import {
 import { toast } from "sonner";
 import {
   getAllLocationTable,
-  deleteLocation,
   editLocation,
   archiveLocation,
   reactivateLocation
@@ -40,7 +38,6 @@ import { canAccess } from "@/utils/permission";
 import { isAdminRole } from "@/utils/role";
 import AbortController from "@/components/organism/abort-controller";
 import StatCard from "@/components/ui/StatCard";
-import { Loading } from "@/components/ui/loading";
 import { Skeleton } from "@/components/ui/skeleton";
 import TableActions from "@/components/ui/TableActions";
 import { qk } from "@/queries/keys";
@@ -59,7 +56,6 @@ const LocationList = () => {
   const [limit, setLimit] = useState(10);
   const [search, setSearch] = useSearchParam();
   const [statusFilter, setStatusFilter] = useState("all");
-  const [deleteTarget, setDeleteTarget] = useState(null);
   const [archiveModal, setArchiveModal] = useState({
     open: false,
     location: null,
@@ -79,19 +75,6 @@ const LocationList = () => {
       }),
     { retry: 1, keepPreviousData: true }
   );
-
-  const deleteMutation = useMutation(deleteLocation, {
-    onSuccess: () => {
-      toast.success(t("common.success"), { description: t("page.location.toast.success") });
-      queryClient.invalidateQueries(["locations"]);
-      queryClient.invalidateQueries(qk.locations.all());
-      setDeleteTarget(null);
-    },
-    onError: (err) => {
-      toast.error(t("common.error"), { description: err.message });
-      setDeleteTarget(null);
-    }
-  });
 
   // DR-24 C-04: archive/reactivate is an elevated action (D-03) — the reason
   // is mandatory and the server audits it and enforces the preconditions.
@@ -134,16 +117,6 @@ const LocationList = () => {
   const locations = data?.data || data?.locations || [];
   const total = data?.total || data?.pagination?.total || 0;
   const totalPages = data?.pagination?.totalPages || Math.ceil(total / limit) || 1;
-
-  const handleDelete = (id) => {
-    setDeleteTarget(id);
-  };
-
-  const confirmDelete = () => {
-    if (deleteTarget) {
-      deleteMutation.mutate({ id: deleteTarget });
-    }
-  };
 
   const columns = [
     {
@@ -337,8 +310,7 @@ const LocationList = () => {
         { icon: Eye, label: t("common.view") },
         { icon: Target, label: t("page.location.setTarget") },
         { icon: Edit, label: t("common.edit") },
-        { icon: Archive, label: t("page.location.archive") },
-        { icon: Trash2, label: t("common.delete") }
+        { icon: Archive, label: t("page.location.archive") }
       ],
       render: (loc) => (
         <TableActions
@@ -381,13 +353,6 @@ const LocationList = () => {
                 !isReactivatableStatus(loc.status) ||
                 !isAdminRole(user) ||
                 !canAccess(user, MENU_KEY, "delete")
-            },
-            {
-              label: t("common.delete"),
-              icon: Trash2,
-              danger: true,
-              onClick: () => handleDelete(loc.id || loc._id),
-              hidden: !canAccess(user, MENU_KEY, "delete")
             }
           ]}
         />
@@ -608,19 +573,6 @@ const LocationList = () => {
           </div>
         </div>
       )}
-
-      {deleteMutation.isLoading && <Loading fullscreen size="lg" label={t("common.loadingData")} />}
-
-      <Modal
-        type="confirm"
-        open={!!deleteTarget}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
-        title={t("page.location.modal.deleteTitle")}
-        description={t("page.location.modal.deleteDesc")}
-        confirmText={t("page.location.modal.deleteConfirm")}
-        loading={deleteMutation.isLoading}
-        onConfirm={confirmDelete}
-      />
 
       <Modal
         type="form"

@@ -48,14 +48,6 @@ export const editLocation = async (payload) => {
   return data;
 };
 
-export const deleteLocation = async (payload) => {
-  const { data, status } = await axiosInstance.delete("/location/delete-location", {
-    data: payload
-  });
-  if (status !== 200) throw Error(data?.message || data?.error);
-  return data;
-};
-
 // DR-24 C-04: closure by archive — reversible and audited; the backend
 // enforces the admin scope and the live-operation preconditions.
 export const archiveLocation = async (payload) => {
