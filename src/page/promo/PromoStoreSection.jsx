@@ -25,9 +25,7 @@ const PromoStoreSection = ({ storeScope }) => {
             <h3 className="text-base font-semibold text-white">
               {t("page.promo.form.storeSection.title")}
             </h3>
-            <p className="text-xs text-white/80 mt-0.5">
-              {t("page.promo.form.storeSection.desc")}
-            </p>
+            <p className="text-xs text-white/80 mt-0.5">{t("page.promo.form.storeSection.desc")}</p>
           </div>
         </div>
       </div>
