@@ -9227,6 +9227,7 @@
   "page.recipeHpp.foodCostChip": "Food cost {{value}}%",
   "page.bom.add.form.yield": "Hasil resep (porsi)",
   "page.bom.add.form.yieldHint": "Jumlah porsi yang dihasilkan bahan di bawah. Contoh: 1 panci untuk 10 porsi → isi 10; setiap porsi terjual memotong 1/10 bahan.",
+  "page.bom.add.validation.qtyPositive": "Jumlah harus lebih dari 0 (maks. 4 desimal)",
   "page.bom.list.table.hpp": "HPP / porsi",
   "page.bom.list.table.yield": "{{portions}} porsi",
   "page.bom.detail.yield": "Hasil resep",
