@@ -68,7 +68,50 @@ jobs:
           path: dist/
           retention-days: 7
 
-# Deploy is NOT performed by GitHub Actions: this app is shipped via the
-# Vercel Git integration on merge to master. CI here only validates the
-# changes (lint + tests + production build); see the release runbook in
-# RELEASING.md.
+  # Vercel Git auto-deploy does not fire for this project, so a push to
+  # `development` (= UAT) deploys bisa-nota-demo here, only after lint, tests
+  # and build pass. Production (master → pos.juragankasir.com) is NOT touched.
+  # Needs repo secret VERCEL_TOKEN; without it the job is skipped with a warning
+  # (manual fallback: POS-APP .claude/skills/deploy-uat).
+  deploy-uat:
+    name: Deploy UAT (Vercel bisa-nota-demo)
+    needs: [test, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-uat
+      cancel-in-progress: false
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_cCGejI4zGu54dyYCVB8Y47fz
+      VERCEL_PROJECT_ID: prj_5Pl1WBNK82sItVdP0boAUX2AgTGa
+      UAT_URL: https://bisa-nota-demo.vercel.app
+
+    steps:
+      - name: Check VERCEL_TOKEN
+        id: gate
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::warning::secret VERCEL_TOKEN belum di-set: deploy UAT dilewati"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.gate.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Deploy to Vercel (UAT)
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          url=$(npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN")
+          echo "deployment: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Probe UAT
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          sleep 15
+          c=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$UAT_URL/")
+          echo "$UAT_URL $c (harus 200)" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$c" = 200 ]
