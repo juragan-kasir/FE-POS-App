@@ -18,6 +18,7 @@ import { Combobox } from "@/components/ui/combobox";
 import { Loading } from "@/components/ui/loading";
 import Modal from "@/components/organism/modal";
 import NoStore from "@/components/ui/NoStore";
+import { formatQuantity } from "@/utils/quantity";
 import PageHeader from "@/components/ui/PageHeader";
 import { useLocations } from "@/queries/useLocations";
 import { HppStatusBadge } from "@/components/organism/RecipeHppSummary";
@@ -132,7 +133,7 @@ const BomList = () => {
         <ul className="text-xs space-y-0.5">
           {(item.lines || []).map((line) => (
             <li key={line.id}>
-              <span className="font-mono">{line.qty}</span>{" "}
+              <span className="font-mono">{formatQuantity(line.qty)}</span>{" "}
               <span className="text-muted-foreground">{line.unit}</span>{" "}
               {line.ingredientData?.name || `#${line.ingredientId}`}
             </li>

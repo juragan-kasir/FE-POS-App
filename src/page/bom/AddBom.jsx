@@ -35,6 +35,7 @@ import { createdId } from "@/utils/createdRecord";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { useSingleStore } from "@/hooks/useSingleStore";
 import { markSaved } from "@/lib/unsaved-changes-store";
+import { parseDecimalQuantity } from "@/utils/quantity";
 
 const emptyLine = () => ({ supplierId: "", ingredientId: "", qty: "", unit: "pcs", notes: "" });
 
@@ -152,9 +153,12 @@ const AddBom = () => {
   // Live HPP preview — the same rule the server stores and snapshots.
   const selectedProduct = products.find((p) => String(p.id) === String(productId));
   const hppPreview = useMemo(() => {
-    const validLines = lines.filter((l) => l.ingredientId && parseInt(l.qty) > 0);
+    const validLines = lines.filter((l) => l.ingredientId && parseDecimalQuantity(l.qty) != null);
     return recipeCosting({
-      lines: validLines.map((l) => ({ ingredientId: l.ingredientId, qty: parseInt(l.qty) })),
+      lines: validLines.map((l) => ({
+        ingredientId: l.ingredientId,
+        qty: parseDecimalQuantity(l.qty)
+      })),
       ingredientById: new Map(ingredients.map((i) => [Number(i.id), i])),
       yieldQty: parseInt(yieldQty) || 1,
       estimate: selectedProduct?.costPrice,
@@ -256,8 +260,13 @@ const AddBom = () => {
     handleSubmit(null, saveAsDraft);
   };
 
+  const invalidQtyLine = (line) => !!line.ingredientId && parseDecimalQuantity(line.qty) == null;
+
   const handleSubmit = async (e, saveAsDraft = false) => {
     if (e?.preventDefault) e.preventDefault();
+    // Zero/blank/invalid quantities stay visible with an inline error instead
+    // of being silently dropped from the payload.
+    if (lines.some(invalidQtyLine)) return;
     setIsSubmitting(true);
     try {
       const body = {
@@ -270,10 +279,10 @@ const AddBom = () => {
         totalQty: Math.max(parseInt(yieldQty) || 1, 1),
         status: saveAsDraft ? "draft" : "active",
         lines: lines
-          .filter((l) => l.ingredientId && parseInt(l.qty) > 0)
+          .filter((l) => l.ingredientId && parseDecimalQuantity(l.qty) != null)
           .map((l) => ({
             ingredientId: parseInt(l.ingredientId),
-            qty: parseInt(l.qty),
+            qty: parseDecimalQuantity(l.qty),
             unit: baseUnitOf(l.ingredientId),
             notes: l.notes
           }))
@@ -509,12 +518,19 @@ const AddBom = () => {
                           </td>
                           <td className="px-3 py-2">
                             <Input
-                              type="number"
-                              min="1"
+                              type="text"
+                              inputMode="decimal"
                               value={line.qty}
                               onChange={(e) => updateLine(idx, "qty", e.target.value)}
                               className="h-8 text-xs text-right"
                               placeholder={t("page.bom.add.placeholder.qty")}
+                            />
+                            <FieldError
+                              message={
+                                invalidQtyLine(line)
+                                  ? t("page.bom.add.validation.qtyPositive")
+                                  : undefined
+                              }
                             />
                           </td>
                           <td className="px-3 py-2">

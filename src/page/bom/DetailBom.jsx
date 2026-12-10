@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
+import { formatQuantity } from "@/utils/quantity";
 
 const DetailBom = () => {
   const { t, i18n } = useTranslation();
@@ -143,7 +144,9 @@ const DetailBom = () => {
                         bom.lines.map((line, i) => (
                           <tr key={i} className="border-b border-muted/20">
                             <td className="py-2">{line.ingredientData?.name || "-"}</td>
-                            <td className="py-2 text-right font-mono">{line.qty}</td>
+                            <td className="py-2 text-right font-mono">
+                              {formatQuantity(line.qty)}
+                            </td>
                             <td className="py-2 text-center">
                               {line.unit || t("page.bom.detail.pcs")}
                             </td>
