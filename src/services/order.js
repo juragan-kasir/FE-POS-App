@@ -70,3 +70,8 @@ export const updateOrderStatus = async (payload) => {
   if (status !== 200 && status !== 201) throw Error(`${data.message}`);
   return data;
 };
+
+export const reconcileOrder = async (payload) => {
+  const { data } = await axiosInstance.put("/order/reconcile", payload);
+  return data;
+};

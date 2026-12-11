@@ -29,6 +29,9 @@ jest.mock("@/services/sales-return", () => ({
 jest.mock("@/queries/useLocations", () => ({
   useLocations: () => ({ data: { data: [{ id: 1, name: "Toko Pusat" }] } })
 }));
+jest.mock("@/hooks/useStorePaymentOptions", () => ({
+  useStorePaymentOptions: () => []
+}));
 
 import { getOrderById } from "@/services/order";
 import { getSplitBillByOrder } from "@/services/split-bill";
