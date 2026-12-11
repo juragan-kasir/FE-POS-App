@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import { adjustIngredientStock } from "@/services/ingredient";
 import { toQuantity, formatQuantity } from "@/utils/quantity";
 import { getIngredientStockState } from "@/utils/ingredientStockState";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
+import { newIdempotencyKey } from "@/utils/paymentIdempotency";
 
 const P = "page.ingredient.adjust";
 const fieldLabelClass = "text-xs font-semibold uppercase tracking-wider text-muted-foreground";
@@ -28,15 +29,26 @@ const AdjustIngredientStockModal = ({ ingredient, onClose }) => {
   const [error, setError] = useState(null);
   const unit = ingredient?.baseUnit || ingredient?.unit || "pcs";
 
+  // G-13 (QA F-4): one key per attempt — retrying the same adjustment reuses
+  // it, while any change to type/quantity/notes mints a fresh key.
+  const idempotencyKeyRef = useRef(null);
+  useEffect(() => {
+    idempotencyKeyRef.current = null;
+  }, [type, quantity, notes]);
+
   const mutation = useMutation(
-    () =>
-      adjustIngredientStock(ingredient.id, {
+    () => {
+      if (!idempotencyKeyRef.current) idempotencyKeyRef.current = newIdempotencyKey();
+      return adjustIngredientStock(ingredient.id, {
         type,
         quantity: Number(quantity.replace(",", ".")),
-        notes: notes.trim() || null
-      }),
+        notes: notes.trim() || null,
+        idempotencyKey: idempotencyKeyRef.current
+      });
+    },
     {
       onSuccess: (res) => {
+        idempotencyKeyRef.current = null;
         toast.success(t(`${P}.toastSuccess`), {
           description: t(`${P}.toastSuccessDesc`, {
             name: ingredient.name,
@@ -50,12 +62,15 @@ const AdjustIngredientStockModal = ({ ingredient, onClose }) => {
         onClose();
       },
       onError: (err) => {
+        const status = err?.response?.status;
         const message =
           err?.response?.data?.code === "INGREDIENT_STOCK_CONFLICT"
             ? t(`${P}.errorInsufficient`)
-            : err?.response?.status === 403
-              ? t(`${P}.errorForbidden`)
-              : err?.response?.data?.message || err.message;
+            : status === 409
+              ? t(`${P}.errorIdempotencyConflict`)
+              : status === 403
+                ? t(`${P}.errorForbidden`)
+                : err?.response?.data?.message || err.message;
         setError(message);
       }
     }

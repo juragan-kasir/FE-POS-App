@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "react-query";
 import { useForm, Controller } from "react-hook-form";
@@ -39,6 +39,7 @@ import { useLocations } from "@/queries/useLocations";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { useSingleStore } from "@/hooks/useSingleStore";
+import { newIdempotencyKey } from "@/utils/paymentIdempotency";
 
 const StockAdjustment = () => {
   const { t } = useTranslation();
@@ -103,6 +104,24 @@ const StockAdjustment = () => {
   } = form;
 
   const selectedStore = watch("store");
+  const watchedProduct = watch("product");
+  const watchedSign = watch("sign");
+  const watchedValue = watch("value");
+  const watchedReason = watch("reason");
+  // G-13 (QA F-4): reuse one idempotency key across retries of the SAME
+  // adjustment, and mint a new one as soon as the payload changes. Without
+  // this a network retry applied the delta twice (BE replays a repeated key).
+  const adjustmentSignature = [
+    watchedProduct?.id ?? "",
+    watchedSign,
+    watchedValue,
+    watchedReason,
+    selectedStore
+  ].join(":");
+  const idempotencyKeyRef = useRef(null);
+  useEffect(() => {
+    idempotencyKeyRef.current = null;
+  }, [adjustmentSignature]);
   const queryStore = isSuperAdmin
     ? selectedStore && selectedStore !== "all"
       ? selectedStore
@@ -127,13 +146,16 @@ const StockAdjustment = () => {
     const val = parseInt(data.value, 10);
     setSubmitting(true);
     try {
+      if (!idempotencyKeyRef.current) idempotencyKeyRef.current = newIdempotencyKey();
       await adjustStock({
         productId: data.product.id,
         sign: data.sign,
         value: val,
         reason: data.reason,
-        storeId: isSuperAdmin ? data.store : undefined
+        storeId: isSuperAdmin ? data.store : undefined,
+        idempotencyKey: idempotencyKeyRef.current
       });
+      idempotencyKeyRef.current = null;
       toast.success(t("page.stockAdjustment.toast.success"));
       queryClient.invalidateQueries(["products-adjustment"]);
       setValue("product", null);
@@ -142,7 +164,11 @@ const StockAdjustment = () => {
       setValue("reason", "");
       form.trigger();
     } catch (err) {
-      toast.error(err.message || t("page.stockAdjustment.toast.error"));
+      if (err?.response?.status === 409) {
+        toast.error(t("page.stockAdjustment.toast.idempotencyConflict"));
+      } else {
+        toast.error(err.message || t("page.stockAdjustment.toast.error"));
+      }
     } finally {
       setSubmitting(false);
     }

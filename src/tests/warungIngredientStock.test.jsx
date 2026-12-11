@@ -84,7 +84,8 @@ describe("AdjustIngredientStockModal", () => {
       expect(adjustIngredientStock).toHaveBeenCalledWith(11, {
         type: "set",
         quantity: 83,
-        notes: "page.ingredient.adjust.openingNote"
+        notes: "page.ingredient.adjust.openingNote",
+        idempotencyKey: expect.any(String)
       })
     );
     await waitFor(() => expect(onClose).toHaveBeenCalled());
@@ -121,7 +122,8 @@ describe("AdjustIngredientStockModal", () => {
     expect(adjustIngredientStock).toHaveBeenCalledWith(11, {
       type: "add",
       quantity: 2,
-      notes: null
+      notes: null,
+      idempotencyKey: expect.any(String)
     });
     expect(onClose).not.toHaveBeenCalled();
   });
