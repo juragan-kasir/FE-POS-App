@@ -31,21 +31,28 @@ export const voidErrorFor = (error) => {
   const data = error?.response?.data || {};
   switch (data.code) {
     case "REASON_REQUIRED":
-      return { field: "reason", key: "page.voidOrder.reasonRequired" };
+      return { field: "reason", key: "page.voidOrder.reasonRequired", code: data.code };
     case "REFERENCE_REQUIRED":
-      return { field: "reference", key: "page.voidOrder.referenceRequired" };
+      return { field: "reference", key: "page.voidOrder.referenceRequired", code: data.code };
     case "REGISTER_REQUIRED":
-      return { field: null, key: "page.voidOrder.registerRequired" };
+      return { field: null, key: "page.voidOrder.registerRequired", code: data.code };
     case "REFUND_REGISTER_ATTRIBUTION_UNAVAILABLE":
-      return { field: null, key: "page.voidOrder.registerAttribution" };
+      return { field: null, key: "page.voidOrder.registerAttribution", code: data.code };
+    case "ORDER_UNRECONCILED":
+      return { field: null, key: "page.voidOrder.unreconciled", code: data.code };
     case "FORBIDDEN":
-      return { field: null, key: "page.voidOrder.forbidden" };
+      return { field: null, key: "page.voidOrder.forbidden", code: data.code };
     default:
-      return { field: null, key: "page.voidOrder.failed", detail: data.error || data.message };
+      return {
+        field: null,
+        key: "page.voidOrder.failed",
+        code: data.code,
+        detail: data.error || data.message
+      };
   }
 };
 
-const VoidOrderDialog = ({ open, onOpenChange, order, store, onVoided }) => {
+const VoidOrderDialog = ({ open, onOpenChange, order, store, onVoided, onRequestReconcile }) => {
   const { t } = useTranslation();
   const ids = useId();
   const reasonId = `${ids}-reason`;
@@ -125,6 +132,17 @@ const VoidOrderDialog = ({ open, onOpenChange, order, store, onVoided }) => {
               </div>
             )}
 
+            {error?.code === "ORDER_UNRECONCILED" && onRequestReconcile && (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full gap-1.5"
+                onClick={() => onRequestReconcile(order)}>
+                <AlertTriangle size={14} aria-hidden="true" />
+                {t("page.voidOrder.reconcileAction")}
+              </Button>
+            )}
+
             <div className="space-y-1.5">
               <Label htmlFor={reasonId}>
                 {t("page.voidOrder.reasonLabel")}{" "}
@@ -202,7 +220,8 @@ VoidOrderDialog.propTypes = {
     orderNumber: PropTypes.string
   }),
   store: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-  onVoided: PropTypes.func
+  onVoided: PropTypes.func,
+  onRequestReconcile: PropTypes.func
 };
 
 export default VoidOrderDialog;

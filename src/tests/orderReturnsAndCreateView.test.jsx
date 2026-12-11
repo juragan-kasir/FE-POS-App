@@ -34,6 +34,9 @@ jest.mock("@/services/department", () => ({
 jest.mock("@/services/position", () => ({ addPosition: jest.fn() }));
 jest.mock("@/queries/useLocations", () => ({ useLocations: () => ({ data: { data: [] } }) }));
 jest.mock("@/components/organism/UserGuide", () => () => null);
+jest.mock("@/hooks/useStorePaymentOptions", () => ({
+  useStorePaymentOptions: () => []
+}));
 
 import { toast } from "sonner";
 import { getOrderById } from "@/services/order";

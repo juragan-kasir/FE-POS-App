@@ -4,7 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "react-query";
 import { useCookies } from "react-cookie";
 import { useTranslation } from "react-i18next";
-import { Undo2, Receipt, CreditCard, History, ShoppingBag, Ban } from "lucide-react";
+import { Undo2, Receipt, CreditCard, History, ShoppingBag, Ban, Scale } from "lucide-react";
 import { getOrderById } from "@/services/order";
 import { getSplitBillByOrder } from "@/services/split-bill";
 import { getAllSalesReturn } from "@/services/sales-return";
@@ -17,6 +17,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import { dateLocale } from "@/lib/locale";
 import VoidOrderDialog from "@/components/organism/VoidOrderDialog";
+import ReconcileOrderDialog from "@/components/organism/ReconcileOrderDialog";
 import { isAdminRole } from "@/utils/role";
 
 // One sale, read-only: what was sold, how it was charged and paid, and how
@@ -64,6 +65,14 @@ const DetailOrder = () => {
   const id = searchParams.get("id");
   const [cookie] = useCookies();
   const [isVoidOpen, setIsVoidOpen] = useState(false);
+  const [isReconcileOpen, setIsReconcileOpen] = useState(false);
+  const [reconcileNeeded, setReconcileNeeded] = useState(false);
+
+  const requestReconcile = () => {
+    setReconcileNeeded(true);
+    setIsVoidOpen(false);
+    setIsReconcileOpen(true);
+  };
 
   const { data, isLoading, isError, error, refetch } = useQuery(
     ["order-detail", id],
@@ -211,6 +220,16 @@ const DetailOrder = () => {
               {t("page.voidOrder.action")}
             </Button>
           )}
+          {reconcileNeeded && isAdminRole(cookie?.user) && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={() => setIsReconcileOpen(true)}>
+              <Scale size={14} aria-hidden="true" />
+              {t("page.order.reconcile.action")}
+            </Button>
+          )}
         </>
       )}
       <VoidOrderDialog
@@ -219,6 +238,17 @@ const DetailOrder = () => {
         order={order}
         store={order.store}
         onVoided={() => refetch()}
+        onRequestReconcile={requestReconcile}
+      />
+      <ReconcileOrderDialog
+        open={isReconcileOpen}
+        onOpenChange={setIsReconcileOpen}
+        order={order}
+        store={order.store}
+        onReconciled={() => {
+          setReconcileNeeded(false);
+          refetch();
+        }}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
