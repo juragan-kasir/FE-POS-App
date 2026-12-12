@@ -39,7 +39,7 @@ import { todayDateOnly } from "@/utils/dateOnly";
 const getStatus = (user, t) => {
   const statusConfig = {
     active: {
-      dot: "bg-green-500",
+      dot: "bg-success",
       bg: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800",
       label: t("common.active")
     },
@@ -49,12 +49,12 @@ const getStatus = (user, t) => {
       label: t("common.inactive")
     },
     disabled: {
-      dot: "bg-red-500",
+      dot: "bg-destructive",
       bg: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800",
       label: t("common.disabled") || "Disabled"
     },
     pending: {
-      dot: "bg-amber-500",
+      dot: "bg-warning",
       bg: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border border-amber-200 dark:border-amber-800",
       label: t("common.pending")
     }

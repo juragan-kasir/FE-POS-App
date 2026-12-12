@@ -521,9 +521,9 @@ const AddProduct = () => {
                 <div
                   className={`w-2 h-2 rounded-full ${
                     status === "complete"
-                      ? "bg-green-500"
+                      ? "bg-success"
                       : status === "incomplete"
-                        ? "bg-red-500"
+                        ? "bg-destructive"
                         : "bg-muted-foreground/40"
                   }`}
                 />

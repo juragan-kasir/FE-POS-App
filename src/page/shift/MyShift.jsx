@@ -214,7 +214,7 @@ const MyShift = () => {
     past: "bg-muted text-muted-foreground dark:bg-muted/60 dark:text-muted-foreground"
   };
   const dotCls = {
-    ongoing: "bg-green-500 animate-pulse",
+    ongoing: "bg-success animate-pulse",
     upcoming: "bg-blue-500",
     past: "bg-muted-foreground/50"
   };

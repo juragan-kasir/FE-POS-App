@@ -256,7 +256,7 @@ const MemberDetail = () => {
       label: t("page.member.detail.visitFrequency"),
       value: `${visitFrequency} kali`,
       IconComponent: Calendar,
-      iconBg: "bg-amber-500/10",
+      iconBg: "bg-warning/10",
       iconColor: "text-amber-700",
       trend: "",
       TrendIconComponent: TrendingUp,

@@ -805,7 +805,7 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
                           <span
                             className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                               isPending
-                                ? "bg-amber-500/10 text-amber-600"
+                                ? "bg-warning/10 text-amber-600"
                                 : "bg-emerald-500/10 text-emerald-600"
                             }`}>
                             {isPending

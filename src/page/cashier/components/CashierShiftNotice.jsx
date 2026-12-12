@@ -15,7 +15,7 @@ const CashierShiftNotice = ({ store, register, isLoading, canOpenRegister }) => 
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center gap-3 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm lg:px-6">
+      className="flex flex-wrap items-center gap-3 border-b border-amber-500/30 bg-warning/10 px-4 py-2 text-sm lg:px-6">
       <LockKeyhole size={16} aria-hidden="true" className="shrink-0 text-amber-600" />
       <p className="min-w-0 flex-1 text-foreground">{t("page.cashier.shift.closedNotice")}</p>
       {canOpenRegister && (

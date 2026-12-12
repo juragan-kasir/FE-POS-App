@@ -207,7 +207,7 @@ const DetailMemberTier = () => {
                           : "bg-red-100 text-red-700 border border-red-200"
                       }`}>
                       <span
-                        className={`w-1.5 h-1.5 rounded-full ${isActive ? "bg-green-500" : "bg-red-500"}`}
+                        className={`w-1.5 h-1.5 rounded-full ${isActive ? "bg-success" : "bg-destructive"}`}
                       />
                       {isActive ? t("common.active") : t("common.inactive")}
                     </span>

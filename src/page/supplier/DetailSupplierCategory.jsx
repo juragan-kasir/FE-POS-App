@@ -258,7 +258,7 @@ const DetailSupplierCategory = () => {
                     }`}>
                     <span
                       className={`w-1 h-1 rounded-full ${
-                        s.status === "active" ? "bg-green-500" : "bg-red-500"
+                        s.status === "active" ? "bg-success" : "bg-destructive"
                       }`}
                     />
                     {s.status === "active" ? t("common.active") : t("common.inactive")}

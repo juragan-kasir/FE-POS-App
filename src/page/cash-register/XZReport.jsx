@@ -402,7 +402,7 @@ const ReportView = ({ data, reportType }) => {
                 {excluded.map((b) => (
                   <div key={b.code} className="flex items-center justify-between gap-4 py-0.5">
                     <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500/70" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-warning/70" />
                       {t(`page.cashRegister.detail.reason.${b.code}`, b.code)}{" "}
                       <span className="text-xs bg-accent text-accent-foreground px-1.5 py-0.2 rounded font-mono font-medium">
                         ({b.count})
@@ -833,7 +833,7 @@ const XZReport = () => {
               </div>
             </div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-red-100 to-red-50 dark:from-red-950/60 dark:to-red-950/30 text-red-700 dark:text-red-300 text-xs font-extrabold uppercase tracking-widest shadow-sm border border-red-200/50 dark:border-red-900/30">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+              <span className="w-1.5 h-1.5 rounded-full bg-destructive" />
               {t("page.cashRegister.history.closed")}
             </span>
           </div>

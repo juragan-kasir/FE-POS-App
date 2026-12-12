@@ -6,7 +6,7 @@ import { STORE_CATEGORY_LABEL_KEYS, isTerminalStoreStatus } from "@/lib/store-co
 const STATUS_TONES = {
   active: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
   inactive: "bg-muted text-muted-foreground border-border",
-  draft: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
+  draft: "bg-warning/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
 };
 const TERMINAL_TONE = "bg-destructive/10 text-destructive border-destructive/20";
 

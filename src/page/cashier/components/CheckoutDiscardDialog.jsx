@@ -18,7 +18,7 @@ const CheckoutDiscardDialog = ({ open, onClose, qrisPending, onDiscard }) => {
           </DialogTitle>
           <DialogDescription>{t("page.cashier.checkoutDiscardDesc")}</DialogDescription>
           {qrisPending && (
-            <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+            <p className="rounded-lg border border-amber-500/30 bg-warning/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
               {t("page.cashier.checkoutDiscardQris")}
             </p>
           )}

@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next";
 import { AlertTriangle, CircleDot, FlaskConical, Loader2 } from "lucide-react";
 
 const VARIANTS = {
-  demo: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  demo: "border-amber-500/30 bg-warning/10 text-amber-700 dark:text-amber-300",
   live: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   loading: "border-border bg-muted/60 text-muted-foreground",
-  error: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300"
+  error: "border-destructive/30 bg-destructive/10 text-destructive"
 };
 
 const ICONS = { demo: FlaskConical, live: CircleDot, loading: Loader2, error: AlertTriangle };

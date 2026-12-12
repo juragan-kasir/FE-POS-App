@@ -82,16 +82,16 @@ const statusBadge = (status) => {
     cancelled: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
   };
   const dotColors = {
-    paid: "bg-green-500",
-    completed: "bg-green-500",
+    paid: "bg-success",
+    completed: "bg-success",
     pending: "bg-yellow-500",
-    cancelled: "bg-red-500"
+    cancelled: "bg-destructive"
   };
   const key = Object.keys(styles).find((k) => s.includes(k)) || "paid";
   return (
     <span
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${safeGet(styles, key, "")}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${safeGet(dotColors, key, "bg-green-500")}`} />
+      <span className={`w-1.5 h-1.5 rounded-full ${safeGet(dotColors, key, "bg-success")}`} />
       {status}
     </span>
   );

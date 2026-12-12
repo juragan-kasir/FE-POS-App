@@ -246,8 +246,8 @@ const EditEmployee = () => {
 
   const employeeTabDot = (tab) => {
     const status = getEmployeeTabStatus(tab);
-    if (status === "complete") return "bg-green-500";
-    if (status === "incomplete") return "bg-red-500";
+    if (status === "complete") return "bg-success";
+    if (status === "incomplete") return "bg-destructive";
     return "bg-muted-foreground/40";
   };
 

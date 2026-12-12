@@ -87,20 +87,20 @@ const statusBadge = (status, t) => {
   if (status === "active")
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 border border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800">
-        <span className="w-1.5 h-1.5 rounded-full bg-green-500 dark:bg-green-400" />
+        <span className="w-1.5 h-1.5 rounded-full bg-success" />
         {t("common.active")}
       </span>
     );
   if (status === "draft")
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
+        <span className="w-1.5 h-1.5 rounded-full bg-warning dark:bg-amber-400" />
         {t("common.draft")}
       </span>
     );
   return (
     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 border border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800">
-      <span className="w-1.5 h-1.5 rounded-full bg-red-500 dark:bg-red-400" />
+      <span className="w-1.5 h-1.5 rounded-full bg-destructive" />
       {t("common.inactive")}
     </span>
   );
@@ -110,13 +110,13 @@ const availableBadge = (isAvailable, t) => {
   if (isAvailable)
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 border border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800">
-        <span className="w-1.5 h-1.5 rounded-full bg-green-500 dark:bg-green-400" />
+        <span className="w-1.5 h-1.5 rounded-full bg-success" />
         {t("page.product.detail.available")}
       </span>
     );
   return (
     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 border border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800">
-      <span className="w-1.5 h-1.5 rounded-full bg-red-500 dark:bg-red-400" />
+      <span className="w-1.5 h-1.5 rounded-full bg-destructive" />
       {t("page.product.detail.unavailable")}
     </span>
   );
@@ -147,20 +147,20 @@ const stockBadge = (product, t) => {
   if (stock <= 0)
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 border border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800">
-        <span className="w-1.5 h-1.5 rounded-full bg-red-500 dark:bg-red-400" />
+        <span className="w-1.5 h-1.5 rounded-full bg-destructive" />
         {t("page.product.detail.outOfStock")}
       </span>
     );
   if (product.minStock != null && stock <= Number(product.minStock))
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
+        <span className="w-1.5 h-1.5 rounded-full bg-warning dark:bg-amber-400" />
         {t("page.product.detail.lowStock")}
       </span>
     );
   return (
     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 border border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800">
-      <span className="w-1.5 h-1.5 rounded-full bg-green-500 dark:bg-green-400" />
+      <span className="w-1.5 h-1.5 rounded-full bg-success" />
       {t("page.product.detail.safe")}
     </span>
   );
@@ -1070,7 +1070,7 @@ const DetailProduct = () => {
                           <span className="w-4 text-xs text-muted-foreground">{v}</span>
                           <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
                             <div
-                              className="h-full bg-amber-500 rounded-full"
+                              className="h-full bg-warning rounded-full"
                               style={{ width: `${pct}%` }}
                             />
                           </div>

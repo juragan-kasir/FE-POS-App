@@ -342,7 +342,7 @@ const ReportSettingsPage = () => {
             <>
               {dirty && (
                 <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-medium text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
-                  <span className="flex h-1.5 w-1.5 rounded-full bg-amber-500" />
+                  <span className="flex h-1.5 w-1.5 rounded-full bg-warning" />
                   {t("page.reportSettings.unsavedHint")}
                 </div>
               )}

@@ -108,7 +108,7 @@ const categoryOptions = [
 
 const avatarColors = [
   "bg-primary/15 text-primary",
-  "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+  "bg-warning/15 text-amber-600 dark:text-amber-400",
   "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
   "bg-sky-500/15 text-sky-600 dark:text-sky-400",
   "bg-violet-500/15 text-violet-600 dark:text-violet-400",
@@ -123,7 +123,7 @@ const getAvatarColor = (seed = "") => {
 
 const positionBadgeColors = {
   manager: "bg-primary/10 text-primary border-primary/20",
-  kasir: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+  kasir: "bg-warning/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
   admin: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
   staff: "bg-muted text-muted-foreground border-border",
   supervisor: "bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20"
@@ -386,8 +386,8 @@ const EditLocation = () => {
 
   const locationTabDot = (tab) => {
     const status = getLocationTabStatus(tab);
-    if (status === "complete") return "bg-green-500";
-    if (status === "incomplete") return "bg-red-500";
+    if (status === "complete") return "bg-success";
+    if (status === "incomplete") return "bg-destructive";
     return "bg-muted-foreground/40";
   };
 
@@ -1590,7 +1590,7 @@ const EditLocation = () => {
                                   checked={dayData.isOpen}
                                   onChange={() => toggleDay(day.id)}
                                 />
-                                <div className="w-9 h-5 bg-border rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-600 dark:peer-checked:bg-green-500" />
+                                <div className="w-9 h-5 bg-border rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-600 dark:peer-checked:bg-success" />
                               </label>
                             </div>
                           </div>

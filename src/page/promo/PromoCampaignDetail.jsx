@@ -161,7 +161,7 @@ const PromoCampaignDetail = () => {
     const config = {
       active: {
         bg: "bg-green-100 text-green-700 border-green-200",
-        dot: "bg-green-500",
+        dot: "bg-success",
         label: t("common.active")
       },
       paused: {
@@ -176,7 +176,7 @@ const PromoCampaignDetail = () => {
       },
       expired: {
         bg: "bg-red-100 text-red-700 border-red-200",
-        dot: "bg-red-500",
+        dot: "bg-destructive",
         label: t("page.report.export.status.expired")
       }
     };

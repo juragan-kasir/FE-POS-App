@@ -29,7 +29,7 @@ const statusBadge = (status, t) => {
     <span
       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${safeGet(colors, status, colors.available)}`}>
       <span
-        className={`w-1.5 h-1.5 rounded-full ${status === "available" ? "bg-green-500" : status === "occupied" ? "bg-red-500" : "bg-amber-500"}`}
+        className={`w-1.5 h-1.5 rounded-full ${status === "available" ? "bg-success" : status === "occupied" ? "bg-destructive" : "bg-warning"}`}
       />
       {safeGet(labels, status, labels.available)}
     </span>

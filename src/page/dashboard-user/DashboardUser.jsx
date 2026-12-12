@@ -403,7 +403,7 @@ const DashboardUser = () => {
                     }`}>
                     {shiftActive === true ? (
                       <>
-                        <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
                         {t("page.dashboardUser.ui.inProgress")}
                       </>
                     ) : shiftActive === false ? (
@@ -499,7 +499,7 @@ const DashboardUser = () => {
             ) : kasOpen ? (
               <>
                 <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 px-3 py-1 text-xs font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
                   {t("page.dashboardUser.ui.registerOpen")}
                 </span>
                 <div className="mt-3 grid grid-cols-2 gap-3">
@@ -584,7 +584,7 @@ const DashboardUser = () => {
               <div className="relative w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                 <Bell size={18} />
                 {unread > 0 && (
-                  <span className="absolute -right-1 -top-1 w-[18px] min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+                  <span className="absolute -right-1 -top-1 w-[18px] min-w-[18px] h-[18px] px-1 rounded-full bg-destructive text-white text-[10px] font-bold flex items-center justify-center">
                     {unread > 99 ? "99+" : unread}
                   </span>
                 )}
@@ -647,7 +647,7 @@ const DashboardUser = () => {
               onClick={() => navigate("/notification")}>
               {t("page.dashboardUser.ui.viewAllNotifications")}
               {unread > 0 && (
-                <span className="ml-1.5 rounded-full bg-red-500 text-white text-xs px-1.5 py-0.5 font-bold">
+                <span className="ml-1.5 rounded-full bg-destructive text-white text-xs px-1.5 py-0.5 font-bold">
                   {unread}
                 </span>
               )}

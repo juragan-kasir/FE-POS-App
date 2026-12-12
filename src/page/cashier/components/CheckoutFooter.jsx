@@ -61,7 +61,7 @@ const CheckoutFooter = ({
           className={`rounded-xl border p-3 space-y-2 ${
             priceChange.applied
               ? "border-emerald-500/30 bg-emerald-500/5"
-              : "border-amber-500/40 bg-amber-500/10"
+              : "border-amber-500/40 bg-warning/10"
           }`}>
           <div className="flex items-start gap-2">
             {priceChange.applied ? (
