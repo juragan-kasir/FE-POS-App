@@ -29,7 +29,7 @@ import i18next from "i18next";
 
 const statusConfig = {
   pending: {
-    color: "bg-amber-500",
+    color: "bg-warning",
     textColor: "text-amber-600 dark:text-amber-400",
     get label() {
       return i18next.t("page.expense.list.pending");
@@ -70,16 +70,16 @@ const paymentStatusConfig = {
     color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
   },
   partial: {
-    color: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
+    color: "bg-warning/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
   },
   partially_paid: {
-    color: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
+    color: "bg-warning/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
   },
   partially_refunded: {
     color: "bg-muted-foreground/10 text-muted-foreground border-border"
   },
   unpaid: {
-    color: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30"
+    color: "bg-destructive/10 text-destructive border-destructive/30"
   },
   refunded: {
     color: "bg-muted-foreground/10 text-muted-foreground border-border"

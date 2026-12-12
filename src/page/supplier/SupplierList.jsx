@@ -192,7 +192,7 @@ const SupplierList = () => {
             }`}>
             <span
               className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
-                isActive ? "bg-green-500" : isDraft ? "bg-amber-500" : "bg-red-500"
+                isActive ? "bg-success" : isDraft ? "bg-warning" : "bg-destructive"
               }`}
             />
             {isActive

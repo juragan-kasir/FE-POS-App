@@ -40,7 +40,7 @@ const OutletClosedNotice = ({ store, role }) => {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center gap-3 px-4 lg:px-6 py-2 border-b border-amber-500/30 bg-amber-500/10 text-sm">
+      className="flex flex-wrap items-center gap-3 px-4 lg:px-6 py-2 border-b border-amber-500/30 bg-warning/10 text-sm">
       <Clock size={16} aria-hidden="true" className="text-amber-600 shrink-0" />
       <p className="flex-1 min-w-0 text-foreground">
         {t(`${P}.message`)}

@@ -778,7 +778,7 @@ const AddGoodsReceipt = () => {
                           <div className="h-2 bg-muted rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${
-                                receiptProgress.done ? "bg-emerald-500" : "bg-amber-500"
+                                receiptProgress.done ? "bg-emerald-500" : "bg-warning"
                               }`}
                               style={{
                                 width: `${receiptProgress.target > 0 ? Math.min(100, (receiptProgress.filled / receiptProgress.target) * 100) : 0}%`

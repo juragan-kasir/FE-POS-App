@@ -413,7 +413,7 @@ const DetailGoodsReceipt = () => {
                                     <div className="h-1.5 flex-1 bg-muted rounded-full overflow-hidden max-w-[80px]">
                                       <div
                                         className={`h-full rounded-full ${
-                                          isDone ? "bg-emerald-500" : "bg-amber-500"
+                                          isDone ? "bg-emerald-500" : "bg-warning"
                                         }`}
                                         style={{ width: `${pct}%` }}
                                       />
@@ -473,7 +473,7 @@ const DetailGoodsReceipt = () => {
                           <div className="h-2 bg-muted rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${
-                                receivingDone ? "bg-emerald-500" : "bg-amber-500"
+                                receivingDone ? "bg-emerald-500" : "bg-warning"
                               }`}
                               style={{ width: `${receivingPct}%` }}
                             />

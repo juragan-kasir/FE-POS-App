@@ -38,7 +38,7 @@ module.exports = {
       fontFamily: {
         sans: ["var(--font-sans)", ...fontFamily.sans],
         "jk-display": ["Bricolage Grotesque Variable", ...fontFamily.sans],
-        "jk-body": ["Plus Jakarta Sans Variable", ...fontFamily.sans],
+        "jk-body": ["Inter", ...fontFamily.sans],
         "jk-mono": ["IBM Plex Mono", ...fontFamily.mono]
       },
       colors: {
@@ -70,6 +70,18 @@ module.exports = {
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))"
+        },
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))"
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))"
+        },
+        info: {
+          DEFAULT: "hsl(var(--info))",
+          foreground: "hsl(var(--info-foreground))"
         },
         muted: {
           DEFAULT: "hsl(var(--muted))",

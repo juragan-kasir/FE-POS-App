@@ -232,9 +232,7 @@ const SupplierCategoryList = () => {
                 : "bg-red-100 text-red-700 border border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800"
             }`}>
             <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                isActive ? "bg-green-500 dark:bg-green-400" : "bg-red-500 dark:bg-red-400"
-              }`}
+              className={`w-1.5 h-1.5 rounded-full ${isActive ? "bg-success" : "bg-destructive"}`}
             />
             {isActive ? t("common.active") : t("common.inactive")}
           </span>

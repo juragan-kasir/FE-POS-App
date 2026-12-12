@@ -102,7 +102,7 @@ const ProductDetailModal = ({ product, open, onOpenChange, onAddToCart }) => {
                 <div className="flex items-center gap-2 mt-2 flex-wrap">
                   <span className="text-lg font-bold text-primary">Rp {formatPrice(price)}</span>
                   {isPromo && (
-                    <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 text-xs font-bold uppercase">
+                    <span className="px-2 py-0.5 rounded-md bg-warning/10 text-amber-600 text-xs font-bold uppercase">
                       {t("page.cashier.promo", "Promo")}
                     </span>
                   )}

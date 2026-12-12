@@ -105,7 +105,7 @@ const MemberTier = () => {
               : "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
         }`}>
         <span
-          className={`w-1.5 h-1.5 rounded-full ${isActive ? "bg-green-500" : isInactive ? "bg-red-500" : "bg-amber-500"}`}
+          className={`w-1.5 h-1.5 rounded-full ${isActive ? "bg-success" : isInactive ? "bg-destructive" : "bg-warning"}`}
         />
         {isActive ? t("common.active") : isInactive ? t("common.inactive") : t("common.draft")}
       </span>

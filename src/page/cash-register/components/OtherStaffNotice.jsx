@@ -34,7 +34,7 @@ const OtherStaffNotice = ({ otherStaff = [], formatAmount, hideAmounts = false }
   return (
     <div
       role="note"
-      className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 space-y-1.5 text-sm">
+      className="rounded-lg border border-amber-500/30 bg-warning/5 p-3 space-y-1.5 text-sm">
       <p className="flex items-center gap-2 font-semibold text-foreground">
         <Users size={16} aria-hidden="true" className="text-amber-600" />
         {t(`${P}.title`)}

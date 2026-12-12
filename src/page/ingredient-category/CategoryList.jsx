@@ -146,10 +146,10 @@ const CategoryList = () => {
           <span
             className={`w-1.5 h-1.5 rounded-full ${
               item.status === "active"
-                ? "bg-green-500 dark:bg-green-400"
+                ? "bg-success"
                 : item.status === "draft"
-                  ? "bg-amber-500 dark:bg-amber-400"
-                  : "bg-red-500 dark:bg-red-400"
+                  ? "bg-warning dark:bg-amber-400"
+                  : "bg-destructive"
             }`}
           />
           {item.status === "active"

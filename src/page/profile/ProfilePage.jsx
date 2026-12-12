@@ -90,9 +90,9 @@ const ProfilePage = () => {
           <div
             className={`absolute -bottom-2 -right-2 p-1 rounded-full border-2 border-background ${
               !isAccountEnabled
-                ? "bg-red-500"
+                ? "bg-destructive"
                 : statusActive
-                  ? "bg-green-500"
+                  ? "bg-success"
                   : "bg-muted-foreground"
             }`}>
             {isAccountEnabled && statusActive ? (

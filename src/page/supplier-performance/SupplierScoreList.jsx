@@ -238,7 +238,7 @@ const SupplierScoreList = () => {
           <div className="flex items-center gap-2">
             <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
               <div
-                className={`h-full rounded-full ${rate >= 80 ? "bg-green-500" : rate >= 60 ? "bg-yellow-500" : "bg-red-500"}`}
+                className={`h-full rounded-full ${rate >= 80 ? "bg-success" : rate >= 60 ? "bg-yellow-500" : "bg-destructive"}`}
                 style={{ width: `${rate}%` }}
               />
             </div>

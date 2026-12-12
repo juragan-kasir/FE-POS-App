@@ -690,7 +690,7 @@ const CashierPage = () => {
                         {tablesNotAvailable > 0 && (
                           <span
                             data-testid="tables-not-available-badge"
-                            className="absolute -top-1.5 -right-1.5 bg-amber-500 text-white text-xs font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center">
+                            className="absolute -top-1.5 -right-1.5 bg-warning text-white text-xs font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center">
                             {tablesNotAvailable}
                           </span>
                         )}
@@ -710,7 +710,7 @@ const CashierPage = () => {
                         className={`rounded-xl transition-all ${
                           currentRegister
                             ? "border-border/60 bg-card/60 hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
-                            : "border-amber-500/50 bg-amber-500/10 text-amber-700 hover:bg-amber-500/15 dark:text-amber-400"
+                            : "border-amber-500/50 bg-warning/10 text-amber-700 hover:bg-warning/15 dark:text-amber-400"
                         }`}
                         onClick={() =>
                           navigate(

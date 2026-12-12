@@ -152,7 +152,7 @@ const ProductGridTile = React.memo(function ProductGridTile({
           )}
           <div className="absolute top-1.5 left-1.5 flex flex-col gap-1">
             {withChoices && (
-              <span className="px-1.5 py-0.5 rounded-md bg-amber-500 shadow-sm">
+              <span className="px-1.5 py-0.5 rounded-md bg-warning shadow-sm">
                 <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-0.5">
                   <Tag size={10} />
                   {t("page.cashier.variant")}
@@ -282,7 +282,7 @@ const ProductListTile = React.memo(function ProductListTile({
               {product.nameProduct || product.name || t("page.cashier.unnamedProduct")}
             </p>
             {withChoices && (
-              <span className="px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 text-xs font-bold uppercase tracking-wider shrink-0">
+              <span className="px-1.5 py-0.5 rounded-md bg-warning/10 text-amber-500 text-xs font-bold uppercase tracking-wider shrink-0">
                 <Tag size={10} className="inline mr-0.5" />
                 {t("page.cashier.variant")}
               </span>

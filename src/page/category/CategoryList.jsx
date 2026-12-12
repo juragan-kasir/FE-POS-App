@@ -292,7 +292,7 @@ const CategoryList = () => {
         if (s === "draft") {
           return (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
+              <span className="w-1.5 h-1.5 rounded-full bg-warning dark:bg-amber-400" />
               {t("common.draft")}
             </span>
           );
@@ -306,9 +306,7 @@ const CategoryList = () => {
                 : "bg-red-100 text-red-700 border border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800"
             }`}>
             <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                isActive ? "bg-green-500 dark:bg-green-400" : "bg-red-500 dark:bg-red-400"
-              }`}
+              className={`w-1.5 h-1.5 rounded-full ${isActive ? "bg-success" : "bg-destructive"}`}
             />
             {isActive ? t("common.active") : t("common.inactive")}
           </span>

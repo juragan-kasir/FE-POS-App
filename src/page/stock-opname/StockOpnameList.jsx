@@ -45,7 +45,7 @@ const StockOpnameList = () => {
   const statusColors = {
     completed: {
       bg: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800",
-      dot: "bg-green-500",
+      dot: "bg-success",
       label: t("page.stockOpname.status.completed")
     },
     draft: {
@@ -55,7 +55,7 @@ const StockOpnameList = () => {
     },
     cancelled: {
       bg: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800",
-      dot: "bg-red-500",
+      dot: "bg-destructive",
       label: t("page.stockOpname.status.cancelled")
     }
   };

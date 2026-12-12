@@ -134,7 +134,7 @@ const CashierView = ({ p, storeName }) => {
             )}
             <div className="absolute top-1.5 left-1.5 flex flex-col gap-1">
               {hasChoices && (
-                <span className="px-1.5 py-0.5 rounded-md bg-amber-500/90 backdrop-blur-sm shadow-sm">
+                <span className="px-1.5 py-0.5 rounded-md bg-warning/90 backdrop-blur-sm shadow-sm">
                   <span className="text-[9px] font-bold text-white uppercase tracking-wider flex items-center gap-0.5">
                     <Tag size={8} />
                     {p.isOption ? "Varian" : "Modifier"}
@@ -238,7 +238,7 @@ const QrMenuView = ({ p }) => {
                     </span>
                   )}
                   {lowStock && (
-                    <span className="absolute top-3 right-3 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                    <span className="absolute top-3 right-3 bg-destructive text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">
                       Sisa {formatPrice(p.stock)}
                     </span>
                   )}

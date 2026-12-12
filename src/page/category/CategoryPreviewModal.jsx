@@ -59,7 +59,7 @@ const QrMenuCard = ({ index, categoryName, color, outOfStock, price }) => (
           Produk {index}
         </h3>
         {outOfStock && (
-          <span className="shrink-0 text-[10px] font-bold text-red-500 bg-red-50 dark:bg-red-500/10 px-2 py-0.5 rounded-full">
+          <span className="shrink-0 text-[10px] font-bold text-destructive bg-destructive/10 px-2 py-0.5 rounded-full">
             Habis
           </span>
         )}
@@ -338,7 +338,7 @@ const CategoryPreviewModal = ({ open, onOpenChange, category }) => {
                           {storeName}
                         </span>
                         {!isActive && (
-                          <span className="bg-red-500/10 text-red-500 px-3 py-1.5 rounded-full text-[11px] font-bold">
+                          <span className="bg-destructive/10 text-destructive px-3 py-1.5 rounded-full text-[11px] font-bold">
                             Nonaktif
                           </span>
                         )}
