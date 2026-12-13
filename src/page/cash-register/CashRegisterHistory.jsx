@@ -18,6 +18,13 @@ import { Label } from "@/components/ui/label";
 import { SearchInput } from "@/components/ui/SearchInput";
 import DataTable from "@/components/ui/DataTable";
 import StoreFilterField from "@/components/ui/StoreFilterField";
+import CloseRegisterRecap from "./components/CloseRegisterRecap";
+import {
+  MONEY_DECIMAL_ERROR_KEY,
+  formatMoneyInput,
+  hasDecimalTail,
+  sanitizeMoneyInput
+} from "@/utils/moneyInput";
 import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/ui/PageHeader";
 import Modal from "@/components/organism/modal";
@@ -52,7 +59,9 @@ const CashRegisterHistory = () => {
   const [search, setSearch] = useSearchParam();
   const [closeTarget, setCloseTarget] = useState(null);
   const [rawClosing, setRawClosing] = useState("");
-  const closingBalance = parseIDR(rawClosing || "0");
+  const [recap, setRecap] = useState(null);
+  const decimalInvalid = hasDecimalTail(rawClosing);
+  const closingBalance = decimalInvalid ? 0 : parseIDR(rawClosing || "0");
 
   const isFiltered = search !== "" || storeFilter !== "all";
 
@@ -97,6 +106,13 @@ const CashRegisterHistory = () => {
       }),
     {
       onSuccess: () => {
+        const expected = Number(closeTarget?.expectedCash) || 0;
+        setRecap({
+          expected,
+          counted: closingBalance,
+          variance: closingBalance - expected,
+          registerId: closeTarget?.id
+        });
         toast.success(t("page.cashRegister.history.closeSuccess"));
         queryClient.invalidateQueries(["cash-register-history"]);
         queryClient.invalidateQueries(["cash-register-current"]);
@@ -464,7 +480,7 @@ const CashRegisterHistory = () => {
         description={t("page.cashRegister.history.closeDesc")}
         confirmText={t("page.cashRegister.history.closeConfirm")}
         loading={closeMut.isLoading}
-        confirmDisabled={rawClosing === ""}
+        confirmDisabled={rawClosing === "" || decimalInvalid}
         onConfirm={() => closeMut.mutate()}>
         <div className="space-y-2">
           <Label htmlFor="cash-register-history-closing-balance" className="text-sm font-medium">
@@ -479,10 +495,10 @@ const CashRegisterHistory = () => {
               id="cash-register-history-closing-balance"
               type="text"
               inputMode="numeric"
-              value={rawClosing === "" ? "" : formatIDR(rawClosing)}
+              value={rawClosing === "" ? "" : formatMoneyInput(rawClosing)}
               placeholder={t("page.cashRegister.current.placeholder")}
               aria-describedby="cash-register-history-closing-hint"
-              onChange={(e) => setRawClosing(e.target.value.replace(/[^0-9]/g, ""))}
+              onChange={(e) => setRawClosing(sanitizeMoneyInput(e.target.value))}
               className="pl-10 h-12 text-lg font-semibold tabular-nums"
               autoFocus
             />
@@ -490,8 +506,28 @@ const CashRegisterHistory = () => {
           <p id="cash-register-history-closing-hint" className="text-xs text-muted-foreground">
             {t("page.cashRegister.history.blindCountHint")}
           </p>
+          {decimalInvalid && (
+            <p className="text-xs font-medium text-destructive" role="alert">
+              {t(MONEY_DECIMAL_ERROR_KEY)}
+            </p>
+          )}
         </div>
       </Modal>
+
+      <CloseRegisterRecap
+        open={!!recap}
+        onOpenChange={(o) => !o && setRecap(null)}
+        expected={recap?.expected || 0}
+        counted={recap?.counted || 0}
+        variance={recap?.variance || 0}
+        onPrintZ={() => {
+          const registerId = recap?.registerId;
+          setRecap(null);
+          if (registerId) {
+            navigate("/cash-register/xz-report", { state: { registerId } });
+          }
+        }}
+      />
     </div>
   );
 };

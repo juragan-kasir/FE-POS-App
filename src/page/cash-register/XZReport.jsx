@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "react-query";
 import { useCookies } from "react-cookie";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   FileBarChart,
   Printer,
@@ -599,7 +599,9 @@ const XZReport = () => {
   const cookieStoreId = cookie?.activeStore || user?.store;
   // super_admin memilih toko lewat store selector (global filter); "all" = Semua Toko
   const [storeFilter, setStoreFilter] = useGlobalStoreFilter();
-  const [selectedRegister, setSelectedRegister] = useState(null);
+  const location = useLocation();
+  // E-41: recap "Cetak Z-Report" membuka register yang baru ditutup langsung.
+  const [selectedRegister, setSelectedRegister] = useState(location.state?.registerId ?? null);
 
   const { data: locationsData } = useLocations("active", {
     enabled: isSuperAdmin
@@ -609,8 +611,8 @@ const XZReport = () => {
   const storeId = isSuperAdmin ? (storeFilter !== "all" ? storeFilter : null) : cookieStoreId;
 
   useEffect(() => {
-    setSelectedRegister(null);
-  }, [storeFilter]);
+    setSelectedRegister(location.state?.registerId ?? null);
+  }, [storeFilter, location.state?.registerId]);
 
   const {
     data: xData,

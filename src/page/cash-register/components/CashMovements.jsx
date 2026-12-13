@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import Modal from "@/components/organism/modal";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
+import { MONEY_DECIMAL_ERROR_KEY, hasDecimalTail, sanitizeMoneyInput } from "@/utils/moneyInput";
 
 const MOVEMENT_TYPES = ["cash_in", "cash_out"];
 const REASON_CODES = [
@@ -131,6 +132,10 @@ const CashMovements = ({ registerId, canManage }) => {
   // The Modal closes on confirm unless onConfirm resolves false, so
   // validation failures return false to keep the form open on the error.
   const submitRecord = () => {
+    if (hasDecimalTail(form.amount)) {
+      setFieldError(t(MONEY_DECIMAL_ERROR_KEY));
+      return false;
+    }
     const amount = Number(form.amount);
     if (!Number.isInteger(amount) || amount <= 0) {
       setFieldError(t("page.cashRegister.movements.amountPositive"));
@@ -262,6 +267,7 @@ const CashMovements = ({ registerId, canManage }) => {
         title={t("page.cashRegister.movements.recordTitle")}
         confirmText={t("common.save")}
         loading={recordMut.isLoading}
+        confirmDisabled={hasDecimalTail(form.amount)}
         onConfirm={submitRecord}>
         <div className="space-y-3">
           <div className="space-y-1">
@@ -302,13 +308,19 @@ const CashMovements = ({ registerId, canManage }) => {
               type="text"
               inputMode="numeric"
               value={form.amount}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, amount: e.target.value.replace(/[^0-9]/g, "") }))
-              }
+              onChange={(e) => {
+                setForm((f) => ({ ...f, amount: sanitizeMoneyInput(e.target.value) }));
+                setFieldError(null);
+              }}
               placeholder="50000"
               aria-describedby={fieldError ? "movement-form-error" : undefined}
               className="h-11 tabular-nums"
             />
+            {hasDecimalTail(form.amount) && (
+              <p className="text-xs text-destructive" role="alert">
+                {t(MONEY_DECIMAL_ERROR_KEY)}
+              </p>
+            )}
           </div>
           <div className="space-y-1">
             <Label htmlFor="movement-notes">{t("page.cashRegister.movements.notesLabel")}</Label>
