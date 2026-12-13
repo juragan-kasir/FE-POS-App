@@ -22,11 +22,18 @@ import {
 } from "@/utils/storeTimezone";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import CashMovements from "./components/CashMovements";
+import CloseRegisterRecap from "./components/CloseRegisterRecap";
 import ExpectedCashSummary from "./components/ExpectedCashSummary";
 import OtherStaffNotice from "./components/OtherStaffNotice";
 import { canOpenPage } from "@/utils/pageAccess";
 import { isCashierRole } from "@/utils/role";
 import { CASH_REGISTER_PATHS } from "@/constants/cashRegister";
+import {
+  MONEY_DECIMAL_ERROR_KEY,
+  formatMoneyInput,
+  hasDecimalTail,
+  sanitizeMoneyInput
+} from "@/utils/moneyInput";
 
 const formatIDR = (num) => {
   if (!num && num !== 0) return "";
@@ -53,11 +60,13 @@ const CashRegisterCurrent = () => {
   }, [user, navigate]);
 
   const [rawClosing, setRawClosing] = React.useState("");
-  const closingBalance = parseIDR(rawClosing);
+  const decimalInvalid = hasDecimalTail(rawClosing);
+  const closingBalance = decimalInvalid ? 0 : parseIDR(rawClosing);
   const isCountEntered = rawClosing !== "";
   const isBlindCount = isCashierRole(user);
   const canOpenRegister = canOpenPage(user, CASH_REGISTER_PATHS.open);
   const [closeModal, setCloseModal] = React.useState(false);
+  const [recap, setRecap] = React.useState(null);
 
   const { data, isLoading, isError, refetch } = useQuery(
     ["cash-register-current", storeId],
@@ -114,6 +123,12 @@ const CashRegisterCurrent = () => {
     () => closeCashRegister(reg?.id, { storeId, closedBy: user?.id, closingBalance }),
     {
       onSuccess: () => {
+        setRecap({
+          expected: expectedCash,
+          counted: closingBalance,
+          variance,
+          registerId: reg?.id
+        });
         toast.success(t("page.cashRegister.current.success"), {
           description: t("page.cashRegister.current.closedDesc")
         });
@@ -288,15 +303,19 @@ const CashRegisterCurrent = () => {
                     id="cash-register-current-closing-balance"
                     type="text"
                     inputMode="numeric"
-                    value={isCountEntered ? formatIDR(rawClosing) : ""}
+                    value={isCountEntered ? formatMoneyInput(rawClosing) : ""}
                     placeholder={t("page.cashRegister.current.placeholder")}
                     onChange={(e) => {
-                      const cleaned = e.target.value.replace(/[^0-9]/g, "");
-                      setRawClosing(cleaned);
+                      setRawClosing(sanitizeMoneyInput(e.target.value));
                     }}
                     className="pl-10 h-12 text-lg font-semibold tabular-nums"
                   />
                 </div>
+                {decimalInvalid && (
+                  <p className="text-xs font-medium text-destructive" role="alert">
+                    {t(MONEY_DECIMAL_ERROR_KEY)}
+                  </p>
+                )}
               </div>
 
               {!isBlindCount && isCountEntered && variance !== 0 && (
@@ -333,8 +352,12 @@ const CashRegisterCurrent = () => {
                 onClick={() => setCloseModal(true)}
                 variant="destructive"
                 className="w-full"
-                disabled={!isCountEntered}
-                disabledReason={t("page.cashRegister.current.countRequired")}>
+                disabled={!isCountEntered || decimalInvalid}
+                disabledReason={
+                  decimalInvalid
+                    ? t(MONEY_DECIMAL_ERROR_KEY)
+                    : t("page.cashRegister.current.countRequired")
+                }>
                 <X size={16} className="mr-1" /> {t("page.cashRegister.current.closeBtn")}
               </Button>
             </div>
@@ -385,6 +408,21 @@ const CashRegisterCurrent = () => {
         confirmText={t("page.cashRegister.current.modalConfirm")}
         onConfirm={() => closeMut.mutate()}
         loading={closeMut.isLoading}
+      />
+
+      <CloseRegisterRecap
+        open={!!recap}
+        onOpenChange={(o) => !o && setRecap(null)}
+        expected={recap?.expected || 0}
+        counted={recap?.counted || 0}
+        variance={recap?.variance || 0}
+        onPrintZ={() => {
+          const registerId = recap?.registerId;
+          setRecap(null);
+          if (registerId) {
+            navigate("/cash-register/xz-report", { state: { registerId } });
+          }
+        }}
       />
     </div>
   );

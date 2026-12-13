@@ -15,6 +15,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/ui/PageHeader";
 import Modal from "@/components/organism/modal";
 import { getTodayScheduleMinutes, formatMinutesAsTime } from "@/utils/storeTimezone";
+import {
+  MONEY_DECIMAL_ERROR_KEY,
+  formatMoneyInput,
+  hasDecimalTail,
+  sanitizeMoneyInput
+} from "@/utils/moneyInput";
 import { useLocations } from "@/queries/useLocations";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { Textarea } from "@/components/ui/textarea";
@@ -100,7 +106,8 @@ const CashRegisterOpenClose = () => {
   const isClosedToday =
     !!openSchedule && openSchedule.openMinutes == null && openSchedule.closeMinutes == null;
 
-  const numericBalance = parseIDR(rawBalance);
+  const decimalInvalid = hasDecimalTail(rawBalance);
+  const numericBalance = decimalInvalid ? 0 : parseIDR(rawBalance);
 
   const openMut = useMutation(
     (confirmTableReset = false) =>
@@ -263,11 +270,10 @@ const CashRegisterOpenClose = () => {
                       id="cash-register-open-close-amount-label"
                       type="text"
                       inputMode="numeric"
-                      value={formatIDR(rawBalance === "0" ? "" : rawBalance)}
+                      value={formatMoneyInput(rawBalance === "0" ? "" : rawBalance)}
                       placeholder={t("page.cashRegister.openClose.placeholder")}
                       onChange={(e) => {
-                        const cleaned = e.target.value.replace(/[^0-9]/g, "");
-                        setRawBalance(cleaned || "0");
+                        setRawBalance(sanitizeMoneyInput(e.target.value) || "0");
                       }}
                       className="pl-10 h-12 text-lg font-semibold tabular-nums"
                     />
@@ -277,6 +283,11 @@ const CashRegisterOpenClose = () => {
                       ? `${t("page.cashRegister.openClose.recorded")} ${formatIDR(numericBalance)}`
                       : t("page.cashRegister.openClose.enterOpeningBalance")}
                   </p>
+                  {decimalInvalid && (
+                    <p className="text-xs font-medium text-destructive" role="alert">
+                      {t(MONEY_DECIMAL_ERROR_KEY)}
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -353,15 +364,18 @@ const CashRegisterOpenClose = () => {
                     disabled={
                       openMut.isLoading ||
                       checkingTableReset ||
+                      decimalInvalid ||
                       numericBalance <= 0 ||
                       !selectedStore
                     }
                     disabledReason={
                       openMut.isLoading || checkingTableReset
                         ? undefined
-                        : !selectedStore
-                          ? t("common.disabledReason.selectStoreFirst")
-                          : t("page.cashRegister.disabledReason.openingBalance")
+                        : decimalInvalid
+                          ? t(MONEY_DECIMAL_ERROR_KEY)
+                          : !selectedStore
+                            ? t("common.disabledReason.selectStoreFirst")
+                            : t("page.cashRegister.disabledReason.openingBalance")
                     }
                     className="w-full sm:w-auto gap-1.5">
                     <DollarSign size={16} />

@@ -27,6 +27,7 @@ import { useSocket } from "@/services/socket";
 import Modal from "@/components/organism/modal";
 import AbortController from "@/components/organism/abort-controller";
 import { dateLocale } from "@/lib/locale";
+import { notificationTypeLabel } from "@/utils/notificationType";
 
 const typeIcons = {
   employee_created: {
@@ -348,7 +349,7 @@ const NotificationPage = () => {
               <div>
                 <h3 className="text-lg font-semibold">{selectedNotif.title}</h3>
                 <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground">
-                  {selectedNotif.type}
+                  {notificationTypeLabel(t, selectedNotif)}
                 </span>
               </div>
             </div>
