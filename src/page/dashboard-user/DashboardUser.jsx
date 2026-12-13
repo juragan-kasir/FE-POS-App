@@ -584,7 +584,7 @@ const DashboardUser = () => {
               <div className="relative w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                 <Bell size={18} />
                 {unread > 0 && (
-                  <span className="absolute -right-1 -top-1 w-[18px] min-w-[18px] h-[18px] px-1 rounded-full bg-destructive text-white text-[10px] font-bold flex items-center justify-center">
+                  <span className="absolute -right-1 -top-1 w-[18px] min-w-[18px] h-[18px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center">
                     {unread > 99 ? "99+" : unread}
                   </span>
                 )}
@@ -647,7 +647,7 @@ const DashboardUser = () => {
               onClick={() => navigate("/notification")}>
               {t("page.dashboardUser.ui.viewAllNotifications")}
               {unread > 0 && (
-                <span className="ml-1.5 rounded-full bg-destructive text-white text-xs px-1.5 py-0.5 font-bold">
+                <span className="ml-1.5 rounded-full bg-destructive text-destructive-foreground text-xs px-1.5 py-0.5 font-bold">
                   {unread}
                 </span>
               )}

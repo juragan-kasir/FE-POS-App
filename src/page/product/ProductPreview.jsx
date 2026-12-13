@@ -238,7 +238,7 @@ const QrMenuView = ({ p }) => {
                     </span>
                   )}
                   {lowStock && (
-                    <span className="absolute top-3 right-3 bg-destructive text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                    <span className="absolute top-3 right-3 bg-destructive text-destructive-foreground text-xs font-bold px-3 py-1 rounded-full shadow-sm">
                       Sisa {formatPrice(p.stock)}
                     </span>
                   )}
