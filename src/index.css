@@ -163,15 +163,15 @@
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 0 72% 45%;
     --destructive-foreground: 210 40% 98%;
 
     /* Semantik status (UI-D5): sukses / peringatan / info. */
-    --success: 160 84% 30%;
+    --success: 160 84% 24%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 222.2 47.4% 11.2%;
-    --info: 199 89% 40%;
+    --warning: 32 95% 30%;
+    --warning-foreground: 0 0% 100%;
+    --info: 199 89% 32%;
     --info-foreground: 0 0% 100%;
 
     /* Focus ring: emerald-600 (#059669), matching focused-input icons. */
@@ -207,8 +207,8 @@
     --secondary: 222.2 47.4% 11.2%;
     --secondary-foreground: 210 40% 98%;
 
-    --destructive: 0 63% 45%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84% 65%;
+    --destructive-foreground: 222.2 47.4% 1.2%;
 
     --success: 160 70% 45%;
     --success-foreground: 222.2 47.4% 1.2%;
