@@ -31,8 +31,8 @@ import { CASH_REGISTER_PATHS } from "@/constants/cashRegister";
 import {
   MONEY_DECIMAL_ERROR_KEY,
   formatMoneyInput,
-  hasDecimalTail,
-  sanitizeMoneyInput
+  isMoneyInputInvalid,
+  resolveMoneyInput
 } from "@/utils/moneyInput";
 
 const formatIDR = (num) => {
@@ -60,7 +60,7 @@ const CashRegisterCurrent = () => {
   }, [user, navigate]);
 
   const [rawClosing, setRawClosing] = React.useState("");
-  const decimalInvalid = hasDecimalTail(rawClosing);
+  const decimalInvalid = isMoneyInputInvalid(rawClosing);
   const closingBalance = decimalInvalid ? 0 : parseIDR(rawClosing);
   const isCountEntered = rawClosing !== "";
   const isBlindCount = isCashierRole(user);
@@ -306,7 +306,7 @@ const CashRegisterCurrent = () => {
                     value={isCountEntered ? formatMoneyInput(rawClosing) : ""}
                     placeholder={t("page.cashRegister.current.placeholder")}
                     onChange={(e) => {
-                      setRawClosing(sanitizeMoneyInput(e.target.value));
+                      setRawClosing(resolveMoneyInput(rawClosing, e.target.value));
                     }}
                     className="pl-10 h-12 text-lg font-semibold tabular-nums"
                   />

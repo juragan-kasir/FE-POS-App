@@ -15,7 +15,12 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import Modal from "@/components/organism/modal";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
-import { MONEY_DECIMAL_ERROR_KEY, hasDecimalTail, sanitizeMoneyInput } from "@/utils/moneyInput";
+import {
+  MONEY_DECIMAL_ERROR_KEY,
+  formatMoneyInput,
+  isMoneyInputInvalid,
+  resolveMoneyInput
+} from "@/utils/moneyInput";
 
 const MOVEMENT_TYPES = ["cash_in", "cash_out"];
 const REASON_CODES = [
@@ -132,7 +137,7 @@ const CashMovements = ({ registerId, canManage }) => {
   // The Modal closes on confirm unless onConfirm resolves false, so
   // validation failures return false to keep the form open on the error.
   const submitRecord = () => {
-    if (hasDecimalTail(form.amount)) {
+    if (isMoneyInputInvalid(form.amount)) {
       setFieldError(t(MONEY_DECIMAL_ERROR_KEY));
       return false;
     }
@@ -267,7 +272,7 @@ const CashMovements = ({ registerId, canManage }) => {
         title={t("page.cashRegister.movements.recordTitle")}
         confirmText={t("common.save")}
         loading={recordMut.isLoading}
-        confirmDisabled={hasDecimalTail(form.amount)}
+        confirmDisabled={isMoneyInputInvalid(form.amount)}
         onConfirm={submitRecord}>
         <div className="space-y-3">
           <div className="space-y-1">
@@ -307,16 +312,16 @@ const CashMovements = ({ registerId, canManage }) => {
               id="movement-amount"
               type="text"
               inputMode="numeric"
-              value={form.amount}
+              value={formatMoneyInput(form.amount)}
               onChange={(e) => {
-                setForm((f) => ({ ...f, amount: sanitizeMoneyInput(e.target.value) }));
+                setForm((f) => ({ ...f, amount: resolveMoneyInput(f.amount, e.target.value) }));
                 setFieldError(null);
               }}
               placeholder="50000"
               aria-describedby={fieldError ? "movement-form-error" : undefined}
               className="h-11 tabular-nums"
             />
-            {hasDecimalTail(form.amount) && (
+            {isMoneyInputInvalid(form.amount) && (
               <p className="text-xs text-destructive" role="alert">
                 {t(MONEY_DECIMAL_ERROR_KEY)}
               </p>

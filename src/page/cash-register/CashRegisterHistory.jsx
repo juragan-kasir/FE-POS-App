@@ -22,8 +22,8 @@ import CloseRegisterRecap from "./components/CloseRegisterRecap";
 import {
   MONEY_DECIMAL_ERROR_KEY,
   formatMoneyInput,
-  hasDecimalTail,
-  sanitizeMoneyInput
+  isMoneyInputInvalid,
+  resolveMoneyInput
 } from "@/utils/moneyInput";
 import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/ui/PageHeader";
@@ -60,7 +60,7 @@ const CashRegisterHistory = () => {
   const [closeTarget, setCloseTarget] = useState(null);
   const [rawClosing, setRawClosing] = useState("");
   const [recap, setRecap] = useState(null);
-  const decimalInvalid = hasDecimalTail(rawClosing);
+  const decimalInvalid = isMoneyInputInvalid(rawClosing);
   const closingBalance = decimalInvalid ? 0 : parseIDR(rawClosing || "0");
 
   const isFiltered = search !== "" || storeFilter !== "all";
@@ -498,7 +498,7 @@ const CashRegisterHistory = () => {
               value={rawClosing === "" ? "" : formatMoneyInput(rawClosing)}
               placeholder={t("page.cashRegister.current.placeholder")}
               aria-describedby="cash-register-history-closing-hint"
-              onChange={(e) => setRawClosing(sanitizeMoneyInput(e.target.value))}
+              onChange={(e) => setRawClosing(resolveMoneyInput(rawClosing, e.target.value))}
               className="pl-10 h-12 text-lg font-semibold tabular-nums"
               autoFocus
             />

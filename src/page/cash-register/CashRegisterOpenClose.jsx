@@ -18,8 +18,8 @@ import { getTodayScheduleMinutes, formatMinutesAsTime } from "@/utils/storeTimez
 import {
   MONEY_DECIMAL_ERROR_KEY,
   formatMoneyInput,
-  hasDecimalTail,
-  sanitizeMoneyInput
+  isMoneyInputInvalid,
+  resolveMoneyInput
 } from "@/utils/moneyInput";
 import { useLocations } from "@/queries/useLocations";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
@@ -69,7 +69,7 @@ const CashRegisterOpenClose = () => {
   });
 
   const [selectedStore, setSelectedStore] = useState(cookie?.activeStore || user?.store || "");
-  const [rawBalance, setRawBalance] = useState("0");
+  const [rawBalance, setRawBalance] = useState("");
   const [notes, setNotes] = useState("");
   const [cancelModal, setCancelModal] = useState(false);
   // Phase 39 Batch 6C: independent of cancelModal/selectedStoreIsOpen —
@@ -106,7 +106,7 @@ const CashRegisterOpenClose = () => {
   const isClosedToday =
     !!openSchedule && openSchedule.openMinutes == null && openSchedule.closeMinutes == null;
 
-  const decimalInvalid = hasDecimalTail(rawBalance);
+  const decimalInvalid = isMoneyInputInvalid(rawBalance);
   const numericBalance = decimalInvalid ? 0 : parseIDR(rawBalance);
 
   const openMut = useMutation(
@@ -270,10 +270,10 @@ const CashRegisterOpenClose = () => {
                       id="cash-register-open-close-amount-label"
                       type="text"
                       inputMode="numeric"
-                      value={formatMoneyInput(rawBalance === "0" ? "" : rawBalance)}
+                      value={formatMoneyInput(rawBalance)}
                       placeholder={t("page.cashRegister.openClose.placeholder")}
                       onChange={(e) => {
-                        setRawBalance(sanitizeMoneyInput(e.target.value) || "0");
+                        setRawBalance(resolveMoneyInput(rawBalance, e.target.value));
                       }}
                       className="pl-10 h-12 text-lg font-semibold tabular-nums"
                     />
