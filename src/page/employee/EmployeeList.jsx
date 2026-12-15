@@ -179,7 +179,15 @@ const EmployeeList = () => {
     {
       header: t("page.employee.table.position"),
       render: (row) => {
-        const position = row.positionData?.name || row.role || "staff";
+        // E-44: since BE #355 `role` is the role row ({ id, name, roleType }),
+        // not a string. Rendering it (or calling .charAt on it) crashed the page.
+        const roleName =
+          typeof row.role === "string"
+            ? row.role
+            : row.role?.roleType === "kasir"
+              ? "kasir"
+              : row.role?.name;
+        const position = String(row.positionData?.name || roleName || "staff");
         return (
           <span
             className={`inline-block px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${getPositionClass(position)}`}>
