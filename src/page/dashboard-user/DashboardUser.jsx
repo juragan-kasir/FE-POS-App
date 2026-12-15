@@ -47,6 +47,7 @@ import { safeGet } from "@/lib/safe-lookup";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { useTranslation } from "react-i18next";
 import { dateLocale } from "@/lib/locale";
+import { notificationTypeLabel } from "@/utils/notificationType";
 
 const DAY_MS = 86400000;
 
@@ -629,7 +630,7 @@ const DashboardUser = () => {
                   />
                   <div className="min-w-0">
                     <p className="text-[13px] font-semibold text-foreground truncate">
-                      {n.title || t("common.ui.notifications")}
+                      {notificationTypeLabel(t, n) || t("common.ui.notifications")}
                     </p>
                     <p className="text-xs text-muted-foreground line-clamp-1">
                       {n.message || n.description || n.storeName || ""}
