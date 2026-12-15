@@ -273,7 +273,7 @@ const NotificationPage = () => {
                           <div className="flex items-start justify-between gap-2">
                             <p
                               className={`text-sm ${!notif.isRead ? "font-semibold text-foreground" : "text-foreground"}`}>
-                              {notif.title}
+                              {notificationTypeLabel(t, notif)}
                             </p>
                             <span className="text-xs text-muted-foreground whitespace-nowrap shrink-0">
                               {formatTime(notif.createdAt)}
@@ -333,7 +333,7 @@ const NotificationPage = () => {
           if (!open) setSelectedNotif(null);
         }}
         type="detail"
-        title={selectedNotif?.title || ""}>
+        title={selectedNotif ? notificationTypeLabel(t, selectedNotif) : ""}>
         {selectedNotif && (
           <div className="space-y-5">
             <div className="flex items-center gap-3 pb-4 border-b">
@@ -347,7 +347,7 @@ const NotificationPage = () => {
                 );
               })()}
               <div>
-                <h3 className="text-lg font-semibold">{selectedNotif.title}</h3>
+                <h3 className="text-lg font-semibold">{notificationTypeLabel(t, selectedNotif)}</h3>
                 <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground">
                   {notificationTypeLabel(t, selectedNotif)}
                 </span>
