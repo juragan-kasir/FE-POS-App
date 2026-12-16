@@ -136,7 +136,17 @@ const CollectPaymentModal = ({ order, store, onClose, onOpenReceipt }) => {
     ["cancelled", "void"].includes(freshOrder?.status);
   const isTerminal = ["cancelled", "void"].includes(freshOrder?.status);
 
-  const amountDue = Number(freshOrder?.totalPrice) || 0;
+  // E-51: settle what is still OWED. After split payments the BE refuses
+  // the gross total (DR-23 §M: amount must equal the outstanding). An older
+  // BE without `financial` keeps the previous behaviour (gross total, no
+  // explicit amount).
+  const financial = freshOrder?.financial || null;
+  const amountDue = financial
+    ? Number(financial.outstanding) || 0
+    : Number(freshOrder?.totalPrice) || 0;
+  const paidSoFar = financial
+    ? Math.max(0, (Number(financial.collected) || 0) - (Number(financial.refunded) || 0))
+    : 0;
   // DR-04 P2-1: points settle only against the member already attached to
   // the order (the server derives it from the order; this modal never sends
   // a member id). Guest orders cannot pick points at all.
@@ -237,6 +247,7 @@ const CollectPaymentModal = ({ order, store, onClose, onOpenReceipt }) => {
         paymentMethod: tender.paymentMethod,
         ...paymentTypeIdPayload(tender.paymentOption),
         ...(attachedMemberId != null ? { customerId: attachedMemberId } : {}),
+        ...(financial ? { amount: amountDue } : {}),
         ...(tender.paymentMethod === "cash" && tender.cashAmount !== null
           ? { cashAmount: tender.cashAmount, changeAmount: tender.changeAmount }
           : {}),
@@ -449,9 +460,27 @@ const CollectPaymentModal = ({ order, store, onClose, onOpenReceipt }) => {
                 </p>
                 <p className="font-bold">{freshOrder?.orderNumber}</p>
               </div>
+              {paidSoFar > 0 && (
+                <div className="space-y-1 pt-2 border-t border-border/60 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">
+                      {t("page.cashier.collectPayment.orderTotal")}
+                    </span>
+                    <span>Rp {formatPrice(Number(financial?.netPayable) || 0)}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">
+                      {t("page.cashier.collectPayment.paidSoFar")}
+                    </span>
+                    <span>Rp {formatPrice(paidSoFar)}</span>
+                  </div>
+                </div>
+              )}
               <div className="flex items-center justify-between pt-2 border-t border-border/60">
                 <span className="text-sm font-medium">
-                  {t("page.cashier.collectPayment.amountDue")}
+                  {paidSoFar > 0
+                    ? t("page.cashier.collectPayment.remainingDue")
+                    : t("page.cashier.collectPayment.amountDue")}
                 </span>
                 <span className="text-lg font-bold">Rp {formatPrice(amountDue)}</span>
               </div>

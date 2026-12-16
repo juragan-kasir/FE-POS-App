@@ -10212,5 +10212,13 @@
   "header.setup.team.title": "Add a cashier",
   "header.setup.team.hint": "Login accounts for staff (optional if you run it alone)",
   "header.setup.sale.title": "First sale",
-  "header.setup.sale.hint": "Open the cash drawer, then sell one order"
+  "header.setup.sale.hint": "Open the cash drawer, then sell one order",
+  "page.cashier.collectPayment.orderTotal": "Order total",
+  "page.cashier.collectPayment.paidSoFar": "Already paid",
+  "page.cashier.collectPayment.remainingDue": "Remaining due",
+  "page.cashier.receipt.splitUnallocated": "Rp {{amount}} is still owed and not in any split. Create a split for it, then pay.",
+  "page.cashier.receipt.splitCreateRemainder": "Create split for remaining Rp {{amount}}",
+  "page.cashier.receipt.splitCancelConfirm": "Cancel the Rp {{amount}} split? The amount goes back to the remaining bill.",
+  "page.cashier.receipt.splitCancelYes": "Yes, cancel",
+  "page.cashier.receipt.splitCancelNo": "No"
 }
