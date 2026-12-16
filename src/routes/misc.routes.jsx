@@ -33,7 +33,15 @@ export const miscRoutes = (
         </RequireRole>
       }
     />
-    <Route path="/dashboard-admin" element={<Dashboard />} />
+    {/* E-46: store revenue, cost and profit are owner/admin figures. */}
+    <Route
+      path="/dashboard-admin"
+      element={
+        <RequireRole roles={["super_admin", "admin"]}>
+          <Dashboard />
+        </RequireRole>
+      }
+    />
     <Route
       path="/dashboard-user"
       element={
