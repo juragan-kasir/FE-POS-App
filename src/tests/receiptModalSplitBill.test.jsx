@@ -222,6 +222,9 @@ describe("ReceiptModal split-bill management", () => {
       .getAllByRole("button")
       .filter((b) => b.querySelector("svg.lucide-trash2"));
     fireEvent.click(trashButtons[0]);
+    // E-51: cancelling asks for confirmation first.
+    expect(cancelSplitBill).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("page.cashier.receipt.splitCancelYes"));
 
     await waitFor(() => expect(cancelSplitBill).toHaveBeenCalledWith(3));
   });

@@ -260,6 +260,8 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
   const [payReference, setPayReference] = useState("");
   const [payCashReceived, setPayCashReceived] = useState("");
   const [selectedMergeIds, setSelectedMergeIds] = useState([]);
+  // E-51: cancelling a split is a money action — ask first.
+  const [confirmCancelId, setConfirmCancelId] = useState(null);
 
   const { data: existingSplitsData, refetch: refetchSplits } = useQuery(
     ["split-bills", orderId],
@@ -272,6 +274,16 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
     totalPaid: 0,
     totalPending: 0
   };
+  // E-51: "no pending split" is not "paid" — after a split is cancelled the
+  // bill can still owe money no split covers. An older BE without
+  // `outstanding` keeps the previous reading.
+  const splitOutstandingKnown =
+    splitSummary.outstanding !== undefined && splitSummary.outstanding !== null;
+  const splitUnallocated = Number(splitSummary.unallocated) || 0;
+  const splitAllPaid =
+    splitSummary.totalPending === 0 &&
+    splitSummary.totalSplits > 0 &&
+    (!splitOutstandingKnown || Number(splitSummary.outstanding) === 0);
 
   const splitPaymentMethods = useStorePaymentOptions(storeId, {
     enabled: showSplit && canManageSplits
@@ -377,6 +389,7 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
   const cancelSplitMutation = useMutation({
     mutationFn: (id) => cancelSplitBill(id),
     onSuccess: () => {
+      setConfirmCancelId(null);
       toast.success(t("page.cashier.receipt.toast.splitCancelSuccess"));
       refetchSplits();
     },
@@ -913,21 +926,73 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
                                 className="h-8 w-8 p-0 shrink-0"
                                 disabled={cancelSplitMutation.isLoading}
                                 aria-label={t("page.cashier.receipt.splitCancel")}
-                                onClick={() => cancelSplitMutation.mutate(split.id)}>
+                                onClick={() => setConfirmCancelId(split.id)}>
                                 <Trash2 size={14} />
                               </Button>
                             </div>
                           ))}
+                        {canManageSplits && isPending && confirmCancelId === split.id && (
+                          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-2 space-y-2">
+                            <p className="text-xs">
+                              {t("page.cashier.receipt.splitCancelConfirm", {
+                                amount: formatPrice(split.amount)
+                              })}
+                            </p>
+                            <div className="flex gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="flex-1 h-8 text-xs"
+                                onClick={() => setConfirmCancelId(null)}>
+                                {t("page.cashier.receipt.splitCancelNo")}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="danger"
+                                className="flex-1 h-8 text-xs"
+                                disabled={cancelSplitMutation.isLoading}
+                                onClick={() => cancelSplitMutation.mutate(split.id)}>
+                                {t("page.cashier.receipt.splitCancelYes")}
+                              </Button>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
                 </div>
 
                 <div className="border-t border-border/50 p-4 shrink-0 space-y-2">
-                  {splitSummary.totalPending === 0 && splitSummary.totalSplits > 0 && (
+                  {splitAllPaid && (
                     <div className="flex items-center gap-2 text-emerald-600 text-sm font-medium justify-center">
                       <CheckCircle size={16} />
                       {t("page.cashier.receipt.splitAllPaid")}
+                    </div>
+                  )}
+                  {splitUnallocated > 0 && (
+                    <div
+                      className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 space-y-2"
+                      role="status">
+                      <p className="text-sm text-amber-700 dark:text-amber-300">
+                        {t("page.cashier.receipt.splitUnallocated", {
+                          amount: formatPrice(splitUnallocated)
+                        })}
+                      </p>
+                      {canManageSplits && (
+                        <Button
+                          className="w-full h-9 text-xs"
+                          disabled={splitMutation.isLoading}
+                          onClick={() =>
+                            splitMutation.mutate({
+                              order: orderId,
+                              items: [{ amount: splitUnallocated }]
+                            })
+                          }>
+                          {t("page.cashier.receipt.splitCreateRemainder", {
+                            amount: formatPrice(splitUnallocated)
+                          })}
+                        </Button>
+                      )}
                     </div>
                   )}
                   {canManageSplits && selectedMergeIds.length >= 2 && (

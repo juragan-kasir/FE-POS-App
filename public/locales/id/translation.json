@@ -10410,5 +10410,13 @@
   "header.setup.team.title": "Tambah kasir",
   "header.setup.team.hint": "Akun login untuk karyawan (opsional untuk usaha sendiri)",
   "header.setup.sale.title": "Transaksi pertama",
-  "header.setup.sale.hint": "Buka kas, lalu jual satu pesanan"
+  "header.setup.sale.hint": "Buka kas, lalu jual satu pesanan",
+  "page.cashier.collectPayment.orderTotal": "Total pesanan",
+  "page.cashier.collectPayment.paidSoFar": "Sudah dibayar",
+  "page.cashier.collectPayment.remainingDue": "Sisa tagihan",
+  "page.cashier.receipt.splitUnallocated": "Masih ada sisa Rp {{amount}} yang belum masuk bagian mana pun. Buat bagian untuk sisa ini, lalu bayar.",
+  "page.cashier.receipt.splitCreateRemainder": "Buat bagian sisa Rp {{amount}}",
+  "page.cashier.receipt.splitCancelConfirm": "Batalkan bagian Rp {{amount}}? Nominalnya kembali menjadi sisa tagihan.",
+  "page.cashier.receipt.splitCancelYes": "Ya, batalkan",
+  "page.cashier.receipt.splitCancelNo": "Tidak"
 }
