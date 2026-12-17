@@ -51,6 +51,13 @@ const removeFromRaw = (raw, removed) => {
   return result;
 };
 
+const countDots = (text) => (text.match(/\./g) ?? []).length;
+
+const hasPresentationDotsOnly = (prevDisplay, next) => {
+  if (!/^\d+(?:\.\d+)*$/.test(next)) return false;
+  return countDots(next) <= countDots(prevDisplay);
+};
+
 export const resolveMoneyInput = (prevRaw, nextValue) => {
   const prev = String(prevRaw ?? "");
   const prevDisplay = stripMoneyPrefix(formatMoneyInput(prev));
@@ -60,6 +67,7 @@ export const resolveMoneyInput = (prevRaw, nextValue) => {
   if (prevDisplay === "") return parseReplacement(next);
   if (next.startsWith(prevDisplay)) return prev + next.slice(prevDisplay.length);
   if (prevDisplay.startsWith(next)) return removeFromRaw(prev, prevDisplay.slice(next.length));
+  if (hasPresentationDotsOnly(prevDisplay, next)) return next.replace(/\./g, "");
   return parseReplacement(next);
 };
 
