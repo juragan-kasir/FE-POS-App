@@ -269,3 +269,38 @@ it("E-39 + E-43: mutasi kas (Movements) menolak desimal dan Backspace memulihkan
   expect(input).toHaveValue("Rp 1.500");
   expect(saveButton()).toBeEnabled();
 });
+
+it("E-45: edit nominal di tengah, hapus di tengah, dan pilih semua tetap memformat angka bulat", async () => {
+  const user = userEvent.setup();
+  renderScreen(<CashRegisterOpenClose />);
+
+  const input = await amountInput("cash-register-open-close-amount-label");
+  const openButton = () =>
+    screen.getByRole("button", { name: /page\.cashRegister\.openClose\.openWithAmount/ });
+
+  await user.type(input, "100000");
+  expect(input).toHaveValue("Rp 100.000");
+
+  input.setSelectionRange(4, 4);
+  await user.keyboard("5");
+  expect(input).toHaveValue("Rp 1.500.000");
+  expect(screen.queryByText(DECIMAL_MESSAGE)).toBeNull();
+  expect(openButton()).toBeEnabled();
+
+  await user.clear(input);
+  await user.type(input, "1000000");
+  expect(input).toHaveValue("Rp 1.000.000");
+
+  input.setSelectionRange(5, 6);
+  await user.keyboard("{Backspace}");
+  expect(input).toHaveValue("Rp 100.000");
+  expect(screen.queryByText(DECIMAL_MESSAGE)).toBeNull();
+  expect(openButton()).toBeEnabled();
+
+  input.focus();
+  input.setSelectionRange(0, input.value.length);
+  await user.keyboard("5");
+  expect(input).toHaveValue("Rp 5");
+  expect(screen.queryByText(DECIMAL_MESSAGE)).toBeNull();
+  expect(openButton()).toBeEnabled();
+});
