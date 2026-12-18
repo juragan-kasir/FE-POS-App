@@ -25,7 +25,7 @@ const MESSAGES = {
   ],
   timeout: ["apiError.timeout", "Server terlalu lama merespons. Silakan coba lagi."],
   server: ["apiError.server", "Terjadi kesalahan di server. Silakan coba lagi beberapa saat lagi."],
-  forbidden: ["apiError.forbidden", "Anda tidak memiliki akses untuk tindakan ini."],
+  forbidden: ["apiError.forbidden", "Kamu tidak punya akses ke data ini"],
   notFound: ["apiError.notFound", "Data tidak ditemukan atau sudah dihapus."],
   tooLarge: ["apiError.tooLarge", "Ukuran file terlalu besar."],
   tooMany: ["apiError.tooMany", "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi."],

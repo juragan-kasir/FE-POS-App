@@ -90,8 +90,9 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
     let base = raw;
     if (isMenuControlled)
       base = filterNavCategoriesByPermission(raw, user, (href) => canOpenMenu(user, href));
-    else if (isSuperAdminRole(user)) base = raw;
-    else if (isAdminRole(user)) base = navCategories.admin || [];
+    else if (isSuperAdminRole(user)) base = filterNavCategoriesByPermission(raw, user, () => true);
+    else if (isAdminRole(user))
+      base = filterNavCategoriesByPermission(navCategories.admin || [], user, () => true);
     // Tenant and Store Configuration sit in the Location category, gated by
     // the canonical permissions (independent of roleType/accessMenu).
     return withCanonicalLocationItems(base, { canAdministerTenants, canManageStores });
