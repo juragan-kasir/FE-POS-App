@@ -196,7 +196,7 @@ const INDONESIAN =
 // Rules for a whole sentence. Each returns Indonesian text or null.
 const SENTENCE_RULES = [
   [/^unauthori[sz]ed$/i, () => "Sesi Anda berakhir. Silakan masuk kembali."],
-  [/^(forbidden|access denied)$/i, () => "Anda tidak memiliki akses untuk tindakan ini."],
+  [/^(forbidden|access denied)$/i, () => "Kamu tidak punya akses ke data ini"],
   [
     /^(.+?) not found(?: (?:for|in) this (?:store|outlet))?(?:: (.+))?$/i,
     ([, s, detail]) =>

@@ -1,6 +1,35 @@
+import { readRememberedUser } from "@/lib/remembered-session";
+
 export const ROLE_TYPES = ["super_admin", "admin", "kasir", "user"];
 
 export const isSuperAdminRole = (user) => user?.roleType === "super_admin";
+
+const readOriginalLoginUser = () => {
+  let original = null;
+  try {
+    const raw = globalThis.sessionStorage?.getItem("user");
+    if (raw) original = JSON.parse(raw);
+  } catch {
+    original = null;
+  }
+  if (original) return original;
+  try {
+    return readRememberedUser();
+  } catch {
+    return null;
+  }
+};
+
+const isBlankStore = (store) => store == null || store === "";
+
+export const isGlobalSuperAdmin = (user) => {
+  if (!isSuperAdminRole(user)) return false;
+  if (isBlankStore(user.store)) return true;
+  const original = readOriginalLoginUser();
+  const sameAccount =
+    original?.id != null && user?.id != null && String(original.id) === String(user.id);
+  return sameAccount && isSuperAdminRole(original) && isBlankStore(original.store);
+};
 
 // A super_admin account carrying its own accessMenu logs in with
 // accessMenuScoped: true (BE auth login) — it sees only those menus, like any

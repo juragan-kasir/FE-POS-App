@@ -51,7 +51,7 @@ describe("friendlyErrorMessage", () => {
   });
 
   test("a 4xx without a message gets one per status", () => {
-    expect(friendlyErrorMessage(httpError(403, {}))).toMatch(/tidak memiliki akses/);
+    expect(friendlyErrorMessage(httpError(403, {}))).toBe("Kamu tidak punya akses ke data ini");
     expect(friendlyErrorMessage(httpError(404, {}))).toMatch(/tidak ditemukan/);
     expect(friendlyErrorMessage(httpError(413, {}))).toMatch(/terlalu besar/);
     expect(friendlyErrorMessage(httpError(422, {}))).toMatch(/tidak valid/);

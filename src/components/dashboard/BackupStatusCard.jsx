@@ -5,6 +5,8 @@ import { CalendarClock, Database } from "lucide-react";
 import { getBackupSchedule, getDatabaseBackups } from "@/services/backup";
 import { dateLocale } from "@/lib/locale";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useUserSession } from "@/hooks/useUserSession";
+import { isGlobalSuperAdmin } from "@/utils/role";
 
 const formatLastBackup = (value) => {
   if (!value) return null;
@@ -18,11 +20,18 @@ const formatLastBackup = (value) => {
 
 export default function BackupStatusCard() {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useQuery(["backup-status-latest"], () =>
-    getDatabaseBackups({ limit: 1 })
+  const user = useUserSession();
+  const canView = isGlobalSuperAdmin(user);
+  const { data, isLoading, isError } = useQuery(
+    ["backup-status-latest"],
+    () => getDatabaseBackups({ limit: 1 }),
+    { enabled: canView }
   );
-  const { data: schedule } = useQuery(["db-backup-schedule"], () => getBackupSchedule());
+  const { data: schedule } = useQuery(["db-backup-schedule"], () => getBackupSchedule(), {
+    enabled: canView
+  });
 
+  if (!canView) return null;
   if (isLoading) return <Skeleton className="h-[76px] w-full rounded-xl" />;
   if (isError) return null;
 

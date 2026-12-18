@@ -2,7 +2,7 @@
 import { sidebarMenuSuperAdmin } from "@/utils/sidebar-menu";
 import { safeGet } from "@/lib/safe-lookup";
 import { readRememberedUser } from "@/lib/remembered-session";
-import { bypassesMenuPermissions } from "@/utils/role";
+import { bypassesMenuPermissions, isGlobalSuperAdmin } from "@/utils/role";
 
 export const parseAccessMenu = (accessMenu) => {
   if (Array.isArray(accessMenu)) return accessMenu;
@@ -107,6 +107,17 @@ export const findMenuPermission = (permissions, href) => {
   return result;
 };
 
+const GLOBAL_SUPER_ADMIN_MENUS = new Set(["/backup"]);
+
+const isGlobalSuperAdminMenu = (href) => {
+  const path = String(href || "")
+    .split("?")[0]
+    .replace(/\/+$/, "");
+  return GLOBAL_SUPER_ADMIN_MENUS.has(path);
+};
+
+const canUseMenuForUser = (user, href) => !isGlobalSuperAdminMenu(href) || isGlobalSuperAdmin(user);
+
 const ACTION_MAP = {
   read: "view",
   create: "add",
@@ -136,6 +147,7 @@ export const normalizePermissionActions = (perm) => {
 
 export const canAccess = (user, menuKey, action) => {
   if (!user) return false;
+  if (!canUseMenuForUser(user, menuKey)) return false;
   if (bypassesMenuPermissions(user)) return true;
   // ponytail: accessMenu stripped from cookie to fit 4KB limit, read from sessionStorage
   const accessMenu = resolveAccessMenu(user);
@@ -160,6 +172,7 @@ export const canAccess = (user, menuKey, action) => {
 // platform super_admin is not treated as granted by roleType alone.
 export const hasExplicitMenuAccess = (user, href, actions) => {
   if (!user) return false;
+  if (!canUseMenuForUser(user, href)) return false;
   // ponytail: accessMenu stripped from cookie to fit 4KB limit, read from sessionStorage
   const accessMenu = resolveAccessMenu(user);
   if (!accessMenu || accessMenu.length === 0) return false;
@@ -175,29 +188,32 @@ export const hasExplicitMenuAccess = (user, href, actions) => {
 
 export const hasMenuAccess = (user, href, actions) => {
   if (!user) return false;
+  if (!canUseMenuForUser(user, href)) return false;
   if (bypassesMenuPermissions(user)) return true;
   return hasExplicitMenuAccess(user, href, actions);
 };
 
 export const filterMenuByPermission = (menuItems, user) => {
   if (!user) return [];
-  if (bypassesMenuPermissions(user)) return menuItems;
+  const bypass = bypassesMenuPermissions(user);
+  if (bypass && isGlobalSuperAdmin(user)) return menuItems;
 
-  const hasAccess = (href, actions) => hasMenuAccess(user, href, actions);
+  const hasAccess = (href, actions) =>
+    canUseMenuForUser(user, href) && (bypass || hasMenuAccess(user, href, actions));
 
-  const filterItems = (items) => {
-    return items.filter((item) => {
+  const filterItems = (items) =>
+    items.reduce((result, item) => {
       if (item.children && item.children.length > 0) {
         const filteredChildren = filterItems(item.children);
-        item.children = filteredChildren;
-        return filteredChildren.length > 0;
+        if (filteredChildren.length > 0) result.push({ ...item, children: filteredChildren });
+      } else if (hasAccess(item.href, item.actions)) {
+        result.push(item);
       }
-      return hasAccess(item.href, item.actions);
-    });
-  };
-  return filterItems([...menuItems]);
-};
+      return result;
+    }, []);
 
+  return filterItems(menuItems);
+};
 // `canSee(href, actions)` decides one item; the Sidebar passes canOpenMenu
 // (utils/pageAccess) so the menu and opening the page by URL share a rule.
 export const filterNavCategoriesByPermission = (
@@ -206,9 +222,11 @@ export const filterNavCategoriesByPermission = (
   canSee = (href, actions) => hasMenuAccess(user, href, actions)
 ) => {
   if (!user) return [];
-  if (bypassesMenuPermissions(user)) return categories;
+  const bypass = bypassesMenuPermissions(user);
+  if (bypass && isGlobalSuperAdmin(user)) return categories;
 
-  const hasAccess = canSee;
+  const hasAccess = (href, actions) =>
+    canUseMenuForUser(user, href) && (bypass || canSee(href, actions));
 
   const result = [];
   categories.forEach((cat) => {

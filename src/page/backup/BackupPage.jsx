@@ -85,6 +85,7 @@ const BackupPage = () => {
     data: backupsData,
     isLoading,
     isError,
+    error,
     refetch
   } = useQuery(["db-backups"], () => getDatabaseBackups({ limit: 50 }));
   const backups = backupsData?.data || [];
@@ -209,7 +210,7 @@ const BackupPage = () => {
         <div>
           <h4 className="text-sm font-semibold mb-3">{t("page.backup.listTitle")}</h4>
           {isError ? (
-            <AbortController refetch={refetch} />
+            <AbortController refetch={refetch} error={error} />
           ) : isLoading ? (
             <div className="space-y-2">
               {[0, 1, 2].map((i) => (

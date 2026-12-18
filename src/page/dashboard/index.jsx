@@ -27,6 +27,7 @@ import {
   ArrowRight
 } from "lucide-react";
 import AbortController from "@/components/organism/abort-controller";
+import { isGlobalSuperAdmin } from "@/utils/role";
 import PosWelcomeModal from "@/components/organism/PosWelcomeModal";
 import { usePosWelcome } from "@/hooks/usePosWelcome";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
@@ -116,7 +117,7 @@ const Dashboard = () => {
   const canMembers = hasMenuAccess(user, "/member-list", ["view"]);
   const canPos = hasMenuAccess(user, "/home", ["view"]);
   const canSalesReport = hasMenuAccess(user, "/report/sales", ["view"]);
-  const canBackup = hasMenuAccess(user, "/backup", ["view"]);
+  const canBackup = isGlobalSuperAdmin(user) && hasMenuAccess(user, "/backup", ["view"]);
 
   const greeting = (() => {
     const h = new Date().getHours();

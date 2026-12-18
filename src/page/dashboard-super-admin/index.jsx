@@ -17,6 +17,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import AbortController from "@/components/organism/abort-controller";
+import { isGlobalSuperAdmin } from "@/utils/role";
 import KpiCards from "@/components/dashboard-super-admin/KpiCards";
 import SalesTrendChart from "@/components/dashboard-super-admin/SalesTrendChart";
 import PaymentBreakdown from "@/components/dashboard-super-admin/PaymentBreakdown";
@@ -74,7 +75,7 @@ const DashboardSuperAdmin = () => {
   const navigate = useNavigate();
   // Owner/super admin lands here (getDashboardHref), not on /dashboard-admin.
   const user = useUserSession();
-  const canBackup = hasMenuAccess(user, "/backup", ["view"]);
+  const canBackup = isGlobalSuperAdmin(user) && hasMenuAccess(user, "/backup", ["view"]);
   const [preset, setPreset] = useState("thisMonth");
   const [dateRange, setDateRange] = useState(() => getRange("thisMonth"));
 
@@ -100,6 +101,7 @@ const DashboardSuperAdmin = () => {
     data: dashData,
     isLoading,
     isError,
+    error,
     refetch,
     isFetching
   } = useQuery(["dashboard-super-admin", queryParams], () => getSuperAdminDashboard(queryParams), {
@@ -278,7 +280,7 @@ const DashboardSuperAdmin = () => {
       {isLoading ? (
         <DashboardSkeleton />
       ) : isError ? (
-        <AbortController refetch={refetch} />
+        <AbortController refetch={refetch} error={error} />
       ) : (
         <>
           <KpiCards summary={summary} />
