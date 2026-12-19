@@ -20,6 +20,8 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useMutation } from "react-query";
 import { useCookies } from "react-cookie";
 import { toast } from "sonner";
+import { isDemoExpiredError } from "@/state/tenant-block";
+import { demoExpiredText } from "@/lib/demo-expired";
 
 import { Form, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -53,12 +55,14 @@ import logoFullDarkAvif from "@/assets/logo-full-dark.avif";
 import Picture from "@/components/ui/Picture";
 
 const LoginPage = () => {
-  const { t, ready } = useTranslation();
+  const { t, ready, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
   const [, setCookie] = useCookies();
   const [loginState, setLoginState] = useState("idle");
+  // DR-33: login ditolak karena masa demo usaha sudah habis.
+  const [demoExpired, setDemoExpired] = useState(null);
   const [rememberMe, setRememberMe] = useState(false);
   const [guideOpen, setGuideOpen] = useState(
     location.state?.openGuide && location.state?.guideContext === "login"
@@ -181,6 +185,14 @@ const LoginPage = () => {
       }, 1000);
     },
     onError: (err) => {
+      if (isDemoExpiredError(err)) {
+        const demo = demoExpiredText(t, err.response.data.demoExpiresAt, i18n?.language);
+        setLoginState("idle");
+        setDemoExpired(demo);
+        toast.error(demo.title, { description: demo.description, id: "demo-expired" });
+        return;
+      }
+      setDemoExpired(null);
       const message = err.response?.data?.message || err.message;
       setTimeout(() => {
         setLoginState("idle");
@@ -295,6 +307,15 @@ const LoginPage = () => {
             </div>
 
             <Form {...form}>
+              {demoExpired && (
+                <div
+                  role="alert"
+                  data-testid="login-demo-expired"
+                  className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-left text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                  <p className="font-semibold">{demoExpired.title}</p>
+                  <p className="mt-1 leading-relaxed">{demoExpired.description}</p>
+                </div>
+              )}
               <form
                 onSubmit={form.handleSubmit((values) =>
                   mutateLogin.mutate({ ...values, rememberMe })

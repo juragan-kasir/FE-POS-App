@@ -4,14 +4,18 @@ import { LogOut, RefreshCw, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTenantBlockStore } from "@/state/tenant-block";
 import { endSession, SESSION_END_REASON } from "@/services/session";
+import { demoExpiredText } from "@/lib/demo-expired";
 
 // Layar penuh saat tenant/outlet ditangguhkan. Tidak memanggil endSession
 // otomatis supaya user membaca sebabnya; tombol Keluar tetap tersedia.
 const TenantBlockedOverlay = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const block = useTenantBlockStore((state) => state.block);
   if (!block) return null;
   const staleStore = block.code === "STALE_STORE_CONTEXT";
+  // DR-33: masa demo habis punya judul + teks sendiri (dengan tanggal).
+  const demo =
+    block.code === "DEMO_EXPIRED" ? demoExpiredText(t, block.demoExpiresAt, i18n?.language) : null;
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-background/95 p-6 backdrop-blur">
       <div className="w-full max-w-md text-center">
@@ -19,12 +23,15 @@ const TenantBlockedOverlay = () => {
           <Store className="h-8 w-8" strokeWidth={1.5} />
         </div>
         <h1 className="mt-4 text-lg font-bold md:text-xl">
-          {staleStore
-            ? t("error.staleStoreTitle", { defaultValue: "Outlet tidak tersedia" })
-            : t("error.tenantBlockedTitle", { defaultValue: "Usaha tidak aktif" })}
+          {demo
+            ? demo.title
+            : staleStore
+              ? t("error.staleStoreTitle", { defaultValue: "Outlet tidak tersedia" })
+              : t("error.tenantBlockedTitle", { defaultValue: "Usaha tidak aktif" })}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          {block.message ||
+          {demo?.description ||
+            block.message ||
             (staleStore
               ? t("error.staleStoreDesc", {
                   defaultValue:
