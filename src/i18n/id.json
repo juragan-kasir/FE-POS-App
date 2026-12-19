@@ -10220,5 +10220,8 @@
   "page.cashier.receipt.splitCreateRemainder": "Buat bagian sisa Rp {{amount}}",
   "page.cashier.receipt.splitCancelConfirm": "Batalkan bagian Rp {{amount}}? Nominalnya kembali menjadi sisa tagihan.",
   "page.cashier.receipt.splitCancelYes": "Ya, batalkan",
-  "page.cashier.receipt.splitCancelNo": "Tidak"
+  "page.cashier.receipt.splitCancelNo": "Tidak",
+  "error.demoExpiredTitle": "Masa demo berakhir",
+  "error.demoExpiredDesc": "Masa demo usaha ini sudah berakhir pada {{date}}. Hubungi tim Juragan Kasir untuk lanjut berlangganan.",
+  "error.demoExpiredDescNoDate": "Masa demo usaha ini sudah berakhir. Hubungi tim Juragan Kasir untuk lanjut berlangganan."
 }

@@ -2,6 +2,7 @@ import axios, { AxiosError, CanceledError } from "axios";
 import {
   isTenantBlockError,
   tenantBlockFromError,
+  isDemoExpiredError,
   useTenantBlockStore
 } from "@/state/tenant-block";
 import { ENDPOINT } from "@/utils/endpoints";
@@ -181,7 +182,14 @@ axiosInstance.interceptors.response.use(
     ) {
       endSession({ reason: SESSION_END_REASON.EXPIRED });
     }
-    if (isQualifyingProbeTrigger(err)) {
+    // DR-33: masa demo habis — langsung tampilkan layar khusus, tanpa probe.
+    if (
+      err instanceof AxiosError &&
+      isDemoExpiredError(err) &&
+      !PUBLIC_AUTH_URLS.includes(err.config?.url)
+    ) {
+      useTenantBlockStore.getState().setBlock(tenantBlockFromError(err));
+    } else if (isQualifyingProbeTrigger(err)) {
       probeSessionState();
     }
     // No open cash register: one app-wide dialog sends the cashier to open

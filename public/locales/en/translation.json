@@ -10418,5 +10418,8 @@
   "page.cashier.receipt.splitCreateRemainder": "Create split for remaining Rp {{amount}}",
   "page.cashier.receipt.splitCancelConfirm": "Cancel the Rp {{amount}} split? The amount goes back to the remaining bill.",
   "page.cashier.receipt.splitCancelYes": "Yes, cancel",
-  "page.cashier.receipt.splitCancelNo": "No"
+  "page.cashier.receipt.splitCancelNo": "No",
+  "error.demoExpiredTitle": "Demo period ended",
+  "error.demoExpiredDesc": "The demo period of this business ended on {{date}}. Contact the Juragan Kasir team to subscribe.",
+  "error.demoExpiredDescNoDate": "The demo period of this business has ended. Contact the Juragan Kasir team to subscribe."
 }
