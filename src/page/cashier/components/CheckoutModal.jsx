@@ -35,6 +35,7 @@ import { getAllDiscount, lookupDiscountByCode } from "@/services/discount";
 import { getAllMemberTier } from "@/services/member-tier";
 import { useStorePaymentOptions } from "@/hooks/useStorePaymentOptions";
 import { getMemberById } from "@/services/member";
+import { useModuleOn } from "@/state/modules";
 import { getTableAvailability, getTablesWithActiveOrders } from "@/services/table";
 import {
   findPaymentOption,
@@ -134,6 +135,10 @@ const CheckoutModal = ({
   // server-side nameMember/search filters so typing narrows remotely
   // instead of pulling the whole list on every open.
   const debouncedCustomerSearch = useDebounce(customerSearch, 300);
+  // DR-34: modul yang mati tidak menawarkan kontrolnya di pembayaran.
+  const promoOn = useModuleOn("promo");
+  const membershipOn = useModuleOn("membership");
+  const tablesOn = useModuleOn("fnb.table");
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
   const [selectedDiscount, setSelectedDiscount] = useState(null);
@@ -245,7 +250,7 @@ const CheckoutModal = ({
         store,
         ...(debouncedCustomerSearch ? { nameMember: debouncedCustomerSearch } : {})
       }),
-    { enabled: !!store }
+    { enabled: !!store && membershipOn }
   );
   const { data: discountsData } = useQuery(
     ["discounts-active", store, debouncedDiscountSearch],
@@ -257,10 +262,12 @@ const CheckoutModal = ({
         status: "active",
         ...(debouncedDiscountSearch ? { search: debouncedDiscountSearch } : {})
       }),
-    { enabled: !!store }
+    { enabled: !!store && promoOn }
   );
-  const { data: tiersData } = useQuery(["member-tiers-active"], () =>
-    getAllMemberTier({ status: "active" })
+  const { data: tiersData } = useQuery(
+    ["member-tiers-active"],
+    () => getAllMemberTier({ status: "active" }),
+    { enabled: membershipOn }
   );
   const storePaymentOptions = useStorePaymentOptions(store);
   const paymentMethods = useMemo(
@@ -1209,113 +1216,116 @@ const CheckoutModal = ({
             occupancyError={occupancyError}
             availableTables={availableTables}
             partySizeNum={partySizeNum}
+            showTables={tablesOn}
           />
 
           {/* Who is buying and what comes off the bill come before payment:
               the total the cashier collects is the one after them. */}
-          <div ref={searchContainerRef} className="relative">
-            <label
-              htmlFor="checkout-modal-customer"
-              className="block text-sm font-medium mb-1.5 text-muted-foreground">
-              {t("page.cashier.customer")}
-            </label>
-            <div className="relative flex gap-2">
-              <div className="group relative flex-1">
-                <Search
-                  size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-emerald-600"
-                />
-                <input
-                  id="checkout-modal-customer"
-                  type="text"
-                  value={customerSearch}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setCustomerSearch(val);
-                    setShowCustomerDropdown(true);
-                    updateDropdownPos();
-                    // Editing the text after a customer was picked must drop
-                    // that selection — otherwise the field can show one name
-                    // while a *different*, stale customer is still the one
-                    // actually attached to the order (points/tier included).
-                    if (
-                      selectedCustomer &&
-                      val !== (selectedCustomer.name || selectedCustomer.Name)
-                    ) {
-                      setSelectedCustomer(null);
-                    }
-                  }}
-                  onFocus={() => {
-                    setShowCustomerDropdown(true);
-                    updateDropdownPos();
-                  }}
-                  placeholder={t("page.cashier.searchCustomer")}
-                  className="w-full h-10 pl-9 pr-9 text-sm rounded-xl bg-accent/50 border border-border/60 outline-none focus:border-primary/50 transition-colors"
-                />
-                {selectedCustomer && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedCustomer(null);
-                      setCustomerSearch("");
+          {membershipOn && (
+            <div ref={searchContainerRef} className="relative">
+              <label
+                htmlFor="checkout-modal-customer"
+                className="block text-sm font-medium mb-1.5 text-muted-foreground">
+                {t("page.cashier.customer")}
+              </label>
+              <div className="relative flex gap-2">
+                <div className="group relative flex-1">
+                  <Search
+                    size={18}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-emerald-600"
+                  />
+                  <input
+                    id="checkout-modal-customer"
+                    type="text"
+                    value={customerSearch}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCustomerSearch(val);
+                      setShowCustomerDropdown(true);
+                      updateDropdownPos();
+                      // Editing the text after a customer was picked must drop
+                      // that selection — otherwise the field can show one name
+                      // while a *different*, stale customer is still the one
+                      // actually attached to the order (points/tier included).
+                      if (
+                        selectedCustomer &&
+                        val !== (selectedCustomer.name || selectedCustomer.Name)
+                      ) {
+                        setSelectedCustomer(null);
+                      }
                     }}
-                    aria-label={t("common.clear", "Clear")}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 text-muted-foreground hover:text-foreground">
-                    <X size={14} />
-                  </button>
-                )}
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsMemberSearchOpen(true)}
-                className="shrink-0 h-10 px-4">
-                <Search size={16} className="mr-2" />
-                {t("page.cashier.ui.searchCustomer")}
-              </Button>
-              <button
-                type="button"
-                onClick={() => setAddCustomerOpen(true)}
-                className="shrink-0 w-10 h-10 rounded-xl bg-primary/10 border border-border/60 flex items-center justify-center text-primary hover:bg-primary/20 transition-all"
-                title={t("page.cashier.addCustomer")}>
-                <Plus size={18} />
-              </button>
-            </div>
-            {showCustomerDropdown &&
-              createPortal(
-                <div
-                  ref={customerPortalRef}
-                  style={{ position: "fixed", ...customerDropdownPos, zIndex: 70 }}
-                  className="bg-card border border-border/60 rounded-xl shadow-xl overflow-hidden">
-                  {filteredCustomers.length > 0 ? (
-                    <div className="max-h-40 overflow-y-auto">
-                      {filteredCustomers.map((c, idx) => (
-                        <button
-                          type="button"
-                          key={c.id || c._id || idx}
-                          onClick={() => {
-                            setSelectedCustomer(c);
-                            setShowCustomerDropdown(false);
-                            setCustomerSearch(c.name || c.Name || "");
-                          }}
-                          className="w-full px-4 py-2.5 text-left text-sm hover:bg-accent transition-colors flex items-center gap-2">
-                          <Users size={14} className="text-muted-foreground" />
-                          <span className="font-medium">{c.name || c.Name || "-"}</span>
-                          <span className="text-muted-foreground text-xs ml-auto">
-                            {c.phone || c.Phone || ""}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="px-4 py-3 text-sm text-muted-foreground">
-                      {t("page.cashier.noCustomer")}
-                    </div>
+                    onFocus={() => {
+                      setShowCustomerDropdown(true);
+                      updateDropdownPos();
+                    }}
+                    placeholder={t("page.cashier.searchCustomer")}
+                    className="w-full h-10 pl-9 pr-9 text-sm rounded-xl bg-accent/50 border border-border/60 outline-none focus:border-primary/50 transition-colors"
+                  />
+                  {selectedCustomer && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCustomer(null);
+                        setCustomerSearch("");
+                      }}
+                      aria-label={t("common.clear", "Clear")}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 text-muted-foreground hover:text-foreground">
+                      <X size={14} />
+                    </button>
                   )}
-                </div>,
-                document.body
-              )}
-          </div>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsMemberSearchOpen(true)}
+                  className="shrink-0 h-10 px-4">
+                  <Search size={16} className="mr-2" />
+                  {t("page.cashier.ui.searchCustomer")}
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setAddCustomerOpen(true)}
+                  className="shrink-0 w-10 h-10 rounded-xl bg-primary/10 border border-border/60 flex items-center justify-center text-primary hover:bg-primary/20 transition-all"
+                  title={t("page.cashier.addCustomer")}>
+                  <Plus size={18} />
+                </button>
+              </div>
+              {showCustomerDropdown &&
+                createPortal(
+                  <div
+                    ref={customerPortalRef}
+                    style={{ position: "fixed", ...customerDropdownPos, zIndex: 70 }}
+                    className="bg-card border border-border/60 rounded-xl shadow-xl overflow-hidden">
+                    {filteredCustomers.length > 0 ? (
+                      <div className="max-h-40 overflow-y-auto">
+                        {filteredCustomers.map((c, idx) => (
+                          <button
+                            type="button"
+                            key={c.id || c._id || idx}
+                            onClick={() => {
+                              setSelectedCustomer(c);
+                              setShowCustomerDropdown(false);
+                              setCustomerSearch(c.name || c.Name || "");
+                            }}
+                            className="w-full px-4 py-2.5 text-left text-sm hover:bg-accent transition-colors flex items-center gap-2">
+                            <Users size={14} className="text-muted-foreground" />
+                            <span className="font-medium">{c.name || c.Name || "-"}</span>
+                            <span className="text-muted-foreground text-xs ml-auto">
+                              {c.phone || c.Phone || ""}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="px-4 py-3 text-sm text-muted-foreground">
+                        {t("page.cashier.noCustomer")}
+                      </div>
+                    )}
+                  </div>,
+                  document.body
+                )}
+            </div>
+          )}
 
           {selectedCustomer && (
             <div className="bg-card border border-border/60 rounded-xl p-3 space-y-2">
@@ -1363,137 +1373,143 @@ const CheckoutModal = ({
             </div>
           )}
 
-          <div ref={discountSearchRef} className="relative">
-            <label
-              htmlFor="checkout-modal-discount"
-              className="block text-sm font-medium mb-1.5 text-muted-foreground">
-              {t("page.cashier.discount")}
-            </label>
-            <div className="group relative">
-              <Ticket
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-emerald-600"
-              />
-              <input
-                id="checkout-modal-discount"
-                type="text"
-                value={discountSearch}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setDiscountSearch(val);
-                  setShowDiscountDropdown(true);
-                  updateDropdownPos();
-                  // Same stale-selection risk as the customer field: don't
-                  // let an edited search term keep a no-longer-matching
-                  // discount silently applied to the total.
-                  if (
-                    selectedDiscount &&
-                    val !==
-                      (selectedDiscount.nameDiscount ||
-                        selectedDiscount.name ||
-                        selectedDiscount.discountName)
-                  ) {
-                    setSelectedDiscount(null);
-                  }
-                }}
-                onFocus={() => {
-                  setShowDiscountDropdown(true);
-                  updateDropdownPos();
-                }}
-                placeholder={t("page.cashier.searchDiscount")}
-                className="w-full h-10 pl-9 pr-9 text-sm rounded-xl bg-accent/50 border border-border/60 outline-none focus:border-primary/50 transition-colors"
-              />
-              {selectedDiscount && (
-                <button
-                  type="button"
-                  onClick={clearDiscount}
-                  aria-label={t("common.clear", "Clear")}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 text-muted-foreground hover:text-foreground">
-                  <X size={14} />
-                </button>
-              )}
-            </div>
-            {showDiscountDropdown &&
-              createPortal(
-                <div
-                  ref={discountPortalRef}
-                  style={{ position: "fixed", ...discountDropdownPos, zIndex: 70 }}
-                  className="bg-card border border-border/60 rounded-xl shadow-xl overflow-hidden">
-                  {filteredDiscounts.length > 0 ? (
-                    <div className="max-h-40 overflow-y-auto">
-                      {filteredDiscounts.map((d, idx) => (
-                        <button
-                          type="button"
-                          key={d.id || d._id || idx}
-                          onClick={() => handleDiscountSelect(d)}
-                          className="w-full px-4 py-2.5 text-left text-sm hover:bg-accent transition-colors flex items-center gap-2">
-                          <Percent size={14} className="text-emerald-500" />
-                          <span className="font-medium">
-                            {d.nameDiscount || d.name || d.discountName || "-"}
-                          </span>
-                          <span className="text-muted-foreground text-xs ml-auto">
-                            {d.type === "percent" ? `${d.value}%` : `Rp ${formatPrice(d.value)}`}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="px-4 py-3 text-sm text-muted-foreground">
-                      {t("page.cashier.noDiscount")}
-                    </div>
+          {promoOn && (
+            <>
+              <div ref={discountSearchRef} className="relative">
+                <label
+                  htmlFor="checkout-modal-discount"
+                  className="block text-sm font-medium mb-1.5 text-muted-foreground">
+                  {t("page.cashier.discount")}
+                </label>
+                <div className="group relative">
+                  <Ticket
+                    size={18}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-emerald-600"
+                  />
+                  <input
+                    id="checkout-modal-discount"
+                    type="text"
+                    value={discountSearch}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setDiscountSearch(val);
+                      setShowDiscountDropdown(true);
+                      updateDropdownPos();
+                      // Same stale-selection risk as the customer field: don't
+                      // let an edited search term keep a no-longer-matching
+                      // discount silently applied to the total.
+                      if (
+                        selectedDiscount &&
+                        val !==
+                          (selectedDiscount.nameDiscount ||
+                            selectedDiscount.name ||
+                            selectedDiscount.discountName)
+                      ) {
+                        setSelectedDiscount(null);
+                      }
+                    }}
+                    onFocus={() => {
+                      setShowDiscountDropdown(true);
+                      updateDropdownPos();
+                    }}
+                    placeholder={t("page.cashier.searchDiscount")}
+                    className="w-full h-10 pl-9 pr-9 text-sm rounded-xl bg-accent/50 border border-border/60 outline-none focus:border-primary/50 transition-colors"
+                  />
+                  {selectedDiscount && (
+                    <button
+                      type="button"
+                      onClick={clearDiscount}
+                      aria-label={t("common.clear", "Clear")}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 text-muted-foreground hover:text-foreground">
+                      <X size={14} />
+                    </button>
                   )}
-                </div>,
-                document.body
-              )}
-          </div>
+                </div>
+                {showDiscountDropdown &&
+                  createPortal(
+                    <div
+                      ref={discountPortalRef}
+                      style={{ position: "fixed", ...discountDropdownPos, zIndex: 70 }}
+                      className="bg-card border border-border/60 rounded-xl shadow-xl overflow-hidden">
+                      {filteredDiscounts.length > 0 ? (
+                        <div className="max-h-40 overflow-y-auto">
+                          {filteredDiscounts.map((d, idx) => (
+                            <button
+                              type="button"
+                              key={d.id || d._id || idx}
+                              onClick={() => handleDiscountSelect(d)}
+                              className="w-full px-4 py-2.5 text-left text-sm hover:bg-accent transition-colors flex items-center gap-2">
+                              <Percent size={14} className="text-emerald-500" />
+                              <span className="font-medium">
+                                {d.nameDiscount || d.name || d.discountName || "-"}
+                              </span>
+                              <span className="text-muted-foreground text-xs ml-auto">
+                                {d.type === "percent"
+                                  ? `${d.value}%`
+                                  : `Rp ${formatPrice(d.value)}`}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="px-4 py-3 text-sm text-muted-foreground">
+                          {t("page.cashier.noDiscount")}
+                        </div>
+                      )}
+                    </div>,
+                    document.body
+                  )}
+              </div>
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="checkout-modal-promo-code"
-              className="block text-sm font-medium text-muted-foreground">
-              {t("page.cashier.promoCode")}
-            </label>
-            <div className="flex gap-2">
-              <Input
-                id="checkout-modal-promo-code"
-                unstyled
-                type="text"
-                value={promoCode}
-                onChange={(e) => setPromoCode(e.target.value)}
-                placeholder={t("page.cashier.promoCodePlaceholder")}
-                // unstyled drops the base w-full: without it the input was only
-                // as wide as its text while the 0/50 counter spanned the row.
-                containerClassName="flex-1 min-w-0"
-                className="w-full h-10 px-4 text-sm rounded-xl bg-accent/50 border border-border/60 outline-none focus:border-primary/50 transition-colors"
-                disabled={promoLoading || !!selectedDiscount}
-                maxLength={FIELD_LIMITS.CODE}
-              />
-              <Button
-                size="sm"
-                onClick={handleApplyPromoCode}
-                disabled={!promoCode.trim() || promoLoading || !!selectedDiscount}
-                disabledReason={
-                  promoLoading
-                    ? undefined
-                    : selectedDiscount
-                      ? t("page.cashier.disabledReason.discountApplied")
-                      : t("page.cashier.disabledReason.enterPromoCode")
-                }
-                className="h-10 px-4 rounded-xl shrink-0">
-                {promoLoading ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  t("page.cashier.apply")
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="checkout-modal-promo-code"
+                  className="block text-sm font-medium text-muted-foreground">
+                  {t("page.cashier.promoCode")}
+                </label>
+                <div className="flex gap-2">
+                  <Input
+                    id="checkout-modal-promo-code"
+                    unstyled
+                    type="text"
+                    value={promoCode}
+                    onChange={(e) => setPromoCode(e.target.value)}
+                    placeholder={t("page.cashier.promoCodePlaceholder")}
+                    // unstyled drops the base w-full: without it the input was only
+                    // as wide as its text while the 0/50 counter spanned the row.
+                    containerClassName="flex-1 min-w-0"
+                    className="w-full h-10 px-4 text-sm rounded-xl bg-accent/50 border border-border/60 outline-none focus:border-primary/50 transition-colors"
+                    disabled={promoLoading || !!selectedDiscount}
+                    maxLength={FIELD_LIMITS.CODE}
+                  />
+                  <Button
+                    size="sm"
+                    onClick={handleApplyPromoCode}
+                    disabled={!promoCode.trim() || promoLoading || !!selectedDiscount}
+                    disabledReason={
+                      promoLoading
+                        ? undefined
+                        : selectedDiscount
+                          ? t("page.cashier.disabledReason.discountApplied")
+                          : t("page.cashier.disabledReason.enterPromoCode")
+                    }
+                    className="h-10 px-4 rounded-xl shrink-0">
+                    {promoLoading ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      t("page.cashier.apply")
+                    )}
+                  </Button>
+                </div>
+                {selectedDiscount && promoCode && (
+                  <p className="text-xs text-emerald-500 flex items-center gap-1 mt-1">
+                    <Check size={10} />
+                    {t("page.cashier.promoApplied")}
+                  </p>
                 )}
-              </Button>
-            </div>
-            {selectedDiscount && promoCode && (
-              <p className="text-xs text-emerald-500 flex items-center gap-1 mt-1">
-                <Check size={10} />
-                {t("page.cashier.promoApplied")}
-              </p>
-            )}
-          </div>
+              </div>
+            </>
+          )}
 
           {memberPoints > 0 && (
             <div className="bg-violet-500/5 rounded-xl p-4 border border-violet-500/20 space-y-2">

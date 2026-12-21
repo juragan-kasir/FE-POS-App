@@ -24,9 +24,12 @@ import { useLocations } from "@/queries/useLocations";
 import { useUserSession } from "@/hooks/useUserSession";
 import { useRouteDocumentTitle } from "@/hooks/useRouteDocumentTitle";
 import { AccessDenied } from "@/components/ui/RequireRole";
+import FeatureUnavailable from "@/components/ui/FeatureUnavailable";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { PageLoader } from "@/components/ui/page-loader";
-import { canOpenPage } from "@/utils/pageAccess";
+import { canOpenPage, moduleOfPage } from "@/utils/pageAccess";
+import { isModuleOn } from "@/lib/modules";
+import { useModules } from "@/hooks/useModules";
 
 const tipsKeys = {
   "/product-list": ["tips.product", "tips.product2", "tips.product3"],
@@ -335,9 +338,11 @@ const DashboardLayout = () => {
 
   const currentPath = location.pathname;
   const matchedKeys = matchRouteTips(tipsKeys, currentPath);
+  const { modules, isLoading: modulesLoading } = useModules();
+  const moduleOn = isModuleOn(modules, moduleOfPage(location.pathname));
   const canOpenCurrent = canOpenPage(sessionUser, location.pathname);
   useRouteDocumentTitle(location.pathname);
-  const tips = canOpenCurrent ? matchedKeys?.map((key) => t(key)) : undefined;
+  const tips = canOpenCurrent && moduleOn ? matchedKeys?.map((key) => t(key)) : undefined;
 
   // Scroll dokumen (bukan kontainer): header sticky top-0 & bayangan scroll
   // mengikuti window.scrollY. Jangan h-screen overflow-hidden — konten jadi
@@ -386,7 +391,15 @@ const DashboardLayout = () => {
             <div
               key={location.pathname}
               className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-              {canOpenCurrent ? (
+              {!moduleOn ? (
+                // The remembered list may be old: wait for the fresh one
+                // before telling the owner the feature is off.
+                modulesLoading ? (
+                  <PageLoader />
+                ) : (
+                  <FeatureUnavailable />
+                )
+              ) : canOpenCurrent ? (
                 <ErrorBoundary>
                   <Suspense fallback={<PageLoader />}>
                     <Outlet />

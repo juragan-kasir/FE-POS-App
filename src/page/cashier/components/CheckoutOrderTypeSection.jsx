@@ -16,7 +16,8 @@ const CheckoutOrderTypeSection = ({
   canResolveTableSafety,
   occupancyError,
   availableTables,
-  partySizeNum
+  partySizeNum,
+  showTables = true
 }) => {
   const { t } = useTranslation();
 
@@ -75,59 +76,67 @@ const CheckoutOrderTypeSection = ({
                 />
               </div>
             </div>
-            <div className="flex-1">
-              <label
-                htmlFor="checkout-modal-table"
-                className="block text-xs font-medium text-muted-foreground mb-1">
-                {t("page.cashier.modal.table", "Pilih Meja")}{" "}
-                <span className="font-normal">({t("common.optional")})</span>
-              </label>
-              <Combobox
-                id="checkout-modal-table"
-                options={[
-                  { value: "", label: t("page.cashier.noTable") },
-                  ...allTables.map((tbl) => {
-                    const hasActiveOrder = tableIdsWithActiveOrders.has(tbl.id);
-                    const isAvailable = tbl.status === "available" && !hasActiveOrder;
-                    const statusKey = hasActiveOrder ? "occupied" : tbl.status || "available";
-                    const statusLabel = t(`page.table.status.${statusKey}`, statusKey);
-                    return {
-                      value: String(tbl.id),
-                      label: `${tbl.name} (${t("page.cashier.capacity", "Kapasitas")}: ${tbl.capacity}) — ${statusLabel}`,
-                      disabled: !isAvailable || !canResolveTableSafety
-                    };
-                  })
-                ]}
-                value={String(selectedTable?.id || "")}
-                loading={!canResolveTableSafety}
-                onChange={(v) => {
-                  const tbl = allTables.find(
-                    (tb) =>
-                      String(tb.id) === v &&
-                      tb.status === "available" &&
-                      !tableIdsWithActiveOrders.has(tb.id)
-                  );
-                  setSelectedTable(tbl || null);
-                }}
-                placeholder={t("page.cashier.selectTable", "Pilih Meja")}
-                searchPlaceholder={t("common.search.table")}
-              />
-              {occupancyError && (
-                <p className="mt-1 text-xs text-destructive flex items-center gap-1">
-                  <AlertCircle size={12} />
-                  {t(
-                    "page.cashier.tableOccupancyError",
-                    "Gagal memuat status meja, mohon coba lagi"
-                  )}
-                </p>
-              )}
-            </div>
+            {showTables && (
+              <div className="flex-1">
+                <label
+                  htmlFor="checkout-modal-table"
+                  className="block text-xs font-medium text-muted-foreground mb-1">
+                  {t("page.cashier.modal.table", "Pilih Meja")}{" "}
+                  <span className="font-normal">({t("common.optional")})</span>
+                </label>
+                <Combobox
+                  id="checkout-modal-table"
+                  options={[
+                    { value: "", label: t("page.cashier.noTable") },
+                    ...allTables.map((tbl) => {
+                      const hasActiveOrder = tableIdsWithActiveOrders.has(tbl.id);
+                      const isAvailable = tbl.status === "available" && !hasActiveOrder;
+                      const statusKey = hasActiveOrder ? "occupied" : tbl.status || "available";
+                      const statusLabel = t(`page.table.status.${statusKey}`, statusKey);
+                      return {
+                        value: String(tbl.id),
+                        label: `${tbl.name} (${t("page.cashier.capacity", "Kapasitas")}: ${tbl.capacity}) — ${statusLabel}`,
+                        disabled: !isAvailable || !canResolveTableSafety
+                      };
+                    })
+                  ]}
+                  value={String(selectedTable?.id || "")}
+                  loading={!canResolveTableSafety}
+                  onChange={(v) => {
+                    const tbl = allTables.find(
+                      (tb) =>
+                        String(tb.id) === v &&
+                        tb.status === "available" &&
+                        !tableIdsWithActiveOrders.has(tb.id)
+                    );
+                    setSelectedTable(tbl || null);
+                  }}
+                  placeholder={t("page.cashier.selectTable", "Pilih Meja")}
+                  searchPlaceholder={t("common.search.table")}
+                />
+                {occupancyError && (
+                  <p className="mt-1 text-xs text-destructive flex items-center gap-1">
+                    <AlertCircle size={12} />
+                    {t(
+                      "page.cashier.tableOccupancyError",
+                      "Gagal memuat status meja, mohon coba lagi"
+                    )}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
-          {partySizeNum > 0 && canResolveTableSafety && availableTables.length === 0 && (
-            <p className="text-xs text-muted-foreground">
-              {t("page.cashier.guestsNoTable", "Tidak ada meja kosong untuk jumlah orang tersebut")}
-            </p>
-          )}
+          {showTables &&
+            partySizeNum > 0 &&
+            canResolveTableSafety &&
+            availableTables.length === 0 && (
+              <p className="text-xs text-muted-foreground">
+                {t(
+                  "page.cashier.guestsNoTable",
+                  "Tidak ada meja kosong untuk jumlah orang tersebut"
+                )}
+              </p>
+            )}
         </div>
       )}
     </div>
@@ -137,6 +146,7 @@ const CheckoutOrderTypeSection = ({
 CheckoutOrderTypeSection.propTypes = {
   orderType: PropTypes.string.isRequired,
   setOrderType: PropTypes.func.isRequired,
+  showTables: PropTypes.bool,
   setSelectedTable: PropTypes.func.isRequired,
   selectedTable: PropTypes.object,
   partySize: PropTypes.string,

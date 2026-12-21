@@ -40,7 +40,8 @@ import { canOpenMenu } from "@/utils/pageAccess";
 import { canonicalLocationNavItems, withCanonicalLocationItems } from "@/lib/canonical-nav";
 import SignOutConfirm from "./SignOutConfirm";
 import NavigationModal from "./NavigationModal";
-import { countHiddenItems, filterCategoriesByProfile, useMenuProfile } from "@/lib/menu-profile";
+import { filterCategoriesByModules, filterMenuByModules } from "@/lib/modules";
+import { useModulesStore } from "@/state/modules";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import logoImg from "@/assets/logo-sidebar.png";
 import logoImgAvif from "@/assets/logo-sidebar.avif";
@@ -80,12 +81,15 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
     return sidebarMenuUser;
   }, [hasAccessMenu, user]);
 
-  const menuItems = useMemo(() => filterMenuByPermission(baseMenu, user), [baseMenu, user]);
+  // DR-34: menu modul yang dimatikan untuk usaha ini hilang untuk semua role.
+  const modules = useModulesStore((s) => s.modules);
 
-  const userKey = user?.id != null ? String(user.id) : user?.userName || null;
-  const [menuProfile, setMenuProfile] = useMenuProfile(userKey);
+  const menuItems = useMemo(
+    () => filterMenuByModules(filterMenuByPermission(baseMenu, user), modules),
+    [baseMenu, user, modules]
+  );
 
-  const allCategories = useMemo(() => {
+  const categories = useMemo(() => {
     const raw = hasAccessMenu || isSuperAdminRole(user) ? navCategories.super_admin || [] : [];
     let base = raw;
     if (isMenuControlled)
@@ -95,14 +99,11 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
       base = filterNavCategoriesByPermission(navCategories.admin || [], user, () => true);
     // Tenant and Store Configuration sit in the Location category, gated by
     // the canonical permissions (independent of roleType/accessMenu).
-    return withCanonicalLocationItems(base, { canAdministerTenants, canManageStores });
-  }, [hasAccessMenu, isMenuControlled, user, canAdministerTenants, canManageStores]);
-
-  // Profil menu hanya merapikan tampilan; halaman tetap bisa dicari lewat ⌘K.
-  const categories = useMemo(
-    () => filterCategoriesByProfile(allCategories, menuProfile),
-    [allCategories, menuProfile]
-  );
+    return withCanonicalLocationItems(filterCategoriesByModules(base, modules), {
+      canAdministerTenants,
+      canManageStores
+    });
+  }, [hasAccessMenu, isMenuControlled, user, canAdministerTenants, canManageStores, modules]);
 
   const directItems = useMemo(() => {
     const items = [];
@@ -247,13 +248,13 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
   const visiblePosItems = useMemo(() => {
     if (isMenuControlled) {
       const directHrefs = new Set(directItems.map((item) => item.href));
-      return posItems.filter(
+      return filterMenuByModules(posItems, modules).filter(
         (item) => !directHrefs.has(item.href) && hasMenuAccess(user, item.href, ["view"])
       );
     }
     if (isCashierRole(user)) return [];
-    return posItems;
-  }, [isMenuControlled, posItems, directItems, user]);
+    return filterMenuByModules(posItems, modules);
+  }, [isMenuControlled, posItems, directItems, user, modules]);
 
   // ponytail: tombol kategori ikut "hidup" saat halaman aktif berada di
   // dalamnya — cek href, activePaths, dan activeRegex tiap item.
@@ -496,11 +497,6 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
             // still appear.
             categories={[categories.find((c) => c.id === activeCategory.id) || activeCategory]}
             onNavigate={handleMouseLeave}
-            menuProfile={{
-              profile: menuProfile,
-              onChange: setMenuProfile,
-              hiddenCount: countHiddenItems(allCategories, menuProfile)
-            }}
           />
         )}
       </aside>

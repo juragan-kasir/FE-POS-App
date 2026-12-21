@@ -13,12 +13,15 @@ import { filterMenuByPermission } from "@/utils/permission";
 import { buildPaletteGroups, filterPaletteGroups } from "@/utils/command-palette";
 import { isAdminRole, isCashierRole, isSuperAdminRole } from "@/utils/role";
 import { useUserSession } from "@/hooks/useUserSession";
+import { filterMenuByModules } from "@/lib/modules";
+import { useModulesStore } from "@/state/modules";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 
 const CommandPalette = ({ open, onClose }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const user = useUserSession();
+  const modules = useModulesStore((s) => s.modules);
   const inputRef = useRef(null);
   const itemRefs = useRef(new Map());
   const [query, setQuery] = useState("");
@@ -36,8 +39,11 @@ const CommandPalette = ({ open, onClose }) => {
     else if (isCashierRole(user)) baseMenu = sidebarMenuCashier;
     else baseMenu = sidebarMenuUser;
 
-    return buildPaletteGroups(filterMenuByPermission(baseMenu, user), t);
-  }, [user, t]);
+    return buildPaletteGroups(
+      filterMenuByModules(filterMenuByPermission(baseMenu, user), modules),
+      t
+    );
+  }, [user, t, modules]);
 
   const filteredGroups = useMemo(() => filterPaletteGroups(groups, query), [groups, query]);
 

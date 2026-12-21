@@ -45,6 +45,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/button";
 import i18next from "i18next";
 import { dateLocale } from "@/lib/locale";
+import { useModuleOn } from "@/state/modules";
 
 const PAYMENT_KIND_ICONS = Object.freeze({
   cash: Banknote,
@@ -113,8 +114,11 @@ const Dashboard = () => {
   // ponytail: jangan tampilkan widget/aksi yang tidak bisa diakses role ini —
   // mis. role HR "user" melihat kartu & tombol low-stock → terlempar ke
   // /low-stock-all lalu 403 dari BE.
-  const canLowStock = hasMenuAccess(user, "/low-stock-all", ["view"]);
-  const canMembers = hasMenuAccess(user, "/member-list", ["view"]);
+  const inventoryOn = useModuleOn("inventory");
+  const membershipOn = useModuleOn("membership");
+  const purchasingOn = useModuleOn("purchasing");
+  const canLowStock = inventoryOn && hasMenuAccess(user, "/low-stock-all", ["view"]);
+  const canMembers = membershipOn && hasMenuAccess(user, "/member-list", ["view"]);
   const canPos = hasMenuAccess(user, "/home", ["view"]);
   const canSalesReport = hasMenuAccess(user, "/report/sales", ["view"]);
   const canBackup = isGlobalSuperAdmin(user) && hasMenuAccess(user, "/backup", ["view"]);
@@ -173,7 +177,7 @@ const Dashboard = () => {
   const { data: apData, isLoading: apLoading } = useQuery(
     ["ap-dashboard-summary"],
     getAPDashboard,
-    { staleTime: 30000, retry: 1 }
+    { staleTime: 30000, retry: 1, enabled: purchasingOn }
   );
 
   const { data: prevDashData } = useQuery(
@@ -529,7 +533,7 @@ const Dashboard = () => {
         <AbortController refetch={refetch} error={error} />
       ) : (
         <>
-          <DashboardAlerts apData={apData} isLoading={apLoading} />
+          {purchasingOn && <DashboardAlerts apData={apData} isLoading={apLoading} />}
 
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
             <h2 className="text-base font-semibold text-foreground">{t("page.dashboard.title")}</h2>
