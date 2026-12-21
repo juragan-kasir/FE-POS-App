@@ -13,10 +13,15 @@ import {
 import SectionCard from "./SectionCard";
 import { useTranslation } from "react-i18next";
 import { formatCurrencyRupiah } from "@/utils/formatter-currency";
+import { useModuleOn } from "@/state/modules";
 import { selectNetProfit, selectProfitMargin } from "@/lib/profit-figures";
 
 const FinanceSection = ({ finance, summary }) => {
   const { t, i18n } = useTranslation();
+  // DR-34: angka modul yang mati tidak ditampilkan.
+  const expenseOn = useModuleOn("finance");
+  const apOn = useModuleOn("purchasing");
+  const arOn = useModuleOn("finance.advanced");
   const netProfit = selectNetProfit(summary, "netRevenue");
   const locale = i18n.language === "en" ? "en-US" : "id-ID";
   const million = t("page.dashboardSuperAdmin.short.million");
@@ -125,136 +130,148 @@ const FinanceSection = ({ finance, summary }) => {
                 tax: miniAmount(summary.tax)
               })
             )}
-            {statBlock(
-              t("page.dashboardSuperAdmin.finance.expense"),
-              formatCurrencyRupiah(summary.totalExpense),
-              t("page.dashboardSuperAdmin.finance.categories", { count: expenseCat.length }),
-              "text-destructive"
-            )}
+            {expenseOn &&
+              statBlock(
+                t("page.dashboardSuperAdmin.finance.expense"),
+                formatCurrencyRupiah(summary.totalExpense),
+                t("page.dashboardSuperAdmin.finance.categories", { count: expenseCat.length }),
+                "text-destructive"
+              )}
             {statBlock(
               t("page.dashboardSuperAdmin.finance.netProfit"),
               formatCurrencyRupiah(netProfit),
               t("page.dashboardSuperAdmin.kpi.margin", { value: selectProfitMargin(summary) }),
               netProfit >= 0 ? "text-emerald-600" : "text-destructive"
             )}
-            {statBlock(
-              t("page.dashboardSuperAdmin.kpi.ap"),
-              formatCurrencyRupiah(finance?.ap?.outstanding || 0),
-              t("page.dashboardSuperAdmin.finance.apUnpaid", { count: finance?.ap?.count || 0 }),
-              "text-amber-600"
-            )}
-            {statBlock(
-              t("page.dashboardSuperAdmin.kpi.ar"),
-              formatCurrencyRupiah(finance?.ar?.outstanding || 0),
-              t("page.dashboardSuperAdmin.finance.invoices", { count: finance?.ar?.count || 0 }),
-              "text-orange-600"
-            )}
-            {statBlock(
-              t("page.dashboardSuperAdmin.finance.apPaid"),
-              formatCurrencyRupiah(finance?.ap?.paidInRange || 0),
-              t("page.dashboardSuperAdmin.finance.apPaidSub"),
-              "text-emerald-600"
-            )}
+            {apOn &&
+              statBlock(
+                t("page.dashboardSuperAdmin.kpi.ap"),
+                formatCurrencyRupiah(finance?.ap?.outstanding || 0),
+                t("page.dashboardSuperAdmin.finance.apUnpaid", { count: finance?.ap?.count || 0 }),
+                "text-amber-600"
+              )}
+            {arOn &&
+              statBlock(
+                t("page.dashboardSuperAdmin.kpi.ar"),
+                formatCurrencyRupiah(finance?.ar?.outstanding || 0),
+                t("page.dashboardSuperAdmin.finance.invoices", { count: finance?.ar?.count || 0 }),
+                "text-orange-600"
+              )}
+            {apOn &&
+              statBlock(
+                t("page.dashboardSuperAdmin.finance.apPaid"),
+                formatCurrencyRupiah(finance?.ap?.paidInRange || 0),
+                t("page.dashboardSuperAdmin.finance.apPaidSub"),
+                "text-emerald-600"
+              )}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 pt-5 border-t border-border">
-          <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <ArrowDownRight size={13} className="text-emerald-600" />
-              {t("page.dashboardSuperAdmin.finance.expenseByCategory")}
-            </p>
-            <div className="space-y-2.5">
-              {expenseCat.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                  {t("page.dashboardSuperAdmin.finance.noExpense")}
+        {(expenseOn || arOn || apOn) && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 pt-5 border-t border-border">
+            {expenseOn && (
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                  <ArrowDownRight size={13} className="text-emerald-600" />
+                  {t("page.dashboardSuperAdmin.finance.expenseByCategory")}
                 </p>
-              )}
-              {expenseCat.map((r) => {
-                const pct = expenseTotal > 0 ? Math.round((r.amount / expenseTotal) * 100) : 0;
-                return (
-                  <div key={r.category} className="space-y-1">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-foreground">{r.category}</span>
-                      <span className="font-mono text-xs font-semibold">
-                        {pct}% · {formatCurrencyRupiah(r.amount)}
+                <div className="space-y-2.5">
+                  {expenseCat.length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      {t("page.dashboardSuperAdmin.finance.noExpense")}
+                    </p>
+                  )}
+                  {expenseCat.map((r) => {
+                    const pct = expenseTotal > 0 ? Math.round((r.amount / expenseTotal) * 100) : 0;
+                    return (
+                      <div key={r.category} className="space-y-1">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-foreground">{r.category}</span>
+                          <span className="font-mono text-xs font-semibold">
+                            {pct}% · {formatCurrencyRupiah(r.amount)}
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-destructive/70"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {arOn && (
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                  <Building2 size={13} className="text-orange-600" />
+                  {t("page.dashboardSuperAdmin.finance.arByCustomer")}
+                </p>
+                <div className="space-y-2">
+                  {arCustomers.length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      {t("page.dashboardSuperAdmin.finance.noAr")}
+                    </p>
+                  )}
+                  {arCustomers.map((r) => (
+                    <div
+                      key={r.customer}
+                      className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{r.customer}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {t("page.dashboardSuperAdmin.finance.invoices", { count: r.count })}
+                        </p>
+                      </div>
+                      <span className="font-mono text-xs font-semibold text-orange-600">
+                        {formatCurrencyRupiah(r.outstanding)}
                       </span>
                     </div>
-                    <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-destructive/70"
-                        style={{ width: `${pct}%` }}
-                      />
+                  ))}
+                </div>
+              </div>
+            )}
+            {apOn && (
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                  <CalendarClock size={13} className="text-amber-600" />
+                  {t("page.dashboardSuperAdmin.finance.apBySupplier")}
+                </p>
+                <div className="space-y-2 max-h-[240px] overflow-y-auto pr-1">
+                  {apPOs.length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      {t("page.dashboardSuperAdmin.finance.noAp")}
+                    </p>
+                  )}
+                  {apPOs.map((r) => (
+                    <div
+                      key={r.id}
+                      className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
+                      <div>
+                        <p className="text-sm font-medium text-foreground font-mono">
+                          {r.orderNumber}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {r.storeName || "—"}
+                          {r.dueDate
+                            ? ` · ${t("page.dashboardSuperAdmin.finance.dueDate", {
+                                date: new Date(r.dueDate).toLocaleDateString(locale)
+                              })}`
+                            : ""}
+                        </p>
+                      </div>
+                      <span className="font-mono text-xs font-semibold text-amber-600">
+                        {formatCurrencyRupiah(r.outstanding)}
+                      </span>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <Building2 size={13} className="text-orange-600" />
-              {t("page.dashboardSuperAdmin.finance.arByCustomer")}
-            </p>
-            <div className="space-y-2">
-              {arCustomers.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                  {t("page.dashboardSuperAdmin.finance.noAr")}
-                </p>
-              )}
-              {arCustomers.map((r) => (
-                <div
-                  key={r.customer}
-                  className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
-                  <div>
-                    <p className="text-sm font-medium text-foreground">{r.customer}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {t("page.dashboardSuperAdmin.finance.invoices", { count: r.count })}
-                    </p>
-                  </div>
-                  <span className="font-mono text-xs font-semibold text-orange-600">
-                    {formatCurrencyRupiah(r.outstanding)}
-                  </span>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </div>
+            )}
           </div>
-
-          <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <CalendarClock size={13} className="text-amber-600" />
-              {t("page.dashboardSuperAdmin.finance.apBySupplier")}
-            </p>
-            <div className="space-y-2 max-h-[240px] overflow-y-auto pr-1">
-              {apPOs.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                  {t("page.dashboardSuperAdmin.finance.noAp")}
-                </p>
-              )}
-              {apPOs.map((r) => (
-                <div
-                  key={r.id}
-                  className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
-                  <div>
-                    <p className="text-sm font-medium text-foreground font-mono">{r.orderNumber}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {r.storeName || "—"}
-                      {r.dueDate
-                        ? ` · ${t("page.dashboardSuperAdmin.finance.dueDate", {
-                            date: new Date(r.dueDate).toLocaleDateString(locale)
-                          })}`
-                        : ""}
-                    </p>
-                  </div>
-                  <span className="font-mono text-xs font-semibold text-amber-600">
-                    {formatCurrencyRupiah(r.outstanding)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        )}
       </SectionCard>
     </>
   );

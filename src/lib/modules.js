@@ -80,3 +80,24 @@ export const filterCategoriesByModules = (categories, modules) => {
     }))
     .filter((cat) => cat.sections.length > 0);
 };
+
+/**
+ * Matriks izin Role Management: baris menu modul yang mati tidak ditampilkan.
+ * Hanya untuk tampilan; izin yang sudah tersimpan tidak ikut terhapus.
+ */
+export const filterGroupsByModules = (groups, modules) => {
+  if (!Array.isArray(modules)) return groups;
+  const keep = (items) => items.filter((item) => isMenuOn(modules, item.href));
+  return groups
+    .map((g) =>
+      g.subGroups
+        ? {
+            ...g,
+            subGroups: g.subGroups
+              .map((sg) => ({ ...sg, items: keep(sg.items) }))
+              .filter((sg) => sg.items.length > 0)
+          }
+        : { ...g, items: keep(g.items) }
+    )
+    .filter((g) => (g.subGroups || g.items).length > 0);
+};
