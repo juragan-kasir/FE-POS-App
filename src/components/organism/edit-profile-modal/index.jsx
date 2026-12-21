@@ -99,7 +99,7 @@ export default function EditProfileModal({ open, onOpenChange, user, onSuccess }
       // payload (4KB cookie limit; see login's identical pattern in
       // src/page/auth/login/index.jsx)
       // eslint-disable-next-line no-unused-vars
-      const { accessMenu, ...userSlim } = updatedUser;
+      const { accessMenu, modules, ...userSlim } = updatedUser;
       setCookie("user", userSlim, sessionCookieOptions(getToken(), isRemembered));
 
       toast.success(t("page.profile.editModal.success"));

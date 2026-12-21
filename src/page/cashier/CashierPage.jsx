@@ -68,6 +68,7 @@ import { useThemeEffect } from "@/hooks/useThemeEffect";
 import ScreenModeDialog from "./components/ScreenModeDialog";
 import CashierTablePanel, { cashierTablesKey } from "./components/CashierTablePanel";
 import { getCashierTables } from "@/services/table";
+import { useModuleOn } from "@/state/modules";
 import { useLocations } from "@/queries/useLocations";
 import NoStore from "@/components/ui/NoStore";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
@@ -202,7 +203,8 @@ const CashierPage = () => {
   const [showTables, setShowTables] = useState(false);
   // Table reset (BA C-16 amended): cashier roles only; the button shows when
   // the store has tables, with a badge for tables that are not available.
-  const canManageTables = ["kasir", "admin", "super_admin"].includes(role);
+  const tablesOn = useModuleOn("fnb.table");
+  const canManageTables = tablesOn && ["kasir", "admin", "super_admin"].includes(role);
   const { data: cashierTablesData } = useQuery(
     cashierTablesKey(store),
     () => getCashierTables(store),

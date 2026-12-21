@@ -5,6 +5,7 @@ import {
   isDemoExpiredError,
   useTenantBlockStore
 } from "@/state/tenant-block";
+import { disabledModuleFromError, useModulesStore } from "@/state/modules";
 import { ENDPOINT } from "@/utils/endpoints";
 import { hasOwn } from "@/lib/safe-lookup";
 import { getToken, getCookie } from "@/utils/cookies";
@@ -182,6 +183,9 @@ axiosInstance.interceptors.response.use(
     ) {
       endSession({ reason: SESSION_END_REASON.EXPIRED });
     }
+    // DR-34: modul usaha ini dimatikan. Bukan soal sesi, jadi tanpa probe;
+    // menunya langsung hilang dan halamannya jadi "Fitur belum aktif".
+    const disabledModule = disabledModuleFromError(err);
     // DR-33: masa demo habis — langsung tampilkan layar khusus, tanpa probe.
     if (
       err instanceof AxiosError &&
@@ -189,6 +193,8 @@ axiosInstance.interceptors.response.use(
       !PUBLIC_AUTH_URLS.includes(err.config?.url)
     ) {
       useTenantBlockStore.getState().setBlock(tenantBlockFromError(err));
+    } else if (disabledModule) {
+      useModulesStore.getState().disable(disabledModule);
     } else if (isQualifyingProbeTrigger(err)) {
       probeSessionState();
     }

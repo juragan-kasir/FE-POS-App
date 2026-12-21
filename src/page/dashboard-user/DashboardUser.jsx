@@ -32,6 +32,7 @@ import { getDashboardSummary } from "@/services/dashboard";
 import { getMyAttendance } from "@/services/attendance";
 import { getShiftSwaps } from "@/services/shiftSwap";
 import { useUserSession } from "@/hooks/useUserSession";
+import { useModuleOn } from "@/state/modules";
 import { hasMenuAccess } from "@/utils/permission";
 import { canOpenPage } from "@/utils/pageAccess";
 import { CASH_REGISTER_PATHS } from "@/constants/cashRegister";
@@ -91,7 +92,8 @@ const DashboardUser = () => {
   const canPos = hasMenuAccess(user, "/home", ["view"]);
   const canKas = hasMenuAccess(user, CASH_REGISTER_PATHS.current, ["view"]);
   const canOpenRegister = canOpenPage(user, CASH_REGISTER_PATHS.open);
-  const canMyShift = hasMenuAccess(user, "/my-shift", ["view"]);
+  const hrOn = useModuleOn("hr");
+  const canMyShift = hrOn && hasMenuAccess(user, "/my-shift", ["view"]);
 
   const [attendanceType, setAttendanceType] = useState(null);
   const [swapModalOpen, setSwapModalOpen] = useState(false);

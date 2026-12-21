@@ -1,5 +1,6 @@
 import { matchPath } from "react-router-dom";
 import { getLeafItemsGrouped } from "@/page/role/rolePermissions";
+import { moduleOfHref } from "@/lib/modules";
 import { hasMenuAccess } from "@/utils/permission";
 import { bypassesMenuPermissions } from "@/utils/role";
 
@@ -128,6 +129,24 @@ export const SUBPAGES = [
   ["/edit-expense", "/expense", "edit"],
   ["/detail-expense", "/expense", "view"]
 ];
+
+// Pages of a module that no menu of the permission matrix leads to.
+const MODULE_PAGES = new Map([
+  ["/member-loyalty", "membership"],
+  ["/ar-payment", "finance.advanced"],
+  ["/stock-forecast", "inventory"],
+  ["/overtime-approval", "hr.advanced"],
+  ["/sales-return/create", "sales.return"]
+]);
+
+// The module (DR-34) a page belongs to, or null for a core page. Unlike the
+// role guard this applies to every account, owner included.
+export const moduleOfPage = (pathname) => {
+  const own = MODULE_PAGES.get(pathname) || moduleOfHref(pathname);
+  if (own) return own;
+  const sub = SUBPAGES.find(([pattern]) => matchPath({ path: pattern, end: true }, pathname));
+  return sub ? moduleOfHref(sub[1]) : null;
+};
 
 // Any action of the menu opens it. The matrix offers some menus without
 // "view" (Penyesuaian Stok is add-only), so "view" alone would hide them.

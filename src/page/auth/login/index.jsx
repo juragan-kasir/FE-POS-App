@@ -159,7 +159,8 @@ const LoginPage = () => {
       if (isSessionEnding()) return;
       const cookieOptions = sessionCookieOptions(success.token, rememberMe);
       setCookie("token", success.token, cookieOptions);
-      const user = { ...success.user };
+      // DR-34: `modules` ikut disimpan supaya menu pertama langsung benar.
+      const user = { ...success.user, modules: success.modules ?? null };
       if (typeof user.accessMenu === "string") {
         try {
           user.accessMenu = JSON.parse(user.accessMenu);
@@ -173,7 +174,7 @@ const LoginPage = () => {
       if (cookieOptions.expires) rememberSession(user);
       else forgetRememberedSession();
       // ponytail: strip accessMenu to fit 4KB cookie limit, canAccess falls back to sessionStorage
-      const { accessMenu, ...userSlim } = user;
+      const { accessMenu, modules, ...userSlim } = user;
       setCookie("user", userSlim, cookieOptions);
       setLoginState("success");
       // Full page load, not router navigation: the app boots fresh for the new
