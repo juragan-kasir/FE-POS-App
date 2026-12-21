@@ -16,6 +16,8 @@ import { sidebarMenuSuperAdmin } from "@/utils/sidebar-menu";
 import { buildAccessMenuPayload, parseAccessMenuToPermissions } from "@/utils/permission";
 import { safeGet } from "@/lib/safe-lookup";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
+import { filterGroupsByModules } from "@/lib/modules";
+import { useModulesStore } from "@/state/modules";
 
 const allActions = [
   "view",
@@ -138,6 +140,8 @@ export default function AccessMenuModal({
 }) {
   const { t } = useTranslation();
   const groups = useMemo(() => getLeafItemsGrouped(), []);
+  const modules = useModulesStore((s) => s.modules);
+  const shownGroups = useMemo(() => filterGroupsByModules(groups, modules), [groups, modules]);
   const [collapsed, setCollapsed] = useState({});
 
   const initPerms = useCallback(() => {
@@ -257,7 +261,7 @@ export default function AccessMenuModal({
         </div>
 
         <div className="divide-y divide-border border rounded-lg">
-          {groups.map((group, idx) => {
+          {shownGroups.map((group, idx) => {
             const visibleActions = getVisibleActions(
               group.subGroups
                 .flatMap((sg) => sg.items)

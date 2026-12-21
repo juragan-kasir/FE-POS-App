@@ -34,6 +34,7 @@ import PosWelcomeModal from "@/components/organism/PosWelcomeModal";
 import { usePosWelcome } from "@/hooks/usePosWelcome";
 import BackupStatusCard from "@/components/dashboard/BackupStatusCard";
 import { useUserSession } from "@/hooks/useUserSession";
+import { useModuleOn } from "@/state/modules";
 import { hasMenuAccess } from "@/utils/permission";
 
 const PRESETS = ["7d", "30d", "thisMonth", "lastMonth", "all"];
@@ -84,12 +85,15 @@ const DashboardSuperAdmin = () => {
   const { data: locationsData } = useLocations("active", { staleTime: 5 * 60 * 1000 });
   const locations = locationsData?.data || [];
 
+  // DR-34: bagian milik modul yang mati tidak ditampilkan.
+  const expenseOn = useModuleOn("finance");
+  const membershipOn = useModuleOn("membership");
   const { data: upcomingData } = useQuery(
     ["expense-upcoming", storeFilter],
     () => getUpcomingPayments({ location: storeFilter || undefined, days: 7 }),
-    { staleTime: 60000 }
+    { staleTime: 60000, enabled: expenseOn }
   );
-  const upcoming = upcomingData?.data || [];
+  const upcoming = (expenseOn && upcomingData?.data) || [];
   const upcomingCount = upcoming.length;
 
   const queryParams = useMemo(
@@ -295,12 +299,14 @@ const DashboardSuperAdmin = () => {
           <FinanceSection finance={d.finance} summary={summary} />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-8">
+            <div className={membershipOn ? "lg:col-span-8" : "lg:col-span-12"}>
               <OperationsSection operations={d.operations} />
             </div>
-            <div className="lg:col-span-4">
-              <CustomersSection customers={d.customers} />
-            </div>
+            {membershipOn && (
+              <div className="lg:col-span-4">
+                <CustomersSection customers={d.customers} />
+              </div>
+            )}
           </div>
 
           <ActivitySection activity={d.activity} />

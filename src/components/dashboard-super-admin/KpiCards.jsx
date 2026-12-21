@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatCurrencyRupiah } from "@/utils/formatter-currency";
+import { isModuleOn } from "@/lib/modules";
+import { useModulesStore } from "@/state/modules";
 import { selectNetProfit, selectProfitMargin } from "@/lib/profit-figures";
 
 const growthBadge = (growth) => {
@@ -30,6 +32,7 @@ const growthBadge = (growth) => {
 
 const KpiCards = ({ summary }) => {
   const { t } = useTranslation();
+  const modules = useModulesStore((s) => s.modules);
   const netProfit = selectNetProfit(summary, "netRevenue");
   const cards = [
     {
@@ -66,6 +69,7 @@ const KpiCards = ({ summary }) => {
     },
     {
       key: "expense",
+      module: "finance",
       label: t("page.dashboardSuperAdmin.kpi.expense"),
       value: formatCurrencyRupiah(summary.totalExpense),
       growth: summary.growth?.expense,
@@ -74,6 +78,7 @@ const KpiCards = ({ summary }) => {
     },
     {
       key: "members",
+      module: "membership",
       label: t("page.dashboardSuperAdmin.kpi.members"),
       value: String(summary.totalMembers),
       growth: summary.growth?.newMembers,
@@ -83,6 +88,7 @@ const KpiCards = ({ summary }) => {
     },
     {
       key: "ap",
+      module: "purchasing",
       label: t("page.dashboardSuperAdmin.kpi.ap"),
       value: formatCurrencyRupiah(summary.apOutstanding),
       icon: Landmark,
@@ -90,12 +96,13 @@ const KpiCards = ({ summary }) => {
     },
     {
       key: "ar",
+      module: "finance.advanced",
       label: t("page.dashboardSuperAdmin.kpi.ar"),
       value: formatCurrencyRupiah(summary.arOutstanding),
       icon: Landmark,
       color: "text-orange-600"
     }
-  ];
+  ].filter((card) => isModuleOn(modules, card.module));
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

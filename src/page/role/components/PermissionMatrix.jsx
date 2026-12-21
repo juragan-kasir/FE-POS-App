@@ -11,6 +11,8 @@ import {
   getVisibleActions,
   isAllSelected
 } from "../rolePermissions";
+import { filterGroupsByModules } from "@/lib/modules";
+import { useModulesStore } from "@/state/modules";
 
 const actionColors = {
   view: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30",
@@ -31,10 +33,14 @@ const actionColors = {
 // always applies to every menu, not only the filtered ones.
 const PermissionMatrix = ({ groups, permissions, onToggle, onSelectAll, footerNote }) => {
   const { t } = useTranslation();
+  const modules = useModulesStore((s) => s.modules);
   const [query, setQuery] = useState("");
   const [collapsedGroups, setCollapsedGroups] = useState({});
 
-  const visibleGroups = useMemo(() => filterGroups(groups, query), [groups, query]);
+  const visibleGroups = useMemo(
+    () => filterGroups(filterGroupsByModules(groups, modules), query),
+    [groups, modules, query]
+  );
   const granted = countGranted(permissions);
   const actionLabel = (action) => t(safeGet(actionLabelKeys, action)) || action;
 

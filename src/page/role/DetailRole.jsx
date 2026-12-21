@@ -16,6 +16,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import AbortController from "@/components/organism/abort-controller";
 import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
+import { filterGroupsByModules } from "@/lib/modules";
+import { useModulesStore } from "@/state/modules";
 
 // ponytail: action labels map to translation keys. Add new actions here and in id.json/en.json.
 const actionLabelKeys = {
@@ -74,6 +76,8 @@ const DetailRole = () => {
   const [collapsedGroups, setCollapsedGroups] = useState({});
 
   const groups = useMemo(() => getLeafItemsGrouped(), []);
+  const modules = useModulesStore((s) => s.modules);
+  const shownGroups = useMemo(() => filterGroupsByModules(groups, modules), [groups, modules]);
 
   const {
     data: roleData,
@@ -293,7 +297,7 @@ const DetailRole = () => {
             </div>
 
             <div className="divide-y divide-border">
-              {groups.map((group, idx) => {
+              {shownGroups.map((group, idx) => {
                 const visibleActions = getVisibleActions(
                   group.items.reduce((acc, item) => {
                     (item.actions || []).forEach((a) => {
