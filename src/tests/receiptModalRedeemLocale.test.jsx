@@ -60,6 +60,7 @@ jest.mock("@/services/type-payment", () => ({
     Promise.resolve({ data: [{ type: "cash", name: "Cash", status: "active" }] })
   )
 }));
+jest.mock("@/services/order", () => ({ getOrderById: jest.fn(() => Promise.resolve({})) }));
 jest.mock("../services/split-bill", () => ({
   createSplitBill: jest.fn(() => Promise.resolve({ data: [] })),
   getSplitBillByOrder: jest.fn(() => Promise.resolve({ data: null })),

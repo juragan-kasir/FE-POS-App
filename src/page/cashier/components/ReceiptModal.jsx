@@ -55,7 +55,8 @@ import ReceiptPaper from "@/components/receipt/ReceiptPaper";
 import SendWhatsAppDialog from "./SendWhatsAppDialog";
 import SplitCashTender, { splitCashTender } from "./SplitCashTender";
 import { receiptLabels } from "@/components/receipt/receiptLabels";
-import { buildAddressLines, splitTenderLabel } from "@/utils/receiptDocument";
+import { buildAddressLines, ledgerTenderLabel, splitTenderLabel } from "@/utils/receiptDocument";
+import { getOrderById } from "@/services/order";
 import { isRegisterRequiredError } from "@/state/registerRequired";
 import { receiptPaymentLabel, findPaymentOption, paymentTypeIdPayload } from "@/utils/payment";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
@@ -288,6 +289,14 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
   const outstandingAmount = awaitingPayment
     ? Number(splitSummary.outstanding ?? data?.financial?.outstanding) || 0
     : 0;
+  // The payments themselves, read again whenever a split payment changes the
+  // totals. Until it answers, the receipt falls back to the paid splits.
+  const { data: ledgerOrder } = useQuery(
+    ["receipt-ledger", orderId, splitSummary.totalPaid, splitSummary.outstanding],
+    () => getOrderById(orderId),
+    { enabled: !!orderId && existingSplits.some((split) => split.status === "paid") }
+  );
+  const ledger = ledgerOrder?.data?.transactions;
   const splitUnallocated = Number(splitSummary.unallocated) || 0;
   const splitAllPaid =
     splitSummary.totalPending === 0 &&
@@ -504,6 +513,7 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
       table: tableName,
       paymentMethod,
       paymentMethodLabel:
+        ledgerTenderLabel(ledger) ||
         splitTenderLabel(existingSplits) ||
         receiptPaymentLabel(paymentMethod, data?.paymentMethodName),
       items: items.map((i) => ({
@@ -555,6 +565,7 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
       villages,
       postalCodes,
       existingSplitsData,
+      ledger,
       t
     ]
   );
