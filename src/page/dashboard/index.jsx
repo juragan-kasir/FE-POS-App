@@ -42,6 +42,7 @@ import DashboardAlerts from "@/components/dashboard/DashboardAlerts";
 import BackupStatusCard from "@/components/dashboard/BackupStatusCard";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import PageHeader from "@/components/ui/PageHeader";
+import PrinterDialogButton from "@/components/organism/PrinterDialogButton";
 import { Button } from "@/components/ui/button";
 import i18next from "i18next";
 import { dateLocale } from "@/lib/locale";
@@ -442,6 +443,7 @@ const Dashboard = () => {
             })}
           </span>
         )}
+        <PrinterDialogButton />
         <Button variant="outline" size="sm" className="gap-1.5" onClick={handleRefresh}>
           <RefreshCw size={14} className={isRefreshing ? "animate-spin" : ""} />
           {t("page.dashboard.refresh")}
