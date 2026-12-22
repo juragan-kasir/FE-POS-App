@@ -152,7 +152,7 @@ const DetailOrder = () => {
 
   const statusLabel = t(`page.order.status.${order.status}`, { defaultValue: order.status });
   const paymentLabel = t(`page.cashier.orderQueue.paymentStatus.${order.paymentStatus}`, {
-    defaultValue: order.paymentStatus
+    defaultValue: t("page.cashier.orderQueue.paymentStatus.unknown")
   });
   const methodLabel = (m) => (m ? t(`page.order.method.${m}`, { defaultValue: m }) : "-");
 

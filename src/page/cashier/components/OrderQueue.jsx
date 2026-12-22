@@ -188,7 +188,10 @@ const OrderCard = ({
       <div className="flex flex-wrap items-center gap-1 mb-1.5">
         {order.paymentStatus && (
           <span className={`text-xs font-medium px-1.5 py-0.5 rounded-full border ${payCfg.color}`}>
-            {t(`page.cashier.orderQueue.paymentStatus.${order.paymentStatus}`, order.paymentStatus)}
+            {t(
+              `page.cashier.orderQueue.paymentStatus.${order.paymentStatus}`,
+              t("page.cashier.orderQueue.paymentStatus.unknown")
+            )}
           </span>
         )}
         {order.source && order.source !== "pos" && (
