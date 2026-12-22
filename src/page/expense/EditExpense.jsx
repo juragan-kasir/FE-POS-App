@@ -276,9 +276,9 @@ const EditExpense = () => {
               i18nKey: "breadcrumb.home"
             },
             {
-              label: t("breadcrumb.management"),
+              label: t("page.expense.list.title"),
               href: "/expense",
-              i18nKey: "breadcrumb.management"
+              i18nKey: "page.expense.list.title"
             },
             { label: t("breadcrumb.edit"), i18nKey: "breadcrumb.edit" }
           ]}
@@ -306,7 +306,7 @@ const EditExpense = () => {
                 singleEmployee
               />
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-6 bg-card border border-border rounded-xl p-4">
+              <div className="form-actions">
                 <Button
                   variant="outline"
                   onClick={requestLeave}

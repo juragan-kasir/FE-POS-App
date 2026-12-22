@@ -1511,8 +1511,8 @@ const AddEmployee = () => {
                       </Tabs>
                     </div>
 
-                    <div className="col-span-12">
-                      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 bg-card border border-border rounded-xl p-4">
+                    <div className="contents">
+                      <div className="form-actions col-span-12">
                         <Button
                           type="button"
                           variant="outline"

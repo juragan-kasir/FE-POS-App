@@ -271,7 +271,7 @@ const AddProductionOrder = () => {
           </div>
         )}
 
-        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-4 border-t">
+        <div className="form-actions">
           <Button
             type="button"
             variant="success"

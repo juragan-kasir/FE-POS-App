@@ -314,7 +314,7 @@ const EditShiftTemplate = () => {
               )}
             />
 
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="form-actions">
               <Button type="button" variant="outline" onClick={requestLeave} className="gap-2">
                 <X size={20} className="text-lg" />
                 {t("common.cancel")}

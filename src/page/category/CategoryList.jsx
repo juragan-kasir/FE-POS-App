@@ -1,4 +1,5 @@
 import { safeGet } from "@/lib/safe-lookup";
+import { TipsCard } from "@/components/ui/tips-card";
 import { usePageParam, useSearchParam } from "@/hooks/usePageParam";
 import React, { useState } from "react";
 import { useGlobalStoreFilter } from "@/hooks/useGlobalStoreFilter";
@@ -20,7 +21,6 @@ import {
   Download,
   Upload,
   Plus,
-  Lightbulb,
   Store
 } from "lucide-react";
 import DynamicIcon from "@/components/ui/DynamicIcon";
@@ -636,32 +636,14 @@ const CategoryList = () => {
                 />
               </div>
 
-              <div className="bg-gradient-to-br from-primary to-primary/90 rounded-xl p-5 flex flex-col text-primary-foreground mt-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <Lightbulb size={18} className="opacity-80" />
-                  <h4 className="text-sm font-bold uppercase tracking-wider opacity-80">
-                    {t("page.category.tips.title")}
-                  </h4>
-                </div>
-                <ul className="space-y-2">
-                  <li className="text-xs leading-relaxed opacity-90 flex items-start gap-2">
-                    <span className="text-primary-foreground/60 mt-0.5">•</span>
-                    <span>{t("page.category.tips.1")}</span>
-                  </li>
-                  <li className="text-xs leading-relaxed opacity-90 flex items-start gap-2">
-                    <span className="text-primary-foreground/60 mt-0.5">•</span>
-                    <span>{t("page.category.tips.2")}</span>
-                  </li>
-                  <li className="text-xs leading-relaxed opacity-90 flex items-start gap-2">
-                    <span className="text-primary-foreground/60 mt-0.5">•</span>
-                    <span>{t("page.category.tips.3")}</span>
-                  </li>
-                  <li className="text-xs leading-relaxed opacity-90 flex items-start gap-2">
-                    <span className="text-primary-foreground/60 mt-0.5">•</span>
-                    <span>{t("page.category.tips.4")}</span>
-                  </li>
-                </ul>
-              </div>
+              <TipsCard
+                tips={[
+                  t("page.category.tips.1"),
+                  t("page.category.tips.2"),
+                  t("page.category.tips.3"),
+                  t("page.category.tips.4")
+                ]}
+              />
             </>
           )}
         </div>

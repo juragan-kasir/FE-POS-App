@@ -525,11 +525,7 @@ const BundleList = () => {
             ))}
           </div>
 
-          <TipsCard
-            variant="info"
-            title={t("tips.bundleTitle")}
-            tips={[t("page.bundle.tip1"), t("page.bundle.tip2"), t("page.bundle.tip3")]}
-          />
+          <TipsCard tips={[t("page.bundle.tip1"), t("page.bundle.tip2"), t("page.bundle.tip3")]} />
 
           {isError ? (
             <AbortController refetch={refetch} />

@@ -445,16 +445,14 @@ const CategoryList = () => {
               </div>
             )}
 
-            <div className="mt-6">
-              <TipsCard
-                tips={[
-                  t("page.ingredientCategory.list.tips.1"),
-                  t("page.ingredientCategory.list.tips.2"),
-                  t("page.ingredientCategory.list.tips.3"),
-                  t("page.ingredientCategory.list.tips.4")
-                ]}
-              />
-            </div>
+            <TipsCard
+              tips={[
+                t("page.ingredientCategory.list.tips.1"),
+                t("page.ingredientCategory.list.tips.2"),
+                t("page.ingredientCategory.list.tips.3"),
+                t("page.ingredientCategory.list.tips.4")
+              ]}
+            />
           </div>
         </>
       )}

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, Briefcase, CalendarDays, Store, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import PageTipsButton from "@/components/ui/PageTipsButton";
 import { useUserSession } from "@/hooks/useUserSession";
 import { useStore } from "@/contexts/StoreContext";
 import { getDashboardHref } from "@/utils/role";
@@ -111,7 +112,10 @@ const PageHeader = ({
             </Button>
           )}
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-foreground">{title}</h1>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h1 className="text-2xl font-bold text-foreground">{title}</h1>
+              <PageTipsButton />
+            </div>
             {description ? (
               <p className="text-sm text-muted-foreground mt-1">{description}</p>
             ) : dynamicDescription ? (
