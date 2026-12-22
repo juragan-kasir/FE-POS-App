@@ -48,7 +48,9 @@ import {
 } from "@/services/general";
 import { toast } from "sonner";
 import { warnStockShortages } from "@/lib/stock-shortage";
-import { printReceipt, printViaBrowser } from "@/utils/thermalPrint";
+import { generateESCPOS, printReceipt, printViaBrowser } from "@/utils/thermalPrint";
+import { loadPrinter, textToBytes } from "@/lib/printer";
+import { PrinterSettings, usePrint } from "@/components/ui/kit/printer-settings";
 import ReceiptPaper from "@/components/receipt/ReceiptPaper";
 import SendWhatsAppDialog from "./SendWhatsAppDialog";
 import SplitCashTender, { splitCashTender } from "./SplitCashTender";
@@ -62,6 +64,8 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
   const { t } = useTranslation();
   const [cookie] = useCookies();
   const [thermalLoading, setThermalLoading] = useState(false);
+  const [showPrinter, setShowPrinter] = useState(false);
+  const sendToPrinter = usePrint();
   const [showWhatsApp, setShowWhatsApp] = useState(false);
   const newTransactionRef = useRef(null);
   const formatPrice = (value) => {
@@ -558,6 +562,15 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
   const handleThermalPrint = async () => {
     setThermalLoading(true);
     try {
+      const printer = loadPrinter();
+      if (printer) {
+        const text = generateESCPOS(
+          { ...receiptData, paperSize: printer.paper },
+          { cut: printer.paper === "80mm" }
+        );
+        await sendToPrinter({ bytes: textToBytes(text) }, () => printViaBrowser(receiptData));
+        return;
+      }
       await printReceipt(receiptData, "auto");
       toast.success(t("page.cashier.receipt.toast.printSuccess"));
     } catch (err) {
@@ -687,6 +700,14 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
                 </>
               )}
             </dl>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-3 w-full justify-start px-2 text-muted-foreground"
+              onClick={() => setShowPrinter(true)}>
+              <Printer size={14} aria-hidden="true" />
+              {t("printer.open")}
+            </Button>
           </section>
 
           {/* The receipt exactly as printed, zoomed to fit the column. */}
@@ -760,6 +781,15 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
           )}
         </footer>
       </DialogContent>
+
+      {showPrinter && (
+        <Dialog open onOpenChange={(open) => !open && setShowPrinter(false)}>
+          <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
+            <DialogTitle>{t("printer.title")}</DialogTitle>
+            <PrinterSettings />
+          </DialogContent>
+        </Dialog>
+      )}
 
       {showWhatsApp && orderId && (
         <SendWhatsAppDialog
