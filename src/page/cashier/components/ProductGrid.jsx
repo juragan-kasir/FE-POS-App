@@ -439,8 +439,16 @@ const ProductGrid = ({
       const found = groupMap.get(catId);
       return found ? toPublic(found) : { category: cat, products: [] };
     });
-    return search?.trim() ? groups.filter((g) => g.products.length > 0) : groups;
-  }, [categories, products, getCatId, search]);
+    // A search or a chosen category shows only what matches it; the other
+    // categories would just be a column of "no products yet".
+    return search?.trim() || categoryId ? groups.filter((g) => g.products.length > 0) : groups;
+  }, [categories, products, getCatId, search, categoryId]);
+
+  // A new category starts at its first product, not where the last one was left.
+  const catalogRef = useRef(null);
+  useEffect(() => {
+    if (catalogRef.current) catalogRef.current.scrollTop = 0;
+  }, [categoryId]);
 
   const { limit, sentinelRef, showMore } = useIncrementalLimit({
     resetKey: `${store}|${categoryId}|${search}`,
@@ -827,6 +835,7 @@ const ProductGrid = ({
           <div className="flex gap-2">
             <button
               type="button"
+              aria-pressed={!categoryId}
               onClick={() => onCategoryChange("")}
               className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${
                 !categoryId
@@ -839,6 +848,7 @@ const ProductGrid = ({
               <button
                 type="button"
                 key={cat.id || cat._id}
+                aria-pressed={categoryId === (cat.id || cat._id)}
                 onClick={() => onCategoryChange(cat.id || cat._id)}
                 className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${
                   categoryId === (cat.id || cat._id)
@@ -857,7 +867,10 @@ const ProductGrid = ({
         </ScrollRail>
       )}
 
-      <div className="flex-1 overflow-y-auto pb-24 xl:pb-4">
+      <div
+        ref={catalogRef}
+        data-testid="product-catalog"
+        className="flex-1 overflow-y-auto pb-24 xl:pb-4">
         {!products.length ? (
           <div className="flex items-center justify-center h-full px-4 lg:px-6">
             <div className="text-center">

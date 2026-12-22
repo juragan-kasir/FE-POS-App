@@ -188,6 +188,28 @@ describe("ProductGrid empty category groups", () => {
     expect(screen.queryByText("page.cashier.ui.noProductsYet")).not.toBeInTheDocument();
   });
 
+  test("with a category chosen, only that category shows", async () => {
+    renderGrid({ products: [roti], categoryId: 10 });
+    await waitFor(() => expect(groupHeadings()).toEqual(["Sembako"]));
+    expect(screen.queryByText("page.cashier.ui.noProductsYet")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sembako" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Rokok" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("changing the category goes back to the top of the list", () => {
+    const client = new QueryClient();
+    const tree = (categoryId) => (
+      <QueryClientProvider client={client}>
+        <Harness products={[roti]} categoryId={categoryId} />
+      </QueryClientProvider>
+    );
+    const { rerender } = render(tree(""));
+    const list = screen.getByTestId("product-catalog");
+    list.scrollTop = 400;
+    rerender(tree(10));
+    expect(list.scrollTop).toBe(0);
+  });
+
   test("without a search, empty categories still show", async () => {
     renderGrid({ products: [roti], search: "" });
     await waitFor(() => expect(groupHeadings()).toEqual(["Sembako", "Rokok"]));
