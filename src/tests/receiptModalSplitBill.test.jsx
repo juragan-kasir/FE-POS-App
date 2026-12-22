@@ -45,6 +45,7 @@ jest.mock("@/services/type-payment", () => ({
   )
 }));
 
+jest.mock("@/services/order", () => ({ getOrderById: jest.fn(() => Promise.resolve({})) }));
 jest.mock("../services/split-bill", () => ({
   createSplitBill: jest.fn(() => Promise.resolve({ data: [] })),
   getSplitBillByOrder: jest.fn(),

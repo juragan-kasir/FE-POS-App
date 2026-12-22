@@ -1,5 +1,5 @@
 import { dateLocale } from "@/lib/locale";
-import { paymentMethodLabel } from "@/utils/payment";
+import { paymentMethodLabel, receiptPaymentLabel } from "@/utils/payment";
 
 // The ONE receipt design. The invoice-settings preview, the cashier's
 // on-screen receipt and the browser print all render the element built
@@ -63,6 +63,18 @@ export const splitTenderLabel = (splits = []) =>
     .filter((split) => split.status === SPLIT_PAID_STATUS)
     .sort((first, second) => first.id - second.id)
     .map((split) => `${paymentMethodLabel(split.paymentMethod)} ${formatRupiah(split.amount)}`)
+    .join(SPLIT_TENDER_SEPARATOR);
+
+// Every payment in the order's ledger, oldest first. Unlike the split list it
+// includes a settlement taken after the splits (E-58). Refunds are left out.
+export const ledgerTenderLabel = (transactions = []) =>
+  transactions
+    .filter((row) => Number(row.amount) > 0 && !row.salesReturnId)
+    .sort((first, second) => first.id - second.id)
+    .map(
+      (row) =>
+        `${receiptPaymentLabel(row.typePayment, row.paymentMethodName)} ${formatRupiah(row.amount)}`
+    )
     .join(SPLIT_TENDER_SEPARATOR);
 
 const parseMaybeJson = (raw) => {
