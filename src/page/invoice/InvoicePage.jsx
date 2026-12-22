@@ -518,8 +518,11 @@ const InvoicePage = () => {
           { label: t("page.invoice.title") }
         ]}
         title={t("page.invoice.title")}
-        description={t("page.invoice.description")}
-      />
+        description={t("page.invoice.description")}>
+        <Button variant="outline" onClick={() => navigate("/thermal-printer")}>
+          {t("printer.open")}
+        </Button>
+      </PageHeader>
 
       {!selectedStore ? (
         <div className="flex-1 flex items-center justify-center p-6">
