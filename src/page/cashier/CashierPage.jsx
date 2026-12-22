@@ -622,8 +622,8 @@ const CashierPage = () => {
         className={`h-screen flex flex-col transition-all duration-300 ${sidebarCollapsed ? "desk:ml-16" : "desk:ml-64"}`}>
         <header className="sticky top-0 z-40 bg-background/70 backdrop-blur-xl border-b border-border/50 shrink-0">
           <TooltipProvider>
-            <div className="flex items-center justify-between px-4 lg:px-6 py-3 gap-4">
-              <div className="flex items-center gap-3">
+            <div className="flex items-center justify-between px-4 lg:px-6 py-3 gap-2 sm:gap-4">
+              <div className="flex min-w-0 items-center gap-1 sm:gap-3">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
@@ -638,18 +638,20 @@ const CashierPage = () => {
                     {t("page.cashier.menu")}
                   </TooltipContent>
                 </Tooltip>
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary/70 shadow-lg shadow-primary/20 flex items-center justify-center">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="hidden sm:flex shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary/70 shadow-lg shadow-primary/20 items-center justify-center">
                     <Package className="text-primary-foreground" size={18} />
                   </div>
-                  <div>
-                    <h1 className="text-lg font-bold leading-tight text-foreground">{storeName}</h1>
-                    <p className="text-xs text-muted-foreground/80">{userName}</p>
+                  <div className="min-w-0">
+                    <h1 className="truncate text-base font-bold leading-tight text-foreground sm:text-lg">
+                      {storeName}
+                    </h1>
+                    <p className="truncate text-xs text-muted-foreground/80">{userName}</p>
                   </div>
                 </div>
                 {/* <StoreSelector cookie={cookie} setCookie={setCookie} /> */}
               </div>
-              <div className="flex items-center gap-1 sm:gap-2">
+              <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                 {storeParam && (
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -753,7 +755,7 @@ const CashierPage = () => {
                       type="button"
                       aria-label={t("header.toggleTheme")}
                       onClick={toggleTheme}
-                      className="p-1.5 sm:p-2 rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground transition-all">
+                      className="hidden md:block p-1.5 sm:p-2 rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground transition-all">
                       <Sun size={16} className="hidden dark:block sm:size-[18px]" />
                       <Moon size={16} className="block dark:hidden sm:size-[18px]" />
                     </button>
@@ -769,6 +771,7 @@ const CashierPage = () => {
                     <Button
                       variant="outline"
                       size="sm"
+                      aria-label={t("page.cashier.cart")}
                       className="xl:hidden relative rounded-xl border-border/60"
                       onClick={() => setShowCartMobile(!showCartMobile)}>
                       <ShoppingCart size={18} />
@@ -895,6 +898,26 @@ const CashierPage = () => {
                 onAddProduct={canAddProduct ? () => navigate("/add-product") : undefined}
               />
             </div>
+          )}
+
+          {/* Below xl the cart is a drawer: this bar is the way to payment. */}
+          {totalItems > 0 && (
+            <button
+              type="button"
+              data-testid="mobile-cart-bar"
+              onClick={() => setShowCartMobile(true)}
+              className="fixed inset-x-4 bottom-4 z-30 flex h-14 items-center gap-3 rounded-2xl bg-primary px-4 text-primary-foreground shadow-lg xl:hidden desk:left-20">
+              <ShoppingCart size={20} className="shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1 text-left">
+                <span className="block text-sm font-semibold">{t("page.cashier.viewCart")}</span>
+                <span className="block text-xs opacity-90">
+                  {t("page.cashier.checkoutItemsCount", { count: totalItems })}
+                </span>
+              </span>
+              <span className="text-base font-bold tabular-nums">
+                Rp {subtotal.toLocaleString("id-ID")}
+              </span>
+            </button>
           )}
 
           {/* Mobile cart overlay */}

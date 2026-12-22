@@ -195,23 +195,36 @@ describe("CheckoutModal — no payment method is preselected (ADR-03)", () => {
   });
 });
 
-describe("CheckoutModal — order of sections", () => {
-  test("customer and discount come before payment, and the total stays in the footer", async () => {
+describe("CheckoutModal — tabs", () => {
+  const panelOf = (el) => el.closest('[role="tabpanel"]');
+
+  test("opens on Pay with order type, method and cash together; the total stays in the footer", async () => {
     renderModal();
     fireEvent.click(await screen.findByText("Cash"));
-    await screen.findByLabelText("page.cashier.cashAmount");
+    const cash = await screen.findByLabelText("page.cashier.cashAmount");
+    const pay = panelOf(cash);
 
-    const before = (a, b) =>
-      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-    const customer = screen.getByLabelText("page.cashier.customer");
-    const discount = screen.getAllByText("page.cashier.discount")[0];
-    const payment = screen.getByText("page.cashier.paymentMethod");
-    const cash = screen.getByLabelText("page.cashier.cashAmount");
+    expect(pay).toHaveAttribute("data-state", "active");
+    expect(pay).toContainElement(screen.getByText("page.cashier.modal.orderType"));
+    expect(pay).toContainElement(screen.getByText("page.cashier.paymentMethod"));
+    expect(panelOf(screen.getByTestId("checkout-footer-total"))).toBeNull();
+  });
 
-    expect(before(customer, payment)).toBe(true);
-    expect(before(discount, payment)).toBe(true);
-    expect(before(payment, cash)).toBe(true);
-    expect(screen.getByTestId("checkout-footer-total")).toBeInTheDocument();
+  test("customer and promo have their own tab, and typed cash survives switching", async () => {
+    renderModal();
+    fireEvent.click(await screen.findByText("Cash"));
+    const cash = await screen.findByLabelText("page.cashier.cashAmount");
+    fireEvent.change(cash, { target: { value: "50000" } });
+
+    const extras = panelOf(screen.getByLabelText("page.cashier.customer"));
+    expect(extras).toHaveAttribute("data-state", "inactive");
+    expect(extras).toContainElement(screen.getByLabelText("page.cashier.promoCode"));
+
+    const tab = screen.getByRole("tab", { name: /checkoutTab.extras/ });
+    fireEvent.mouseDown(tab, { button: 0 });
+    expect(extras).toHaveAttribute("data-state", "active");
+    expect(panelOf(cash)).toHaveAttribute("data-state", "inactive");
+    expect(cash.value.replace(/\D/g, "")).toBe("50000");
   });
 });
 

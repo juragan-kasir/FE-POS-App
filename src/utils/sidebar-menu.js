@@ -1650,6 +1650,80 @@ export const navCategories = {
     // Admin has no Location category, so its tables live here too.
     salesNavCategory({ withTables: true }),
     {
+      id: "membershipSdm",
+      icon: BookUser,
+      title: "Membership & SDM",
+      i18nKey: "sidebar.section.membershipSdm",
+      sections: [
+        {
+          title: "Membership",
+          i18nKey: "sidebar.section.membership",
+          items: [
+            {
+              title: "Member Tier",
+              i18nKey: "sidebar.memberTier",
+              href: "/member-tier",
+              icon: Award
+            },
+            {
+              title: "Daftar Member",
+              i18nKey: "sidebar.daftarMember",
+              href: "/member-list",
+              icon: Users
+            }
+          ]
+        },
+        {
+          title: "Organisasi",
+          i18nKey: "sidebar.section.sdm",
+          items: [
+            {
+              title: "Departemen",
+              i18nKey: "sidebar.departemen",
+              href: "/department-list",
+              icon: Building2
+            },
+            {
+              title: "Posisi",
+              i18nKey: "sidebar.posisi",
+              href: "/position-list",
+              icon: FileText
+            }
+          ]
+        },
+        {
+          title: "Karyawan & Shift",
+          i18nKey: "sidebar.section.sdm",
+          items: [
+            {
+              title: "Daftar Karyawan",
+              i18nKey: "sidebar.daftarKaryawan",
+              href: "/employee-list",
+              icon: Users
+            },
+            {
+              title: "Shift",
+              i18nKey: "sidebar.shift",
+              href: "/shift-list",
+              icon: CalendarDays
+            },
+            {
+              title: "Shift Saya",
+              i18nKey: "sidebar.myShift",
+              href: "/my-shift",
+              icon: CalendarDays
+            },
+            {
+              title: "Lembur Saya",
+              i18nKey: "sidebar.myOvertime",
+              href: "/my-overtime",
+              icon: AlarmClock
+            }
+          ]
+        }
+      ]
+    },
+    {
       id: "produk",
       icon: ShoppingBag,
       title: "Produk & Promo",
@@ -1855,80 +1929,6 @@ export const navCategories = {
               i18nKey: "sidebar.advancedReporting",
               href: "/advanced-reporting",
               icon: BarChart3
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: "membershipSdm",
-      icon: BookUser,
-      title: "Membership & SDM",
-      i18nKey: "sidebar.section.membershipSdm",
-      sections: [
-        {
-          title: "Membership",
-          i18nKey: "sidebar.section.membership",
-          items: [
-            {
-              title: "Member Tier",
-              i18nKey: "sidebar.memberTier",
-              href: "/member-tier",
-              icon: Award
-            },
-            {
-              title: "Daftar Member",
-              i18nKey: "sidebar.daftarMember",
-              href: "/member-list",
-              icon: Users
-            }
-          ]
-        },
-        {
-          title: "Organisasi",
-          i18nKey: "sidebar.section.sdm",
-          items: [
-            {
-              title: "Departemen",
-              i18nKey: "sidebar.departemen",
-              href: "/department-list",
-              icon: Building2
-            },
-            {
-              title: "Posisi",
-              i18nKey: "sidebar.posisi",
-              href: "/position-list",
-              icon: FileText
-            }
-          ]
-        },
-        {
-          title: "Karyawan & Shift",
-          i18nKey: "sidebar.section.sdm",
-          items: [
-            {
-              title: "Daftar Karyawan",
-              i18nKey: "sidebar.daftarKaryawan",
-              href: "/employee-list",
-              icon: Users
-            },
-            {
-              title: "Shift",
-              i18nKey: "sidebar.shift",
-              href: "/shift-list",
-              icon: CalendarDays
-            },
-            {
-              title: "Shift Saya",
-              i18nKey: "sidebar.myShift",
-              href: "/my-shift",
-              icon: CalendarDays
-            },
-            {
-              title: "Lembur Saya",
-              i18nKey: "sidebar.myOvertime",
-              href: "/my-overtime",
-              icon: AlarmClock
             }
           ]
         }

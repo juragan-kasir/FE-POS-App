@@ -675,7 +675,7 @@ const ProductGrid = ({
           <Skeleton className="shrink-0 w-14 h-7 rounded-lg" />
           <Skeleton className="shrink-0 w-20 h-7 rounded-lg" />
         </div>
-        <div className="flex-1 overflow-y-auto pb-4">
+        <div className="flex-1 overflow-y-auto pb-24 xl:pb-4">
           <div className="px-4 lg:px-6 py-3">
             <Skeleton className="h-4 w-32" />
           </div>
@@ -857,7 +857,7 @@ const ProductGrid = ({
         </ScrollRail>
       )}
 
-      <div className="flex-1 overflow-y-auto pb-4">
+      <div className="flex-1 overflow-y-auto pb-24 xl:pb-4">
         {!products.length ? (
           <div className="flex items-center justify-center h-full px-4 lg:px-6">
             <div className="text-center">

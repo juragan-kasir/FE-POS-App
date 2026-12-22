@@ -185,8 +185,8 @@ describe("Super Admin dashboard language", () => {
     const text = container.textContent;
     expect(text).toContain("Super Admin Dashboard");
     expect(text).toContain("This Month");
-    expect(text).toContain("Reload");
-    expect(text).toContain("All stores");
+    expect(container.querySelector('[aria-label="Reload"]')).not.toBeNull();
+    expect(text).toContain("All Stores");
     expect(text).toContain("12 orders · 30 items sold · 5 members");
     INDONESIAN.forEach((word) => expect(text).not.toContain(word));
     expect(document.title).toBe("Super Admin Dashboard - POS");

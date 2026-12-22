@@ -2,18 +2,11 @@ import React, { useState, useMemo, useEffect } from "react";
 import { useQuery } from "react-query";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "@/contexts/StoreContext";
-import { RefreshCw, Store, CalendarDays, Building2, Info, BellRing, Calendar } from "lucide-react";
+import { RefreshCw, BellRing, Calendar } from "lucide-react";
 import { getSuperAdminDashboard } from "@/services/dashboard";
 import { getUpcomingPayments } from "@/services/expense";
 import { getAllProductTable } from "@/services/product";
 import { useTranslation } from "react-i18next";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import AbortController from "@/components/organism/abort-controller";
@@ -37,6 +30,7 @@ import { useUserSession } from "@/hooks/useUserSession";
 import { useModuleOn } from "@/state/modules";
 import { hasMenuAccess } from "@/utils/permission";
 
+const SHORT_DATE = { day: "numeric", month: "short", year: "numeric" };
 const PRESETS = ["7d", "30d", "thisMonth", "lastMonth", "all"];
 
 const getRange = (key) => {
@@ -72,7 +66,7 @@ const getRange = (key) => {
 const DashboardSuperAdmin = () => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === "en" ? "en-US" : "id-ID";
-  const { activeStoreId, setActiveStore } = useStore();
+  const { activeStoreId, activeStoreName } = useStore();
   const navigate = useNavigate();
   // Owner/super admin lands here (getDashboardHref), not on /dashboard-admin.
   const user = useUserSession();
@@ -152,6 +146,18 @@ const DashboardSuperAdmin = () => {
     month: new Date().toLocaleDateString(locale, { month: "long", year: "numeric" })
   });
 
+  const periodLabel = dateRange.startDate
+    ? `${new Date(dateRange.startDate).toLocaleDateString(locale, SHORT_DATE)} – ${new Date(
+        dateRange.endDate
+      ).toLocaleDateString(locale, SHORT_DATE)}`
+    : t("page.dashboardSuperAdmin.meta.allTime");
+  // The outlet is chosen in the app header; the page only says which one.
+  const scopeLabel = storeFilter
+    ? selectedStoreName ||
+      activeStoreName ||
+      t("page.dashboardSuperAdmin.meta.storeFallback", { id: storeFilter })
+    : t("page.dashboardSuperAdmin.allStores");
+
   useEffect(() => {
     document.title = t("page.dashboardSuperAdmin.documentTitle");
   }, [t]);
@@ -165,83 +171,40 @@ const DashboardSuperAdmin = () => {
     <div className="space-y-6">
       <PageHeader
         title={t("page.dashboardSuperAdmin.title")}
-        description={t("page.dashboardSuperAdmin.subtitle")}
+        description={`${scopeLabel} · ${periodLabel}`}
         dynamicInfo={false}>
-        <div className="flex bg-muted rounded-lg p-0.5">
-          {PRESETS.map((key) => (
-            <button
-              type="button"
-              key={key}
-              onClick={() => handlePreset(key)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                preset === key
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}>
-              {t(`page.dashboardSuperAdmin.preset.${key}`)}
-            </button>
-          ))}
+        <div className="flex w-full items-center gap-2 lg:w-auto">
+          <div
+            role="group"
+            aria-label={t("page.dashboardSuperAdmin.meta.period")}
+            className="flex min-w-0 flex-1 overflow-x-auto rounded-lg bg-muted p-1 lg:flex-none">
+            {PRESETS.map((key) => (
+              <button
+                type="button"
+                key={key}
+                aria-pressed={preset === key}
+                onClick={() => handlePreset(key)}
+                className={`h-8 flex-1 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors ${
+                  preset === key
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}>
+                {t(`page.dashboardSuperAdmin.preset.${key}`)}
+              </button>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-10 w-10 shrink-0"
+            aria-label={t("page.dashboardSuperAdmin.reload")}
+            title={t("page.dashboardSuperAdmin.reload")}
+            onClick={() => refetch()}
+            disabled={isFetching}>
+            <RefreshCw size={16} className={isFetching ? "animate-spin" : ""} />
+          </Button>
         </div>
-
-        <div className="flex items-center gap-2">
-          <Store size={16} className="text-muted-foreground shrink-0" />
-          <Select
-            value={storeFilter || "all"}
-            onValueChange={(v) => {
-              if (v === "all") setActiveStore("", "");
-              else setActiveStore(v, "");
-            }}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder={t("page.dashboardSuperAdmin.allStores")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t("page.dashboardSuperAdmin.allStores")}</SelectItem>
-              {locations.map((loc) => (
-                <SelectItem key={loc.id} value={String(loc.id)}>
-                  {loc.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
-          onClick={() => refetch()}
-          disabled={isFetching}>
-          <RefreshCw size={14} className={isFetching ? "animate-spin" : ""} />
-          {t("page.dashboardSuperAdmin.reload")}
-        </Button>
       </PageHeader>
-
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5 capitalize">
-          <CalendarDays size={13} />
-          {rangeLabel}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <Building2 size={13} />
-          {storeFilter
-            ? selectedStoreName ||
-              t("page.dashboardSuperAdmin.meta.storeFallback", { id: storeFilter })
-            : t("page.dashboardSuperAdmin.meta.allStores")}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <CalendarDays size={13} />
-          {t("page.dashboardSuperAdmin.meta.period")}{" "}
-          {dateRange.startDate
-            ? `${new Date(dateRange.startDate).toLocaleDateString(locale)} – ${new Date(
-                dateRange.endDate
-              ).toLocaleDateString(locale)}`
-            : t("page.dashboardSuperAdmin.meta.allTime")}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <Info size={13} />
-          {t("page.dashboardSuperAdmin.meta.activeStores", { count: d.meta?.storeCount || 0 })}
-        </span>
-      </div>
 
       {upcomingCount > 0 && (
         <div className="flex flex-col sm:flex-row sm:items-start gap-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
