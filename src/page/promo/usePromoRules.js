@@ -28,9 +28,14 @@ export const usePromoRules = () => {
     setRewards((prev) => replaceAt(prev, index, { ...prev[index], [field]: value }));
   const removeReward = (index) => setRewards((prev) => prev.filter((_, i) => i !== index));
 
-  const clearRulesAndRewards = () => {
-    setRules([]);
-    setRewards([]);
+  const removeRules = (rulesToRemove) => {
+    const keys = new Set(rulesToRemove);
+    setRules((prev) => prev.filter((rule) => !keys.has(rule)));
+  };
+
+  const restoreRules = (restored) => {
+    if (!restored || restored.length === 0) return;
+    setRules((prev) => [...prev, ...restored]);
   };
 
   const hydrateRules = (campaign) => {
@@ -47,7 +52,8 @@ export const usePromoRules = () => {
     addReward,
     updateReward,
     removeReward,
-    clearRulesAndRewards,
+    removeRules,
+    restoreRules,
     hydrateRules
   };
 };

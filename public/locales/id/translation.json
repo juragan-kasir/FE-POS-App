@@ -10418,5 +10418,7 @@
   "error.moduleDisabledDesc": "Fitur ini belum aktif untuk usaha ini. Data yang sudah ada tetap aman. Hubungi Juragan Kasir untuk mengaktifkannya.",
   "error.demoExpiredTitle": "Masa demo berakhir",
   "error.demoExpiredDesc": "Masa demo usaha ini sudah berakhir pada {{date}}. Hubungi tim Juragan Kasir untuk lanjut berlangganan.",
-  "error.demoExpiredDescNoDate": "Masa demo usaha ini sudah berakhir. Hubungi tim Juragan Kasir untuk lanjut berlangganan."
+  "error.demoExpiredDescNoDate": "Masa demo usaha ini sudah berakhir. Hubungi tim Juragan Kasir untuk lanjut berlangganan.",
+  "page.promo.toast.rulesRemoved": "Aturan yang tidak sesuai dengan tipe kampanye baru telah dihapus",
+  "page.promo.toast.undo": "Urungkan"
 }
