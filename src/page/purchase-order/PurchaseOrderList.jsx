@@ -1274,16 +1274,14 @@ const PurchaseOrderList = () => {
               />
             </div>
           </TooltipProvider>
-          <div>
-            <TipsCard
-              tips={[
-                t("page.purchaseOrder.list.tips.1"),
-                t("page.purchaseOrder.list.tips.2"),
-                t("page.purchaseOrder.list.tips.3"),
-                t("page.purchaseOrder.list.tips.4")
-              ]}
-            />
-          </div>
+          <TipsCard
+            tips={[
+              t("page.purchaseOrder.list.tips.1"),
+              t("page.purchaseOrder.list.tips.2"),
+              t("page.purchaseOrder.list.tips.3"),
+              t("page.purchaseOrder.list.tips.4")
+            ]}
+          />
         </>
       )}
       {returModal &&

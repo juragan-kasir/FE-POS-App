@@ -451,7 +451,7 @@ const EditIngredient = () => {
                 />
               </Tabs>
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-6 mt-6 border-t">
+              <div className="form-actions">
                 <Button
                   type="button"
                   variant="outline"

@@ -368,16 +368,14 @@ const AccountsReceivableList = () => {
             </Modal>
           )}
 
-          <div>
-            <TipsCard
-              tips={[
-                t("page.accountsReceivable.list.tips.1"),
-                t("page.accountsReceivable.list.tips.2"),
-                t("page.accountsReceivable.list.tips.3"),
-                t("page.accountsReceivable.list.tips.4")
-              ]}
-            />
-          </div>
+          <TipsCard
+            tips={[
+              t("page.accountsReceivable.list.tips.1"),
+              t("page.accountsReceivable.list.tips.2"),
+              t("page.accountsReceivable.list.tips.3"),
+              t("page.accountsReceivable.list.tips.4")
+            ]}
+          />
         </>
       )}
     </div>

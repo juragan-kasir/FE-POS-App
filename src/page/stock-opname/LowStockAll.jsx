@@ -325,8 +325,6 @@ const LowStockAll = () => {
           </div>
 
           <TipsCard
-            variant="warning"
-            title={t("tips.lowStock")}
             tips={[
               t("page.lowStockAll.tip1"),
               t("page.lowStockAll.tip2"),

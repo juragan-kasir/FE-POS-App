@@ -553,16 +553,14 @@ const IngredientList = () => {
               />
             </div>
 
-            <div>
-              <TipsCard
-                tips={[
-                  t("page.ingredient.list.tips.1"),
-                  t("page.ingredient.list.tips.2"),
-                  t("page.ingredient.list.tips.3"),
-                  t("page.ingredient.list.tips.4")
-                ]}
-              />
-            </div>
+            <TipsCard
+              tips={[
+                t("page.ingredient.list.tips.1"),
+                t("page.ingredient.list.tips.2"),
+                t("page.ingredient.list.tips.3"),
+                t("page.ingredient.list.tips.4")
+              ]}
+            />
           </TabsContent>
         </Tabs>
       )}

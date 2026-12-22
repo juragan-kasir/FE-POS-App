@@ -257,7 +257,7 @@ const AddShiftTemplate = () => {
               )}
             />
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card border border-border rounded-xl p-4">
+            <div className="form-actions">
               <Button
                 type="button"
                 variant="outline"

@@ -770,7 +770,7 @@ const EditBusinessTrip = () => {
             </TabsContent>
           </Tabs>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="form-actions">
             <Button
               type="button"
               variant="outline"

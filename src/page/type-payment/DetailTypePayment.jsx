@@ -271,15 +271,13 @@ const DetailTypePayment = () => {
           </div>
         </div>
 
-        <div className="bg-card rounded-xl border border-border p-6">
-          <TipsCard
-            tips={[
-              "Pastikan metode pembayaran aktif sebelum digunakan pada transaksi",
-              "Sistem hanya akan menampilkan metode dengan status Aktif di halaman kasir",
-              "Metode pembayaran sistem tidak dapat dihapus atau dinonaktifkan"
-            ]}
-          />
-        </div>
+        <TipsCard
+          tips={[
+            "Pastikan metode pembayaran aktif sebelum digunakan pada transaksi",
+            "Sistem hanya akan menampilkan metode dengan status Aktif di halaman kasir",
+            "Metode pembayaran sistem tidak dapat dihapus atau dinonaktifkan"
+          ]}
+        />
 
         <div className="flex justify-end gap-3">
           <Button

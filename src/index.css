@@ -360,3 +360,55 @@
     transform: translateY(110vh) rotate(560deg) translateX(var(--drift, 0px));
   }
 }
+
+/* Save row of every add/edit form: always on screen, so nobody has to scroll
+   to the end of the form to find "Simpan". */
+@layer components {
+  .form-actions {
+    @apply sticky bottom-0 z-20 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-t-xl border border-border bg-card p-4 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] print:hidden;
+  }
+}
+/* A card that clips its corners would hold the row inside itself; "clip" looks
+   the same without becoming a scroll container. */
+.overflow-hidden:has(.form-actions) {
+  overflow: clip;
+}
+@media (max-width: 639px) {
+  /* One compact row instead of full-width buttons stacked three high. */
+  .form-actions {
+    flex-wrap: nowrap;
+    gap: 0.375rem;
+    padding: 0.625rem;
+  }
+  .form-actions > div {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 0.375rem;
+  }
+  .form-actions button {
+    width: auto;
+    min-width: 0;
+    height: 2.75rem;
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+    font-size: 0.8125rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .form-actions button:not([aria-label]) svg {
+    display: none;
+  }
+  .form-actions > div > button:last-child {
+    flex: 1 1 auto;
+  }
+}
+/* Floating buttons never cover the save row or the fields: the help ones are
+   also in the page header, the chat moves above the row. */
+body:has(.form-actions) [data-fab="help"] {
+  display: none;
+}
+body:has(.form-actions) [data-fab]:not([data-fab="help"]) {
+  bottom: 6rem;
+}

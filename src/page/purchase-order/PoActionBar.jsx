@@ -8,7 +8,7 @@ const PoActionBar = ({ totals, onCancel, onSaveDraft, onSave, isSaving, saveLabe
   const shownTotal = totals.hasAdjustments ? totals.finalAmount : totals.totalAmount;
 
   return (
-    <div className="sticky bottom-4 flex flex-wrap justify-between items-center gap-3 bg-card border border-border/60 shadow-lg rounded-xl p-4 backdrop-blur-sm">
+    <div className="form-actions">
       <Button
         type="button"
         variant="outline"

@@ -638,14 +638,16 @@ const CreateSalesReturn = () => {
           </Card>
 
           {/* Submit */}
-          <Button
-            variant="success"
-            onClick={handleSubmitClick}
-            disabled={mutation.isLoading}
-            className="w-full"
-            size="lg">
-            {t("page.salesReturn.create.submit")}
-          </Button>
+          <div className="form-actions">
+            <Button
+              variant="success"
+              onClick={handleSubmitClick}
+              disabled={mutation.isLoading}
+              className="flex-1"
+              size="lg">
+              {t("page.salesReturn.create.submit")}
+            </Button>
+          </div>
         </div>
       </div>
 

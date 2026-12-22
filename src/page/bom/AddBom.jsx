@@ -595,7 +595,7 @@ const AddBom = () => {
             />
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t">
+          <div className="form-actions">
             <Button
               type="button"
               variant="outline"

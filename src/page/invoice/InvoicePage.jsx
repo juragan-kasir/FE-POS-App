@@ -1255,14 +1255,12 @@ const InvoicePage = () => {
                   </div>
                 </TabsContent>
               </Tabs>
-              <div className="sticky bottom-0 z-10 mt-4 flex gap-3 border-t border-border bg-background/95 py-3 pr-20 backdrop-blur lg:pr-0">
+              <div className="form-actions">
                 <Button
                   variant="outline"
                   onClick={handleOpenResetModal}
                   className="gap-2 px-4 sm:flex-1"
-                  aria-label=<span className="hidden sm:inline">
-                    {t("page.invoice.resetDefault")}
-                  </span>
+                  aria-label={t("page.invoice.resetDefault")}
                   size="lg">
                   <RotateCcw size={16} />
                   <span className="hidden sm:inline">{t("page.invoice.resetDefault")}</span>

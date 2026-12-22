@@ -733,7 +733,7 @@ const EditBundle = () => {
           </div>
 
           {/* ponytail: mobile = tombol memenuhi lebar; desktop satu baris justify-between */}
-          <div className="sticky bottom-4 z-10 flex flex-wrap justify-between items-center gap-3 bg-card border border-border/60 shadow-lg rounded-xl p-4 backdrop-blur-sm">
+          <div className="form-actions">
             <Button
               variant="outline"
               onClick={requestLeave}

@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import CommandPalette from "./CommandPalette";
-import { TipsCard } from "@/components/ui/tips-card";
+import { PageTipsProvider } from "@/contexts/PageTipsContext";
 import { matchRouteTips } from "@/lib/page-tips";
 import FloatingTourButton from "@/components/organism/FloatingTourButton";
 import { OfflineBanner } from "@/components/ui/OfflineIndicator";
@@ -388,38 +388,30 @@ const DashboardLayout = () => {
         />
         <main className="lg:pb-6 p-4 lg:p-6">
           <SidebarContext.Provider value={sidebarCollapsed}>
-            <div
-              key={location.pathname}
-              className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-              {!moduleOn ? (
-                // The remembered list may be old: wait for the fresh one
-                // before telling the owner the feature is off.
-                modulesLoading ? (
-                  <PageLoader />
+            <PageTipsProvider tips={tips}>
+              <div
+                key={location.pathname}
+                className="animate-in fade-in slide-in-from-bottom-2 duration-500">
+                {!moduleOn ? (
+                  // The remembered list may be old: wait for the fresh one
+                  // before telling the owner the feature is off.
+                  modulesLoading ? (
+                    <PageLoader />
+                  ) : (
+                    <FeatureUnavailable />
+                  )
+                ) : canOpenCurrent ? (
+                  <ErrorBoundary>
+                    <Suspense fallback={<PageLoader />}>
+                      <Outlet />
+                    </Suspense>
+                  </ErrorBoundary>
                 ) : (
-                  <FeatureUnavailable />
-                )
-              ) : canOpenCurrent ? (
-                <ErrorBoundary>
-                  <Suspense fallback={<PageLoader />}>
-                    <Outlet />
-                  </Suspense>
-                </ErrorBoundary>
-              ) : (
-                <AccessDenied />
-              )}
-            </div>
+                  <AccessDenied />
+                )}
+              </div>
+            </PageTipsProvider>
           </SidebarContext.Provider>
-          {tips && (
-            <div className="mt-6">
-              <TipsCard
-                title={t("common.tips")}
-                variant="default"
-                tips={tips}
-                dismissKey={location.pathname}
-              />
-            </div>
-          )}
         </main>
       </div>
 

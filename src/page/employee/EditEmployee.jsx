@@ -1690,7 +1690,7 @@ const EditEmployee = () => {
                 </div>
 
                 <div className="col-span-12">
-                  <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-5 border-t border-border mt-6">
+                  <div className="form-actions">
                     <Button
                       type="button"
                       variant="outline"

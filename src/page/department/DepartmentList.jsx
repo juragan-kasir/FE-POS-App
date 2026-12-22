@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { TipsCard } from "@/components/ui/tips-card";
 import { usePageParam, useSearchParam } from "@/hooks/usePageParam";
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import { useNavigate } from "react-router-dom";
@@ -24,8 +25,7 @@ import {
   Table,
   Download,
   Upload,
-  Plus,
-  Lightbulb
+  Plus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
@@ -519,32 +519,14 @@ const DepartmentList = () => {
                 />
               </div>
 
-              <div className="bg-gradient-to-br from-primary to-primary/90 rounded-xl p-5 flex flex-col text-primary-foreground mt-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <Lightbulb size={18} className="opacity-80" />
-                  <h4 className="text-sm font-bold uppercase tracking-wider opacity-80">
-                    {t("page.department.tips.title")}
-                  </h4>
-                </div>
-                <ul className="space-y-2">
-                  <li className="text-xs leading-relaxed opacity-90 flex items-start gap-2">
-                    <span className="text-primary-foreground/60 mt-0.5">•</span>
-                    <span>{t("page.department.tips.1")}</span>
-                  </li>
-                  <li className="text-xs leading-relaxed opacity-90 flex items-start gap-2">
-                    <span className="text-primary-foreground/60 mt-0.5">•</span>
-                    <span>{t("page.department.tips.2")}</span>
-                  </li>
-                  <li className="text-xs leading-relaxed opacity-90 flex items-start gap-2">
-                    <span className="text-primary-foreground/60 mt-0.5">•</span>
-                    <span>{t("page.department.tips.3")}</span>
-                  </li>
-                  <li className="text-xs leading-relaxed opacity-90 flex items-start gap-2">
-                    <span className="text-primary-foreground/60 mt-0.5">•</span>
-                    <span>{t("page.department.tips.4")}</span>
-                  </li>
-                </ul>
-              </div>
+              <TipsCard
+                tips={[
+                  t("page.department.tips.1"),
+                  t("page.department.tips.2"),
+                  t("page.department.tips.3"),
+                  t("page.department.tips.4")
+                ]}
+              />
             </div>
           </div>
         </>

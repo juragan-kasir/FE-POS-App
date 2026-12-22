@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { TipsCard } from "@/components/ui/tips-card";
 import { usePageParam, useSearchParam } from "@/hooks/usePageParam";
 import { useCookies } from "react-cookie";
 import { useTranslation } from "react-i18next";
@@ -24,8 +25,7 @@ import {
   Table,
   Download,
   Upload,
-  Plus,
-  Lightbulb
+  Plus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
@@ -547,32 +547,14 @@ const PositionList = () => {
                 />
               </div>
 
-              <div className="bg-gradient-to-br from-primary to-primary/90 rounded-xl p-5 flex flex-col text-primary-foreground mt-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <Lightbulb size={18} className="opacity-80" />
-                  <h4 className="text-sm font-bold uppercase tracking-wider opacity-80">
-                    {t("page.position.list.tips")}
-                  </h4>
-                </div>
-                <ul className="space-y-2">
-                  <li className="text-xs leading-relaxed opacity-90 flex items-start gap-2">
-                    <span className="text-primary-foreground/60 mt-0.5">•</span>
-                    <span>{t("page.position.list.tip1")}</span>
-                  </li>
-                  <li className="text-xs leading-relaxed opacity-90 flex items-start gap-2">
-                    <span className="text-primary-foreground/60 mt-0.5">•</span>
-                    <span>{t("page.position.list.tip2")}</span>
-                  </li>
-                  <li className="text-xs leading-relaxed opacity-90 flex items-start gap-2">
-                    <span className="text-primary-foreground/60 mt-0.5">•</span>
-                    <span>{t("page.position.list.tip3")}</span>
-                  </li>
-                  <li className="text-xs leading-relaxed opacity-90 flex items-start gap-2">
-                    <span className="text-primary-foreground/60 mt-0.5">•</span>
-                    <span>{t("page.position.list.tip4")}</span>
-                  </li>
-                </ul>
-              </div>
+              <TipsCard
+                tips={[
+                  t("page.position.list.tip1"),
+                  t("page.position.list.tip2"),
+                  t("page.position.list.tip3"),
+                  t("page.position.list.tip4")
+                ]}
+              />
             </div>
           </div>
         </>
