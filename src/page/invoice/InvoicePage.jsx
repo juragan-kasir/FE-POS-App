@@ -17,13 +17,11 @@ import {
   Store,
   ChevronRight,
   ArrowLeft,
-  ImagePlus,
   Award,
   Medal,
   Coins,
   RotateCcw,
   Printer,
-  X,
   Eye,
   FileText,
   Type,
@@ -55,6 +53,7 @@ import {
   getPostalCode
 } from "@/services/general";
 import { printViaBrowser } from "@/utils/thermalPrint";
+import InvoiceLogoCard from "./InvoiceLogoCard";
 import ReceiptPaper from "@/components/receipt/ReceiptPaper";
 import { receiptLabels } from "@/components/receipt/receiptLabels";
 import { buildAddressLines } from "@/utils/receiptDocument";
@@ -123,7 +122,6 @@ const InvoicePage = () => {
   const navigate = useNavigate();
   const [cookie, setCookie] = useCookies();
   const queryClient = useQueryClient();
-  const logoInputRef = useRef(null);
   const { activeStoreId, setActiveStore } = useStore();
 
   const user = cookie?.user;
@@ -335,9 +333,7 @@ const InvoicePage = () => {
 
   const allSelected = locationList.length > 0 && selectedStores.length === locationList.length;
 
-  const handleLogoChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleLogoSelect = (file) => {
     setLogoFile(file);
     setLogoPreview(URL.createObjectURL(file));
     setLogoUrl(null);
@@ -663,69 +659,13 @@ const InvoicePage = () => {
                   </TabsTrigger>
                 </TabsList>
                 <TabsContent value="content" className="mt-4 space-y-4">
-                  <div
-                    data-tour="invoice-logo"
-                    className="bg-card rounded-xl border border-border p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-2">
-                        <ImagePlus size={18} className="text-primary" />
-                        <h3 className="text-base font-semibold">{t("page.invoice.logo")}</h3>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Switch checked={showLogo} onCheckedChange={setShowLogo} />
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-6">
-                      <div className="w-32 h-32 rounded-xl border-2 border-dashed border-border flex items-center justify-center overflow-hidden bg-muted/30 shrink-0">
-                        {logoPreview ? (
-                          <img
-                            src={logoPreview}
-                            alt={t("page.invoice.ui.logoPreview")}
-                            className="max-w-full max-h-full object-contain p-2"
-                          />
-                        ) : (
-                          <div className="text-center text-muted-foreground">
-                            <ImagePlus size={28} className="mx-auto mb-1" />
-                            <p className="text-xs">{t("page.invoice.noLogo")}</p>
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <input
-                          ref={logoInputRef}
-                          type="file"
-                          accept="image/*"
-                          onChange={handleLogoChange}
-                          className="hidden"
-                        />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => logoInputRef.current?.click()}
-                          className="gap-2">
-                          <ImagePlus size={14} />
-                          {logoPreview
-                            ? t("page.invoice.changeLogo")
-                            : t("page.invoice.selectLogo")}
-                        </Button>
-                        {logoPreview && (
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="sm"
-                            onClick={handleRemoveLogo}
-                            className="gap-2 text-destructive">
-                            <X size={14} />
-                            {t("page.invoice.deleteLogo")}
-                          </Button>
-                        )}
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {t("page.invoice.logoFormat")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                  <InvoiceLogoCard
+                    preview={logoPreview}
+                    shown={showLogo}
+                    onShownChange={setShowLogo}
+                    onSelect={handleLogoSelect}
+                    onRemove={handleRemoveLogo}
+                  />
 
                   <div
                     data-tour="invoice-footer"
