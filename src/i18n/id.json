@@ -3019,6 +3019,7 @@
   "page.cashier.receipt.member": "Member",
   "page.cashier.receipt.newTransaction": "Transaksi Baru",
   "page.cashier.receipt.paid": "Dibayar",
+  "page.cashier.receipt.remaining": "Sisa",
   "page.cashier.receipt.paymentMethod": "Metode Pembayaran",
   "page.cashier.receipt.paymentSuccess": "Pembayaran Berhasil",
   "page.cashier.receipt.phonePlaceholder": "Masukkan nomor telepon",

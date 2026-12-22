@@ -10,6 +10,15 @@ const padBoth = (left, right, width = RECEIPT_WIDTH) => {
   return left + " ".repeat(space) + right;
 };
 
+const wrapWords = (text, width) =>
+  text.split(" ").reduce((lines, word) => {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && last.length + 1 + word.length <= width)
+      lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+    return lines;
+  }, []);
+
 const line = (char = "-", width = RECEIPT_WIDTH) => char.repeat(width);
 
 const formatPrice = (val) => `Rp${Number(val || 0).toLocaleString("id-ID")}`;
@@ -27,7 +36,12 @@ export const generateESCPOS = (data, opts = {}) => {
   const normal = "\x1B\x21\x00";
   const boldOn = "\x1B\x45\x01";
   const boldOff = "\x1B\x45\x00";
-  const row = ([label, value]) => padBoth(String(label), String(value), W) + "\n";
+  // A value that does not fit beside its label goes below it, right-aligned.
+  const row = ([label, value]) => {
+    const [left, right] = [String(label), String(value)];
+    if (left.length + 1 + right.length <= W) return padBoth(left, right, W) + "\n";
+    return [left, ...wrapWords(right, W).map((part) => part.padStart(W))].join("\n") + "\n";
+  };
 
   let enc = init + alignCenter;
   if (m.storeName)
@@ -54,7 +68,7 @@ export const generateESCPOS = (data, opts = {}) => {
   m.totals.forEach((r) => (enc += row(r)));
   enc += line("=", W) + "\n";
   enc += boldOn + row(m.grandTotal) + boldOff;
-  m.tender.forEach((r) => (enc += row(r)));
+  [...m.tender, ...m.balance].forEach((r) => (enc += row(r)));
   if (m.footer || m.social.length) {
     enc += line("-", W) + "\n" + alignCenter;
     if (m.footer) enc += m.footer + "\n";

@@ -279,6 +279,11 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
   // `outstanding` keeps the previous reading.
   const splitOutstandingKnown =
     splitSummary.outstanding !== undefined && splitSummary.outstanding !== null;
+  // The split summary is refetched after every split action, so it wins over
+  // the order's snapshot. Only an order open for collection owes money.
+  const outstandingAmount = awaitingPayment
+    ? Number(splitSummary.outstanding ?? data?.financial?.outstanding) || 0
+    : 0;
   const splitUnallocated = Number(splitSummary.unallocated) || 0;
   const splitAllPaid =
     splitSummary.totalPending === 0 &&
@@ -516,6 +521,8 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
       showTender: isCashPayment && !data?.tenderDetailUnknown,
       cashAmount,
       changeAmount,
+      outstandingAmount,
+      paidAmount: Math.max(0, total - outstandingAmount),
       socialMedia,
       footer: footerText,
       showLogo,

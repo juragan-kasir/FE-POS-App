@@ -17,5 +17,7 @@ export const receiptLabels = (t) => ({
   totalBeforeRedeem: t("page.cashier.receipt.totalBeforeRedeem"),
   total: t("page.invoice.total"),
   cash: t("page.cashier.cashAmount"),
-  change: t("page.cashier.change")
+  change: t("page.cashier.change"),
+  paid: t("page.cashier.receipt.paid"),
+  remaining: t("page.cashier.receipt.remaining")
 });
