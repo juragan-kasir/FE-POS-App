@@ -1,9 +1,13 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { getMissingFields } from "@/lib/validation";
 import {
   PROMO_FIELD_LABELS,
   buildPromoPayload,
   campaignToFormValues,
+  hasCampaignDiscount,
+  incompatibleRuleTypes,
   isSpecificScope
 } from "./promoForm";
 import { usePromoStoreScope } from "./usePromoStoreScope";
@@ -12,6 +16,7 @@ import { usePromoRules } from "./usePromoRules";
 import { usePromoOptions } from "./usePromoOptions";
 
 export const usePromoEditor = ({ form, schema, isSuperAdmin, fallbackStore, campaignId }) => {
+  const { t } = useTranslation();
   const [applicableIds, setApplicableIds] = useState([]);
   const clearApplicableIds = () => setApplicableIds([]);
   const storeScope = usePromoStoreScope({
@@ -32,14 +37,27 @@ export const usePromoEditor = ({ form, schema, isSuperAdmin, fallbackStore, camp
   });
 
   const resetDependentFields = (type, discountType) => {
-    rulesApi.clearRulesAndRewards();
     if (discountType !== "percentage") form.setValue("maxDiscount", null);
     if (discountType === "free_item" || type === "birthday") form.setValue("discountValue", 0);
+  };
+
+  const removeIncompatibleRules = (type) => {
+    const ruleTypes = incompatibleRuleTypes(type, rulesApi.rules);
+    if (ruleTypes.length === 0) return;
+    const removedRules = rulesApi.rules.filter((rule) => ruleTypes.includes(rule.ruleType));
+    rulesApi.removeRules(removedRules);
+    toast.warning(t("page.promo.toast.rulesRemoved"), {
+      action: {
+        label: t("page.promo.toast.undo"),
+        onClick: () => rulesApi.restoreRules(removedRules)
+      }
+    });
   };
 
   const handleTypeChange = (type) => {
     if (type === form.getValues("type")) return;
     form.setValue("type", type);
+    removeIncompatibleRules(type);
     resetDependentFields(type, form.getValues("discountType"));
   };
 
@@ -49,15 +67,14 @@ export const usePromoEditor = ({ form, schema, isSuperAdmin, fallbackStore, camp
     resetDependentFields(form.getValues("type"), discountType);
   };
 
-  const findMissingFields = () => {
+  const findMissingFields = (isDraft = false) => {
     const values = form.getValues();
     const needsApplicableIds = isSpecificScope(values.applicableTo) && applicableIds.length === 0;
-    return getMissingFields(
-      values,
-      schema,
-      PROMO_FIELD_LABELS,
-      needsApplicableIds ? [{ name: "applicableIds" }] : []
-    );
+    const extraErrors = needsApplicableIds ? [{ name: "applicableIds" }] : [];
+    if (!isDraft && !hasCampaignDiscount(values, rulesApi.rewards)) {
+      extraErrors.push({ name: "discount" });
+    }
+    return getMissingFields(values, schema, PROMO_FIELD_LABELS, extraErrors);
   };
 
   const buildPayload = (isDraft) =>

@@ -20,8 +20,30 @@ export const PROMO_FIELD_LABELS = {
   type: "Tipe Campaign",
   startDate: "Tanggal Mulai",
   endDate: "Tanggal Akhir",
-  applicableIds: "Pilihan Spesifik (Berlaku Untuk)"
+  applicableIds: "Pilihan Spesifik (Berlaku Untuk)",
+  discount: "Hadiah atau Diskon"
 };
+
+const GENERIC_RULE_TYPES = ["member_tier", "first_purchase"];
+
+export const RULE_TYPES_BY_CAMPAIGN_TYPE = {
+  happy_hour: ["time", ...GENERIC_RULE_TYPES],
+  birthday: ["birthday", ...GENERIC_RULE_TYPES],
+  buy_x_get_y: ["buy_x_get_y", ...GENERIC_RULE_TYPES],
+  spend_get: ["spend_threshold", ...GENERIC_RULE_TYPES]
+};
+
+export const incompatibleRuleTypes = (type, rules = []) => {
+  const allowed = RULE_TYPES_BY_CAMPAIGN_TYPE[type];
+  if (!allowed) return [];
+  return rules.filter((rule) => !allowed.includes(rule.ruleType)).map((rule) => rule.ruleType);
+};
+
+export const rewardHasDiscount = (reward = {}) =>
+  Number(reward.rewardValue) > 0 || Boolean(reward.productId);
+
+export const hasCampaignDiscount = (values = {}, rewards = []) =>
+  Number(values.discountValue) > 0 || rewards.some(rewardHasDiscount);
 
 export const DEFAULT_START_TIME = "00:00";
 export const DEFAULT_END_TIME = "23:59";

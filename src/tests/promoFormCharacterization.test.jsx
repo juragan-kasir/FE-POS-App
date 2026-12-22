@@ -155,6 +155,7 @@ describe("AddPromoCampaign — characterization", () => {
   test("picked active days are sent sorted", async () => {
     renderPage(AddPromoCampaign);
     fillRequired();
+    type(document.getElementById("promo-discount-value"), "10");
     fireEvent.click(screen.getByText("Sab"));
     fireEvent.click(screen.getByText("Sen"));
     await confirmSave();
@@ -165,6 +166,7 @@ describe("AddPromoCampaign — characterization", () => {
   test("without dates the missing fields are listed and nothing is sent", async () => {
     renderPage(AddPromoCampaign);
     type(byIdSuffix("name"), "Diskon Sore");
+    type(document.getElementById("promo-discount-value"), "10");
     fireEvent.click(screen.getByText("button.save"));
     expect(await screen.findByTestId("missing-fields")).toHaveTextContent(
       "Tanggal Mulai,Tanggal Akhir"

@@ -10418,5 +10418,7 @@
   "error.moduleDisabledDesc": "This feature is not active for this business. Your existing data is safe. Contact Juragan Kasir to turn it on.",
   "error.demoExpiredTitle": "Demo period ended",
   "error.demoExpiredDesc": "The demo period of this business ended on {{date}}. Contact the Juragan Kasir team to subscribe.",
-  "error.demoExpiredDescNoDate": "The demo period of this business has ended. Contact the Juragan Kasir team to subscribe."
+  "error.demoExpiredDescNoDate": "The demo period of this business has ended. Contact the Juragan Kasir team to subscribe.",
+  "page.promo.toast.rulesRemoved": "Rules that do not fit the new campaign type were removed",
+  "page.promo.toast.undo": "Undo"
 }

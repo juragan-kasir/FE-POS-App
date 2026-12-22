@@ -8,7 +8,7 @@ export const usePromoSaveFlow = ({ editor, onSubmit }) => {
   const [errorMessage, setErrorMessage] = useState("");
 
   const requestSave = (asDraft) => {
-    const missing = editor.findMissingFields();
+    const missing = editor.findMissingFields(asDraft);
     if (missing.length > 0) {
       setMissingFields(missing);
       setIsMissingOpen(true);
