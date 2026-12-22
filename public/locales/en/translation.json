@@ -2769,6 +2769,7 @@
   "page.cashier.receipt.member": "Member",
   "page.cashier.receipt.newTransaction": "New Transaction",
   "page.cashier.receipt.paid": "Paid",
+  "page.cashier.receipt.remaining": "Remaining",
   "page.cashier.receipt.paymentMethod": "Payment Method",
   "page.cashier.receipt.paymentSuccess": "Payment Successful",
   "page.cashier.receipt.phonePlaceholder": "Enter phone number",

@@ -30,6 +30,8 @@ export const DEFAULT_RECEIPT_LABELS = {
   total: "TOTAL",
   cash: "Tunai",
   change: "Kembali",
+  paid: "Dibayar",
+  remaining: "Sisa",
   noItems: "-"
 };
 
@@ -184,6 +186,7 @@ export const buildReceiptModel = (data = {}) => {
 
   const redeemed = Number(data.redeemedPoints || 0);
   const total = Number(data.total || 0);
+  const outstanding = Number(data.outstandingAmount || 0);
 
   return {
     labels,
@@ -219,6 +222,14 @@ export const buildReceiptModel = (data = {}) => {
       redeemed > 0 && [labels.totalBeforeRedeem, formatRupiah(total + redeemed)]
     ].filter(Boolean),
     grandTotal: [labels.total, formatRupiah(total)],
+    // Only while money is still owed (partly paid / split order).
+    balance:
+      outstanding > 0
+        ? [
+            [labels.paid, formatRupiah(data.paidAmount)],
+            [labels.remaining, formatRupiah(outstanding)]
+          ]
+        : [],
     tender:
       data.showTender === false
         ? []
@@ -260,12 +271,14 @@ export const renderReceiptElement = (data, doc = document) => {
     if (text != null) node.textContent = String(text);
     return node;
   };
+  // Label and value share a line while they fit; a long value moves to its
+  // own line below (and wraps there) instead of squeezing the label.
   const row = (label, value, style = "") => {
     const r = el(
       "div",
-      `display:flex;justify-content:space-between;gap:8px;padding:${gap.row}px 0;${style}`
+      `display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;padding:${gap.row}px 0;${style}`
     );
-    r.append(el("span", "", label), el("span", "text-align:right;white-space:nowrap;", value));
+    r.append(el("span", "", label), el("span", "margin-left:auto;text-align:right;", value));
     return r;
   };
   const rule = (kind = "dashed") =>
@@ -347,7 +360,7 @@ export const renderReceiptElement = (data, doc = document) => {
   totals.append(
     row(m.grandTotal[0], m.grandTotal[1], `font-weight:700;font-size:${size.total}px;`)
   );
-  m.tender.forEach(([label, value]) => totals.append(row(label, value)));
+  [...m.tender, ...m.balance].forEach(([label, value]) => totals.append(row(label, value)));
   paper.append(totals);
 
   if (m.footer || m.social.length) {

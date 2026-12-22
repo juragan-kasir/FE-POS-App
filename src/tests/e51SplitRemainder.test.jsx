@@ -164,3 +164,19 @@ test("cancelling a split asks first; nothing is cancelled until confirmed", asyn
   fireEvent.click(screen.getByText(`${R}.splitCancelYes`));
   await waitFor(() => expect(cancelSplitBill).toHaveBeenCalledWith(3));
 });
+
+// RV6-22 / E-53: the receipt itself says what is paid and what is still owed.
+test("a partly paid order prints paid and remaining on the receipt", async () => {
+  getSplitBillByOrder.mockResolvedValue(paidTwo({ outstanding: 5500, unallocated: 5500 }));
+  renderModal();
+  const paper = await screen.findByTestId("receipt-paper");
+  await waitFor(() => expect(paper).toHaveTextContent(`${R}.remainingRp5.500`));
+  expect(paper).toHaveTextContent(`${R}.paidRp11.000`);
+});
+
+test("a settled order prints no remaining amount", async () => {
+  getSplitBillByOrder.mockResolvedValue(paidTwo({ outstanding: 0, unallocated: 0 }));
+  renderModal();
+  expect(await screen.findByText(`${R}.splitAllPaid`)).toBeInTheDocument();
+  expect(screen.getByTestId("receipt-paper")).not.toHaveTextContent(`${R}.remaining`);
+});
