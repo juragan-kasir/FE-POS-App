@@ -31,7 +31,17 @@ import { getUnreadCount } from "@/services/notification";
 import { useTourStore } from "@/state/tour";
 import { useThemeStore } from "@/state/theme";
 import { useThemeEffect } from "@/hooks/useThemeEffect";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { storeIdsEqual } from "@/utils/storeId";
 import { useStore } from "@/contexts/StoreContext";
 import { useLocations } from "@/queries/useLocations";
 import FullscreenButton from "@/components/ui/FullscreenButton";
@@ -40,39 +50,43 @@ import ModeBadge from "@/components/ui/ModeBadge";
 import SignOutConfirm from "@/components/layout/SignOutConfirm";
 import SetupProgressButton from "@/components/onboarding/SetupProgressButton";
 
-const StoreSelector = ({ cookie, setCookie }) => {
+const StoreSelector = ({ cookie }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { activeStoreId, activeStoreName: ctxStoreName, setActiveStore, isSuperAdmin } = useStore();
+  // Outlet chosen in the list, waiting for the user to confirm the move.
+  const [pending, setPending] = useState(null);
+  const { activeStoreId, activeStoreName: ctxStoreName, setActiveStore } = useStore();
 
   const ref = useRef(null);
   const user = cookie?.user;
   const role = user?.roleType || "";
 
-  const { data: locationsData } = useLocations("active", {
+  const { data: locationsData, isLoading } = useLocations("active", {
     enabled: role === "super_admin"
   });
   const locations = locationsData?.data || [];
 
-  const activeStore = locations.find((l) => (l.id || l._id) === activeStoreId);
-  const storeName =
-    locations.length === 0
-      ? t("header.selectStore")
-      : !activeStoreId
-        ? t("header.allStore")
-        : activeStore?.name ||
-          activeStore?.storeName ||
-          ctxStoreName ||
-          cookie?.activeStoreName ||
-          t("header.selectStore");
+  const nameOf = (loc) => loc?.name || loc?.storeName || "";
+  const activeStore = locations.find((l) => storeIdsEqual(l.id || l._id, activeStoreId));
+  const fallbackName = ctxStoreName || cookie?.activeStoreName || t("header.selectStore");
+  let storeName = nameOf(activeStore) || fallbackName;
+  if (!activeStoreId) storeName = locations.length ? t("header.allStore") : t("header.selectStore");
 
   useEffect(() => {
+    if (!open) return undefined;
     const handleClick = (e) => {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false);
     };
+    const handleKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, []);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [open]);
 
   // Selain super admin: outlet aktif tetap terlihat (teks), tanpa pemilih.
   if (role !== "super_admin") {
@@ -88,104 +102,113 @@ const StoreSelector = ({ cookie, setCookie }) => {
     );
   }
 
-  // One store: nothing to switch between ("Semua Toko" would be the same).
-  if (locations.length === 1) {
-    return (
-      <div
-        data-slot="outlet"
-        className="flex items-center gap-1.5 md:gap-2 px-2 md:px-3 py-1.5 rounded-lg border border-border bg-muted/50 text-sm max-w-[160px] md:max-w-[200px]">
-        <Building2 size={16} className="text-primary shrink-0" />
-        <span className="truncate font-medium text-foreground hidden sm:inline">
-          {locations[0].name || locations[0].storeName}
-        </span>
-      </div>
-    );
-  }
-
-  const handleSelect = (loc) => {
-    const id = loc.id || loc._id;
-    const name = loc.name || loc.storeName || "";
-    setActiveStore(id, name);
+  const selectAll = () => {
     setOpen(false);
+    setActiveStore("", "");
   };
 
+  const selectStore = (loc) => {
+    setOpen(false);
+    if (!storeIdsEqual(loc.id || loc._id, activeStoreId)) setPending(loc);
+  };
+
+  const confirmMove = () => {
+    setActiveStore(pending.id || pending._id, nameOf(pending));
+    toast.success(t("header.switchStore.done", { store: nameOf(pending) }));
+    setPending(null);
+  };
+
+  const option = (key, label, Icon, selected, onClick) => (
+    <button
+      type="button"
+      role="menuitemradio"
+      aria-checked={selected}
+      key={key}
+      onClick={onClick}
+      className={`flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none ${
+        selected ? "bg-primary/10 font-semibold text-primary" : "text-foreground"
+      }`}>
+      <Icon size={16} className={`shrink-0 ${selected ? "" : "text-muted-foreground"}`} />
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {selected && <Check size={16} className="shrink-0" aria-hidden="true" />}
+    </button>
+  );
+
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative min-w-0" ref={ref}>
       <button
         type="button"
         onClick={() => setOpen(!open)}
         data-slot="outlet"
-        className="flex items-center gap-1.5 md:gap-2 px-2 md:px-3 py-1.5 rounded-lg border border-border bg-muted/50 hover:bg-accent transition-colors text-sm max-w-[160px] md:max-w-[200px]">
-        <Building2 size={16} className="text-primary shrink-0" />
-        <span className="truncate font-medium text-foreground hidden sm:inline">{storeName}</span>
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`${t("header.selectStore")}: ${storeName}`}
+        title={storeName}
+        className="flex h-10 w-full max-w-[9.5rem] items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 text-sm transition-colors hover:bg-accent sm:max-w-[16rem]">
+        <Building2 size={16} className="hidden shrink-0 text-primary sm:block" />
+        <span className="min-w-0 truncate font-medium text-foreground">
+          {isLoading ? "…" : storeName}
+        </span>
         <ChevronDown
-          size={14}
-          className={`shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+          size={16}
+          className={`ml-auto shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
 
       {open && (
-        <div className="absolute top-full mt-1 left-0 right-0 md:left-auto md:right-auto md:w-64 bg-card border border-border rounded-xl shadow-lg z-50 py-1 max-h-72 overflow-y-auto">
-          <p className="px-2 sm:px-3 py-1.5 sm:py-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div
+          role="menu"
+          aria-label={t("header.selectStore")}
+          className="absolute left-0 top-full z-50 mt-1 max-h-80 w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-border bg-card py-1 shadow-lg">
+          <p className="px-3 py-2 text-xs font-medium text-muted-foreground">
             {t("header.selectStore")}
           </p>
           {locations.length === 0 ? (
-            <div className="px-3 sm:px-4 py-3 sm:py-6 text-center space-y-2 sm:space-y-3">
-              <Store size={20} className="sm:size-[24px] mx-auto text-muted-foreground" />
-              <p className="text-xs sm:text-sm text-muted-foreground">{t("header.noStore")}</p>
+            <div className="space-y-3 px-4 py-4 text-center">
+              <Store size={24} className="mx-auto text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">{t("header.noStore")}</p>
               <button
                 type="button"
                 onClick={() => {
                   setOpen(false);
                   window.location.assign("/add-location");
                 }}
-                className="text-xs sm:text-sm font-medium text-primary hover:underline">
+                className="text-sm font-medium text-primary hover:underline">
                 + {t("header.addStore")}
               </button>
             </div>
           ) : (
             <>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveStore("", "");
-                  setOpen(false);
-                }}
-                className={`w-full flex items-center gap-2 sm:gap-3 px-2 sm:px-3 py-1.5 sm:py-2.5 text-xs sm:text-sm transition-colors hover:bg-accent ${
-                  !activeStoreId ? "bg-primary/10 text-primary font-medium" : "text-foreground"
-                }`}>
-                <Globe
-                  size={14}
-                  className={!activeStoreId ? "text-primary" : "text-muted-foreground"}
-                />
-                <span className="truncate flex-1 text-left">{t("header.allStore")}</span>
-                {!activeStoreId && <Check size={12} className="text-primary shrink-0" />}
-              </button>
+              {/* One outlet: "Semua Toko" would show the same data. */}
+              {locations.length > 1 &&
+                option("all", t("header.allStore"), Globe, !activeStoreId, selectAll)}
               {locations.map((loc) => {
                 const id = loc.id || loc._id;
-                const name = loc.name || loc.storeName || "";
-                const isSelected = id === activeStoreId;
-                return (
-                  <button
-                    type="button"
-                    key={id}
-                    onClick={() => handleSelect(loc)}
-                    className={`w-full flex items-center gap-2 sm:gap-3 px-2 sm:px-3 py-1.5 sm:py-2.5 text-xs sm:text-sm transition-colors hover:bg-accent ${
-                      isSelected ? "bg-primary/10 text-primary font-medium" : "text-foreground"
-                    }`}>
-                    <Store
-                      size={14}
-                      className={isSelected ? "text-primary" : "text-muted-foreground"}
-                    />
-                    <span className="truncate flex-1 text-left">{name}</span>
-                    {isSelected && <Check size={12} className="text-primary shrink-0" />}
-                  </button>
+                return option(id, nameOf(loc), Store, storeIdsEqual(id, activeStoreId), () =>
+                  selectStore(loc)
                 );
               })}
             </>
           )}
         </div>
       )}
+
+      <Dialog open={!!pending} onOpenChange={(next) => !next && setPending(null)}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>{t("header.switchStore.title", { store: nameOf(pending) })}</DialogTitle>
+            <DialogDescription>
+              {t("header.switchStore.desc", { store: nameOf(pending) })}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setPending(null)}>
+              {t("common.cancel")}
+            </Button>
+            <Button onClick={confirmMove}>{t("header.switchStore.confirm")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
@@ -364,6 +387,13 @@ export const UserDropdown = () => {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              <div className="flex items-center justify-between px-4 py-2">
+                <span className="text-sm text-foreground">
+                  {t("header.fontSize", { defaultValue: "Ukuran huruf" })}
+                </span>
+                <FontSizeButton />
               </div>
 
               <button type="button" onClick={toggleTheme} className={menuItemClass}>
@@ -647,7 +677,10 @@ const Header = ({
         </div>
 
         <FullscreenButton />
-        <FontSizeButton />
+        {/* Ukuran huruf — desktop; di mobile pindah ke modal profil */}
+        <div className="hidden md:block">
+          <FontSizeButton />
+        </div>
 
         {/* Tema — desktop; di mobile juga ada di modal profil */}
         <button

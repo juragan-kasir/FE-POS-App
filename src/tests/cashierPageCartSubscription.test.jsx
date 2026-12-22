@@ -124,4 +124,15 @@ describe("CashierPage — narrow cart subscription", () => {
     expect(mockProductGridRenders).toBeGreaterThan(settled);
     expect(orderList.getState().order).toHaveLength(1);
   });
+
+  // Below xl the cart is a drawer; on a 390 px phone its header button sat
+  // outside the screen, so payment could not be reached.
+  test("a cart with items shows the bar that leads to payment on small screens", async () => {
+    const { queryByTestId, getByTestId } = await renderPage();
+    expect(queryByTestId("mobile-cart-bar")).toBeNull();
+    await act(async () => {
+      orderList.getState().addOrder({ id: 9, nameProduct: "Narrow", price: 5000 });
+    });
+    expect(getByTestId("mobile-cart-bar").textContent).toContain("5.000");
+  });
 });

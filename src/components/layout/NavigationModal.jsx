@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Search, X, ArrowRight, Info } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { isMenuActive } from "@/utils/pageAccess";
 
 // ponytail: Map menghindari akses objek berkunci variabel (object
 // injection Codacy) sekaligus hilangkan lookup ganda per item
@@ -135,11 +136,6 @@ const NavigationModal = ({ open, onOpenChange, categories = [], onNavigate }) =>
     return () => document.removeEventListener("keydown", handleGlobalKey);
   }, [open, onOpenChange]);
 
-  const isActive = (href) => {
-    if (!href) return false;
-    return location.pathname === href || location.pathname.startsWith(href + "/");
-  };
-
   let globalIndex = -1;
 
   return (
@@ -240,7 +236,7 @@ const NavigationModal = ({ open, onOpenChange, categories = [], onNavigate }) =>
                             globalIndex++;
                             const idx = globalIndex;
                             const label = t(item.i18nKey) || item.title;
-                            const active = isActive(item.href);
+                            const active = isMenuActive(item, location.pathname);
                             const isSelected = selectedIndex === idx;
 
                             return (

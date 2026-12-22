@@ -26,8 +26,10 @@ const FloatingTourButton = () => {
     setDismissed(true);
   };
 
+  // Left of the chat button, so the two never overlap. On phones the tour is
+  // in the profile menu: here it would cover the page.
   return (
-    <div className="fixed bottom-6 right-6 z-30 flex items-end gap-2 animate-in slide-in-from-bottom-4 fade-in duration-500">
+    <div className="fixed bottom-6 right-24 z-30 hidden items-end md:flex gap-2 animate-in slide-in-from-bottom-4 fade-in duration-500">
       <button
         type="button"
         onClick={handleDismiss}

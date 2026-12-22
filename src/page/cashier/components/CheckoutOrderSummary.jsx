@@ -13,12 +13,7 @@ const CheckoutOrderSummary = ({
   pointsDiscount,
   matchedTier,
   selectedDiscount,
-  total,
-  quoteFailed,
-  priceChangePending,
-  quoteErrorMessage,
-  refetchQuote,
-  quoteCurrent
+  total
 }) => {
   const { t } = useTranslation();
 
@@ -114,36 +109,6 @@ const CheckoutOrderSummary = ({
               {quote ? `Rp ${formatPrice(total)}` : "…"}
             </span>
           </div>
-          {quoteFailed ? (
-            <div
-              role="alert"
-              className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {priceChangePending ? (
-                <span className="flex-1">
-                  {t("page.cashier.priceChanged.title", "Prices changed")}
-                </span>
-              ) : (
-                <>
-                  <span className="flex-1">{quoteErrorMessage}</span>
-                  <button
-                    type="button"
-                    onClick={() => refetchQuote()}
-                    className="font-semibold underline underline-offset-2">
-                    {t("page.cashier.quote.retry")}
-                  </button>
-                </>
-              )}
-            </div>
-          ) : (
-            !quoteCurrent &&
-            items.length > 0 && (
-              <p
-                className="mt-1 text-xs text-muted-foreground"
-                data-testid="checkout-quote-pending">
-                {t("page.cashier.quote.updating")}
-              </p>
-            )
-          )}
         </div>
       </div>
     </>
@@ -160,12 +125,7 @@ CheckoutOrderSummary.propTypes = {
   pointsDiscount: PropTypes.number,
   matchedTier: PropTypes.object,
   selectedDiscount: PropTypes.object,
-  total: PropTypes.number,
-  quoteFailed: PropTypes.bool,
-  priceChangePending: PropTypes.bool,
-  quoteErrorMessage: PropTypes.string,
-  refetchQuote: PropTypes.func.isRequired,
-  quoteCurrent: PropTypes.bool
+  total: PropTypes.number
 };
 
 export default CheckoutOrderSummary;

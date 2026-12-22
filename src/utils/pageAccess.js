@@ -130,6 +130,37 @@ export const SUBPAGES = [
   ["/detail-expense", "/expense", "view"]
 ];
 
+// Pages reached from another page's button, for the highlight only: listing
+// them in SUBPAGES would also guard them with that menu's permission.
+const ACTIVE_MENU_OF = new Map([
+  ["/thermal-printer", "/invoice-page"],
+  ["/cash-register/history/detail", "/cash-register/current"],
+  ["/ar-payment", "/accounts-receivable"],
+  ["/member-loyalty", "/member-list"],
+  ["/stock-forecast", "/low-stock"],
+  ["/report/profit-per-product", "/report/sales"],
+  ["/store-geospatial", "/location-list"],
+  ["/overtime-approval", "/shift-list"]
+]);
+
+// The menu href a page belongs to (the page itself when it is a menu).
+export const menuHrefOf = (pathname) => {
+  if (ACTIVE_MENU_OF.has(pathname)) return ACTIVE_MENU_OF.get(pathname);
+  const sub = SUBPAGES.find(([pattern]) => matchPath({ path: pattern, end: false }, pathname));
+  return sub ? sub[1] : pathname;
+};
+
+const isAtOrUnder = (pathname, href) => pathname === href || pathname.startsWith(`${href}/`);
+
+export const isMenuActive = (item, pathname) => {
+  if (!item?.href) return false;
+  if (item.activeRegex instanceof RegExp && item.activeRegex.test(pathname)) return true;
+  const paths = [item.href, ...(item.activePaths || [])];
+  return (
+    isAtOrUnder(menuHrefOf(pathname), item.href) || paths.some((p) => isAtOrUnder(pathname, p))
+  );
+};
+
 // Pages of a module that no menu of the permission matrix leads to.
 const MODULE_PAGES = new Map([
   ["/member-loyalty", "membership"],

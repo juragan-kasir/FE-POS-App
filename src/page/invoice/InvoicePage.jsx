@@ -60,6 +60,7 @@ import { receiptLabels } from "@/components/receipt/receiptLabels";
 import { buildAddressLines } from "@/utils/receiptDocument";
 import AbortController from "@/components/organism/abort-controller";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loading } from "@/components/ui/loading";
 import NoStore from "@/components/ui/NoStore";
 import { useLocations } from "@/queries/useLocations";
@@ -123,11 +124,17 @@ const InvoicePage = () => {
   const [cookie, setCookie] = useCookies();
   const queryClient = useQueryClient();
   const logoInputRef = useRef(null);
-  const { setActiveStore, isSuperAdmin: ctxSuperAdmin } = useStore();
+  const { activeStoreId, setActiveStore } = useStore();
 
   const user = cookie?.user;
   const isSuperAdmin = user?.roleType === "super_admin";
-  const [selectedStore, setSelectedStore] = useState(isSuperAdmin ? "" : String(user?.store || ""));
+  const [selectedStore, setSelectedStore] = useState(
+    String((isSuperAdmin ? activeStoreId : user?.store) || "")
+  );
+  // The outlet in the header decides whose receipt is edited.
+  useEffect(() => {
+    if (isSuperAdmin) setSelectedStore(String(activeStoreId || ""));
+  }, [isSuperAdmin, activeStoreId]);
 
   // One store: preselect it instead of asking for a choice with one answer.
   const singleStore = useSingleStore();
@@ -631,612 +638,634 @@ const InvoicePage = () => {
         </div>
       ) : (
         <>
-          <div className="flex items-center gap-4 mb-4">
-            <button
-              type="button"
-              onClick={() => setSelectedStore("")}
-              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-              <ArrowLeft size={18} />
-              {t("common.back")}
-            </button>
-            <div className="h-5 w-px bg-border" />
-            <div className="flex items-center gap-2">
-              <Store size={18} className="text-primary" />
-              <span className="font-semibold text-lg">{storeName}</span>
-            </div>
-          </div>
-
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
-            <div className="lg:col-span-3 space-y-6">
-              <div data-tour="invoice-logo" className="bg-card rounded-xl border border-border p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <ImagePlus size={18} className="text-primary" />
-                    <h3 className="text-base font-semibold">{t("page.invoice.logo")}</h3>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Switch checked={showLogo} onCheckedChange={setShowLogo} />
-                  </div>
-                </div>
-                <div className="flex items-start gap-6">
-                  <div className="w-32 h-32 rounded-xl border-2 border-dashed border-border flex items-center justify-center overflow-hidden bg-muted/30 shrink-0">
-                    {logoPreview ? (
-                      <img
-                        src={logoPreview}
-                        alt={t("page.invoice.ui.logoPreview")}
-                        className="max-w-full max-h-full object-contain p-2"
-                      />
-                    ) : (
-                      <div className="text-center text-muted-foreground">
-                        <ImagePlus size={28} className="mx-auto mb-1" />
-                        <p className="text-xs">{t("page.invoice.noLogo")}</p>
+            <div className="min-w-0 lg:col-span-3">
+              <Tabs defaultValue="content">
+                <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-xl xl:grid-cols-4">
+                  <TabsTrigger value="content" className="h-10 gap-2 rounded-lg px-2">
+                    <FileText size={16} className="shrink-0" aria-hidden="true" />
+                    {t("page.invoice.tab.content")}
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="address"
+                    data-tour="invoice-address"
+                    className="h-10 gap-2 rounded-lg px-2">
+                    <MapPin size={16} className="shrink-0" aria-hidden="true" />
+                    {t("page.invoice.tab.address")}
+                  </TabsTrigger>
+                  <TabsTrigger value="customer" className="h-10 gap-2 rounded-lg px-2">
+                    <Award size={16} className="shrink-0" aria-hidden="true" />
+                    {t("page.invoice.tab.customer")}
+                  </TabsTrigger>
+                  <TabsTrigger value="paper" className="h-10 gap-2 rounded-lg px-2">
+                    <Printer size={16} className="shrink-0" aria-hidden="true" />
+                    {t("page.invoice.tab.paper")}
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value="content" className="mt-4 space-y-4">
+                  <div
+                    data-tour="invoice-logo"
+                    className="bg-card rounded-xl border border-border p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-2">
+                        <ImagePlus size={18} className="text-primary" />
+                        <h3 className="text-base font-semibold">{t("page.invoice.logo")}</h3>
                       </div>
-                    )}
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <input
-                      ref={logoInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handleLogoChange}
-                      className="hidden"
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => logoInputRef.current?.click()}
-                      className="gap-2">
-                      <ImagePlus size={14} />
-                      {logoPreview ? t("page.invoice.changeLogo") : t("page.invoice.selectLogo")}
-                    </Button>
-                    {logoPreview && (
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        onClick={handleRemoveLogo}
-                        className="gap-2 text-destructive">
-                        <X size={14} />
-                        {t("page.invoice.deleteLogo")}
-                      </Button>
-                    )}
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {t("page.invoice.logoFormat")}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Ukuran Kertas Thermal Struk POS */}
-              <div className="bg-card rounded-xl border border-border p-6">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <Printer size={18} className="text-primary" />
-                    <h3 className="text-base font-semibold">
-                      {t("page.invoice.ui.thermalReceiptPaperSize")}
-                    </h3>
-                  </div>
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                    {paperSize}
-                  </span>
-                </div>
-                <p className="text-xs text-muted-foreground mb-4">
-                  {t("page.invoice.ui.selectThePosPrinterPaper")}
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div
-                    onClick={() => setPaperSize("58mm")}
-                    className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                      paperSize === "58mm"
-                        ? "border-primary bg-primary/5 text-foreground shadow-sm"
-                        : "border-border hover:border-border/80 bg-card text-muted-foreground"
-                    }`}>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="font-bold text-sm text-foreground">
-                        {t("page.invoice.ui.paper58")}
-                      </span>
-                      <span
-                        className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                          paperSize === "58mm" ? "border-primary" : "border-muted-foreground"
-                        }`}>
-                        {paperSize === "58mm" && (
-                          <div className="w-2 h-2 rounded-full bg-primary" />
-                        )}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <Switch checked={showLogo} onCheckedChange={setShowLogo} />
+                      </div>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      {t("page.invoice.ui.portableBluetoothCompact58mmThermal")}
-                    </p>
-                  </div>
-                  <div
-                    onClick={() => setPaperSize("80mm")}
-                    className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                      paperSize === "80mm"
-                        ? "border-primary bg-primary/5 text-foreground shadow-sm"
-                        : "border-border hover:border-border/80 bg-card text-muted-foreground"
-                    }`}>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="font-bold text-sm text-foreground">
-                        {t("page.invoice.ui.paper80")}
-                      </span>
-                      <span
-                        className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                          paperSize === "80mm" ? "border-primary" : "border-muted-foreground"
-                        }`}>
-                        {paperSize === "80mm" && (
-                          <div className="w-2 h-2 rounded-full bg-primary" />
-                        )}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {t("page.invoice.ui.standard80mmDesktopUsbLan")}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Kustomisasi Font, Gaya Huruf & Tata Letak */}
-              <div className="bg-card rounded-xl border border-border p-6 space-y-6">
-                <div className="flex items-center gap-2">
-                  <Type size={18} className="text-primary" />
-                  <div>
-                    <h3 className="text-base font-semibold">
-                      {t("page.invoice.ui.receiptTypographySpacing")}
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      {t("page.invoice.ui.adjustTheReceiptFontSize")}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Ukuran Font */}
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <p
-                      id="invoice-font-size"
-                      className="leading-none text-xs font-semibold text-foreground">
-                      {t("page.invoice.ui.fontSize")}
-                    </p>
-                    <span className="text-xs font-medium text-muted-foreground">
-                      {fontSize === "small"
-                        ? t("page.invoice.ui.fontSmall")
-                        : fontSize === "large"
-                          ? t("page.invoice.ui.fontLarge")
-                          : t("page.invoice.ui.fontStandard")}
-                    </span>
-                  </div>
-                  <div
-                    role="group"
-                    aria-labelledby="invoice-font-size"
-                    className="grid grid-cols-3 gap-2">
-                    {[
-                      {
-                        key: "small",
-                        label: t("page.invoice.ui.small"),
-                        desc: t("page.invoice.ui.compactPaperSaving")
-                      },
-                      {
-                        key: "normal",
-                        label: t("page.discount.form.promoType.standard"),
-                        desc: t("page.invoice.ui.balancedComfortable")
-                      },
-                      {
-                        key: "large",
-                        label: t("page.invoice.ui.large"),
-                        desc: t("page.invoice.ui.extraLegible")
-                      }
-                    ].map((opt) => (
-                      <button
-                        key={opt.key}
-                        type="button"
-                        onClick={() => setFontSize(opt.key)}
-                        className={`p-3 rounded-lg border text-left transition-all ${
-                          fontSize === opt.key
-                            ? "border-primary bg-primary/5 text-foreground shadow-xs font-medium"
-                            : "border-border hover:border-border/80 text-muted-foreground"
-                        }`}>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-foreground">{opt.label}</span>
-                          {fontSize === opt.key && (
-                            <div className="w-2 h-2 rounded-full bg-primary" />
-                          )}
-                        </div>
-                        <span className="text-xs text-muted-foreground block mt-0.5">
-                          {opt.desc}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Gaya Font (Font Family) */}
-                <div className="space-y-2.5 pt-4 border-t border-border">
-                  <div className="flex items-center justify-between">
-                    <p
-                      id="invoice-font-family"
-                      className="leading-none text-xs font-semibold text-foreground">
-                      {t("page.invoice.ui.fontFamily")}
-                    </p>
-                    <span className="text-xs font-medium text-muted-foreground">
-                      {fontFamily === "sans"
-                        ? "Sans-Serif"
-                        : fontFamily === "serif"
-                          ? "Serif"
-                          : "Monospace"}
-                    </span>
-                  </div>
-                  <div
-                    role="group"
-                    aria-labelledby="invoice-font-family"
-                    className="grid grid-cols-3 gap-2">
-                    {[
-                      {
-                        key: "monospace",
-                        label: t("page.invoice.ui.monospace"),
-                        fontCls: "font-mono",
-                        desc: t("page.invoice.ui.classicPosThermal")
-                      },
-                      {
-                        key: "sans",
-                        label: t("page.invoice.ui.sansSerif"),
-                        fontCls: "font-sans",
-                        desc: t("page.invoice.ui.modernClean")
-                      },
-                      {
-                        key: "serif",
-                        label: t("page.invoice.ui.serif"),
-                        fontCls: "font-serif",
-                        desc: t("page.invoice.ui.formalElegant")
-                      }
-                    ].map((opt) => (
-                      <button
-                        key={opt.key}
-                        type="button"
-                        onClick={() => setFontFamily(opt.key)}
-                        className={`p-3 rounded-lg border text-left transition-all ${
-                          fontFamily === opt.key
-                            ? "border-primary bg-primary/5 text-foreground shadow-xs"
-                            : "border-border hover:border-border/80 text-muted-foreground"
-                        }`}>
-                        <div className="flex items-center justify-between">
-                          <span className={`text-xs font-bold text-foreground ${opt.fontCls}`}>
-                            {opt.label}
-                          </span>
-                          {fontFamily === opt.key && (
-                            <div className="w-2 h-2 rounded-full bg-primary" />
-                          )}
-                        </div>
-                        <span className="text-xs text-muted-foreground block mt-0.5">
-                          {opt.desc}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Kerapatan Baris (Line Spacing) */}
-                <div className="space-y-2.5 pt-4 border-t border-border">
-                  <div className="flex items-center justify-between">
-                    <p
-                      id="invoice-line-spacing"
-                      className="leading-none text-xs font-semibold text-foreground">
-                      {t("page.invoice.ui.lineSpacing")}
-                    </p>
-                    <span className="text-xs font-medium text-muted-foreground">
-                      {lineSpacing === "compact"
-                        ? t("page.invoice.ui.spacingTight")
-                        : lineSpacing === "relaxed"
-                          ? t("page.invoice.ui.spacingLoose")
-                          : t("page.invoice.ui.spacingStandard")}
-                    </span>
-                  </div>
-                  <div
-                    role="group"
-                    aria-labelledby="invoice-line-spacing"
-                    className="grid grid-cols-3 gap-2">
-                    {[
-                      {
-                        key: "compact",
-                        label: t("page.invoice.ui.tight"),
-                        desc: t("page.invoice.ui.savesPaper")
-                      },
-                      {
-                        key: "normal",
-                        label: t("page.discount.form.promoType.standard"),
-                        desc: t("page.invoice.ui.normalLineSpacing")
-                      },
-                      {
-                        key: "relaxed",
-                        label: t("page.invoice.ui.loose"),
-                        desc: t("page.invoice.ui.airySpaced")
-                      }
-                    ].map((opt) => (
-                      <button
-                        key={opt.key}
-                        type="button"
-                        onClick={() => setLineSpacing(opt.key)}
-                        className={`p-3 rounded-lg border text-left transition-all ${
-                          lineSpacing === opt.key
-                            ? "border-primary bg-primary/5 text-foreground shadow-xs font-medium"
-                            : "border-border hover:border-border/80 text-muted-foreground"
-                        }`}>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-foreground">{opt.label}</span>
-                          {lineSpacing === opt.key && (
-                            <div className="w-2 h-2 rounded-full bg-primary" />
-                          )}
-                        </div>
-                        <span className="text-xs text-muted-foreground block mt-0.5">
-                          {opt.desc}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-card rounded-xl border border-border p-6">
-                <div className="flex items-center gap-2 mb-4">
-                  <Globe size={18} className="text-primary" />
-                  <h3 className="text-base font-semibold">{t("page.invoice.footer")}</h3>
-                </div>
-                <Textarea
-                  value={footerText}
-                  onChange={(e) => setFooterText(e.target.value)}
-                  placeholder={t("page.invoice.footerPlaceholder")}
-                  className="text-sm min-h-[80px]"
-                  rows={4}
-                  maxLength={FIELD_LIMITS.DESCRIPTION}
-                />
-                <p className="text-xs text-muted-foreground mt-2">
-                  {t("page.invoice.footerDescription")}
-                </p>
-              </div>
-
-              <div
-                data-tour="invoice-address"
-                className="bg-card rounded-xl border border-border p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <MapPin size={18} className="text-primary" />
-                    <h3 className="text-base font-semibold">{t("page.invoice.storeAddress")}</h3>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Switch checked={showAddress} onCheckedChange={setShowAddress} />
-                  </div>
-                </div>
-                {hasStore ? (
-                  <div className="space-y-3">
-                    {[
-                      {
-                        key: "storeName",
-                        icon: Store,
-                        label: t("page.invoice.storeName"),
-                        value: storeName,
-                        hasData: !!storeName
-                      },
-                      {
-                        key: "address",
-                        icon: MapPin,
-                        label: t("page.invoice.address"),
-                        value: locationDetail?.address,
-                        hasData: hasAddress
-                      },
-                      ...(locationDetail?.detailLocation
-                        ? [
-                            {
-                              key: "locationDetail",
-                              icon: Globe,
-                              label: t("page.invoice.locationDetail"),
-                              value: locationDetail.detailLocation,
-                              hasData: hasDetailLocation
-                            }
-                          ]
-                        : []),
-                      {
-                        key: "province",
-                        icon: Building2,
-                        label: t("page.invoice.province"),
-                        value: provinceName,
-                        hasData: !!provinceName
-                      },
-                      {
-                        key: "city",
-                        icon: Building2,
-                        label: t("page.invoice.city"),
-                        value: cityName,
-                        hasData: !!cityName
-                      },
-                      {
-                        key: "district",
-                        icon: Building2,
-                        label: t("page.invoice.district"),
-                        value: districtName,
-                        hasData: !!districtName
-                      },
-                      {
-                        key: "village",
-                        icon: Building2,
-                        label: t("page.invoice.village"),
-                        value: villageName,
-                        hasData: !!villageName
-                      },
-                      {
-                        key: "postalCode",
-                        icon: Hash,
-                        label: t("page.invoice.postalCode"),
-                        value: postalCodeValue,
-                        hasData: hasPostalCode
-                      },
-                      {
-                        key: "phone",
-                        icon: Phone,
-                        label: t("page.invoice.phone"),
-                        value: storePhone,
-                        hasData: hasPhone
-                      },
-                      {
-                        key: "email",
-                        icon: Mail,
-                        label: t("page.invoice.email"),
-                        value: storeEmail,
-                        hasData: hasEmail
-                      }
-                    ].map(({ key, icon: Icon, label, value, hasData }) => {
-                      const isEmpty = hasData === false;
-                      return (
-                        <label
-                          key={key}
-                          className={`flex items-center justify-between p-3 rounded-lg border border-border transition-colors ${
-                            isEmpty
-                              ? "opacity-50 cursor-not-allowed"
-                              : "cursor-pointer hover:bg-muted/50"
-                          }`}>
-                          <div className="flex items-center gap-2 min-w-0">
-                            <Icon size={16} className="text-muted-foreground shrink-0" />
-                            <div className="min-w-0">
-                              <span className="text-xs text-muted-foreground">{label}</span>
-                              <p className="text-sm font-medium truncate">{value || "-"}</p>
-                            </div>
-                          </div>
-                          <Switch
-                            checked={safeGet(addressFieldsVisible, key) ?? true}
-                            disabled={isEmpty}
-                            onCheckedChange={(v) =>
-                              setAddressFieldsVisible((prev) => ({ ...prev, [key]: v }))
-                            }
+                    <div className="flex items-start gap-6">
+                      <div className="w-32 h-32 rounded-xl border-2 border-dashed border-border flex items-center justify-center overflow-hidden bg-muted/30 shrink-0">
+                        {logoPreview ? (
+                          <img
+                            src={logoPreview}
+                            alt={t("page.invoice.ui.logoPreview")}
+                            className="max-w-full max-h-full object-contain p-2"
                           />
-                        </label>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground italic">
-                    {t("page.invoice.noStoreAvailable")}
-                  </p>
-                )}
-              </div>
-
-              <div
-                data-tour="invoice-member"
-                className="bg-card rounded-xl border border-border p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <Award size={18} className="text-yellow-600" />
-                    <h3 className="text-base font-semibold">{t("page.invoice.memberInfo")}</h3>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Switch checked={showMemberInfo} onCheckedChange={setShowMemberInfo} />
-                  </div>
-                </div>
-                <div className="space-y-3">
-                  <label className="flex items-center justify-between p-3 rounded-lg border border-border cursor-pointer hover:bg-muted/50 transition-colors">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Medal size={16} className="text-muted-foreground shrink-0" />
-                      <div className="min-w-0">
-                        <span className="text-xs text-muted-foreground">
-                          {t("page.invoice.memberName")}
-                        </span>
-                        <p className="text-sm font-medium">{sampleMember.name}</p>
+                        ) : (
+                          <div className="text-center text-muted-foreground">
+                            <ImagePlus size={28} className="mx-auto mb-1" />
+                            <p className="text-xs">{t("page.invoice.noLogo")}</p>
+                          </div>
+                        )}
                       </div>
-                    </div>
-                    <Switch
-                      checked={memberFieldsVisible.name ?? true}
-                      onCheckedChange={(v) =>
-                        setMemberFieldsVisible((prev) => ({ ...prev, name: v }))
-                      }
-                    />
-                  </label>
-                  <label className="flex items-center justify-between p-3 rounded-lg border border-border cursor-pointer hover:bg-muted/50 transition-colors">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Award size={16} className="text-muted-foreground shrink-0" />
-                      <div className="min-w-0">
-                        <span className="text-xs text-muted-foreground">
-                          {t("page.invoice.memberTier")}
-                        </span>
-                        <p className="text-sm font-medium">{sampleMember.tier}</p>
-                      </div>
-                    </div>
-                    <Switch
-                      checked={memberFieldsVisible.tier ?? true}
-                      onCheckedChange={(v) =>
-                        setMemberFieldsVisible((prev) => ({ ...prev, tier: v }))
-                      }
-                    />
-                  </label>
-                  <label className="flex items-center justify-between p-3 rounded-lg border border-border cursor-pointer hover:bg-muted/50 transition-colors">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Coins size={16} className="text-muted-foreground shrink-0" />
-                      <div className="min-w-0">
-                        <span className="text-xs text-muted-foreground">
-                          {t("page.invoice.totalPoints")}
-                        </span>
-                        <p className="text-sm font-medium">
-                          {Number(sampleMember.points).toLocaleString("id-ID")}
+                      <div className="flex flex-col gap-2">
+                        <input
+                          ref={logoInputRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={handleLogoChange}
+                          className="hidden"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => logoInputRef.current?.click()}
+                          className="gap-2">
+                          <ImagePlus size={14} />
+                          {logoPreview
+                            ? t("page.invoice.changeLogo")
+                            : t("page.invoice.selectLogo")}
+                        </Button>
+                        {logoPreview && (
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            onClick={handleRemoveLogo}
+                            className="gap-2 text-destructive">
+                            <X size={14} />
+                            {t("page.invoice.deleteLogo")}
+                          </Button>
+                        )}
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {t("page.invoice.logoFormat")}
                         </p>
                       </div>
                     </div>
-                    <Switch
-                      checked={memberFieldsVisible.points ?? true}
-                      onCheckedChange={(v) =>
-                        setMemberFieldsVisible((prev) => ({ ...prev, points: v }))
-                      }
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <div
-                data-tour="invoice-social"
-                className="bg-card rounded-xl border border-border p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className={`flex items-center gap-2 ${!hasSocialMedia ? "opacity-50" : ""}`}>
-                    <Globe size={18} className="text-primary" />
-                    <h3 className="text-base font-semibold">{t("page.invoice.socialMedia")}</h3>
                   </div>
-                  <Switch
-                    checked={showSocialMedia}
-                    onCheckedChange={setShowSocialMedia}
-                    disabled={!hasSocialMedia}
-                  />
-                </div>
-                {locationDetail?.socialMedia?.length ? (
-                  <div className="space-y-3">
-                    {locationDetail.socialMedia.map((sm, i) => (
-                      <label
-                        key={i}
-                        className="flex items-center justify-between p-3 rounded-lg border border-border cursor-pointer hover:bg-muted/50 transition-colors">
-                        <div className="flex items-center gap-2">
-                          <Globe size={16} className="text-muted-foreground shrink-0" />
-                          <span className="text-sm font-medium">
-                            {sm.platform}: {sm.account}
-                          </span>
+
+                  <div
+                    data-tour="invoice-footer"
+                    className="bg-card rounded-xl border border-border p-6">
+                    <div className="flex items-center gap-2 mb-4">
+                      <Globe size={18} className="text-primary" />
+                      <h3 className="text-base font-semibold">{t("page.invoice.footer")}</h3>
+                    </div>
+                    <Textarea
+                      value={footerText}
+                      onChange={(e) => setFooterText(e.target.value)}
+                      placeholder={t("page.invoice.footerPlaceholder")}
+                      className="text-sm min-h-[80px]"
+                      rows={4}
+                      maxLength={FIELD_LIMITS.DESCRIPTION}
+                    />
+                    <p className="text-xs text-muted-foreground mt-2">
+                      {t("page.invoice.footerDescription")}
+                    </p>
+                  </div>
+                </TabsContent>
+                <TabsContent value="address" className="mt-4 space-y-4">
+                  <div className="bg-card rounded-xl border border-border p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-2">
+                        <MapPin size={18} className="text-primary" />
+                        <h3 className="text-base font-semibold">
+                          {t("page.invoice.storeAddress")}
+                        </h3>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Switch checked={showAddress} onCheckedChange={setShowAddress} />
+                      </div>
+                    </div>
+                    {hasStore ? (
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {[
+                          {
+                            key: "storeName",
+                            icon: Store,
+                            label: t("page.invoice.storeName"),
+                            value: storeName,
+                            hasData: !!storeName
+                          },
+                          {
+                            key: "address",
+                            icon: MapPin,
+                            label: t("page.invoice.address"),
+                            value: locationDetail?.address,
+                            hasData: hasAddress
+                          },
+                          ...(locationDetail?.detailLocation
+                            ? [
+                                {
+                                  key: "locationDetail",
+                                  icon: Globe,
+                                  label: t("page.invoice.locationDetail"),
+                                  value: locationDetail.detailLocation,
+                                  hasData: hasDetailLocation
+                                }
+                              ]
+                            : []),
+                          {
+                            key: "province",
+                            icon: Building2,
+                            label: t("page.invoice.province"),
+                            value: provinceName,
+                            hasData: !!provinceName
+                          },
+                          {
+                            key: "city",
+                            icon: Building2,
+                            label: t("page.invoice.city"),
+                            value: cityName,
+                            hasData: !!cityName
+                          },
+                          {
+                            key: "district",
+                            icon: Building2,
+                            label: t("page.invoice.district"),
+                            value: districtName,
+                            hasData: !!districtName
+                          },
+                          {
+                            key: "village",
+                            icon: Building2,
+                            label: t("page.invoice.village"),
+                            value: villageName,
+                            hasData: !!villageName
+                          },
+                          {
+                            key: "postalCode",
+                            icon: Hash,
+                            label: t("page.invoice.postalCode"),
+                            value: postalCodeValue,
+                            hasData: hasPostalCode
+                          },
+                          {
+                            key: "phone",
+                            icon: Phone,
+                            label: t("page.invoice.phone"),
+                            value: storePhone,
+                            hasData: hasPhone
+                          },
+                          {
+                            key: "email",
+                            icon: Mail,
+                            label: t("page.invoice.email"),
+                            value: storeEmail,
+                            hasData: hasEmail
+                          }
+                        ].map(({ key, icon: Icon, label, value, hasData }) => {
+                          const isEmpty = hasData === false;
+                          return (
+                            <label
+                              key={key}
+                              className={`flex items-center justify-between p-3 rounded-lg border border-border transition-colors ${
+                                isEmpty
+                                  ? "opacity-50 cursor-not-allowed"
+                                  : "cursor-pointer hover:bg-muted/50"
+                              }`}>
+                              <div className="flex items-center gap-2 min-w-0">
+                                <Icon size={16} className="text-muted-foreground shrink-0" />
+                                <div className="min-w-0">
+                                  <span className="text-xs text-muted-foreground">{label}</span>
+                                  <p className="text-sm font-medium truncate">{value || "-"}</p>
+                                </div>
+                              </div>
+                              <Switch
+                                checked={safeGet(addressFieldsVisible, key) ?? true}
+                                disabled={isEmpty}
+                                onCheckedChange={(v) =>
+                                  setAddressFieldsVisible((prev) => ({ ...prev, [key]: v }))
+                                }
+                              />
+                            </label>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground italic">
+                        {t("page.invoice.noStoreAvailable")}
+                      </p>
+                    )}
+                  </div>
+                </TabsContent>
+                <TabsContent value="customer" className="mt-4 space-y-4">
+                  <div
+                    data-tour="invoice-member"
+                    className="bg-card rounded-xl border border-border p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-2">
+                        <Award size={18} className="text-yellow-600" />
+                        <h3 className="text-base font-semibold">{t("page.invoice.memberInfo")}</h3>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Switch checked={showMemberInfo} onCheckedChange={setShowMemberInfo} />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <label className="flex items-center justify-between p-3 rounded-lg border border-border cursor-pointer hover:bg-muted/50 transition-colors">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Medal size={16} className="text-muted-foreground shrink-0" />
+                          <div className="min-w-0">
+                            <span className="text-xs text-muted-foreground">
+                              {t("page.invoice.memberName")}
+                            </span>
+                            <p className="text-sm font-medium">{sampleMember.name}</p>
+                          </div>
                         </div>
                         <Switch
-                          checked={safeGet(socialMediaVisible, i) ?? true}
+                          checked={memberFieldsVisible.name ?? true}
                           onCheckedChange={(v) =>
-                            setSocialMediaVisible((prev) => ({ ...prev, [i]: v }))
+                            setMemberFieldsVisible((prev) => ({ ...prev, name: v }))
                           }
                         />
                       </label>
-                    ))}
+                      <label className="flex items-center justify-between p-3 rounded-lg border border-border cursor-pointer hover:bg-muted/50 transition-colors">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Award size={16} className="text-muted-foreground shrink-0" />
+                          <div className="min-w-0">
+                            <span className="text-xs text-muted-foreground">
+                              {t("page.invoice.memberTier")}
+                            </span>
+                            <p className="text-sm font-medium">{sampleMember.tier}</p>
+                          </div>
+                        </div>
+                        <Switch
+                          checked={memberFieldsVisible.tier ?? true}
+                          onCheckedChange={(v) =>
+                            setMemberFieldsVisible((prev) => ({ ...prev, tier: v }))
+                          }
+                        />
+                      </label>
+                      <label className="flex items-center justify-between p-3 rounded-lg border border-border cursor-pointer hover:bg-muted/50 transition-colors">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Coins size={16} className="text-muted-foreground shrink-0" />
+                          <div className="min-w-0">
+                            <span className="text-xs text-muted-foreground">
+                              {t("page.invoice.totalPoints")}
+                            </span>
+                            <p className="text-sm font-medium">
+                              {Number(sampleMember.points).toLocaleString("id-ID")}
+                            </p>
+                          </div>
+                        </div>
+                        <Switch
+                          checked={memberFieldsVisible.points ?? true}
+                          onCheckedChange={(v) =>
+                            setMemberFieldsVisible((prev) => ({ ...prev, points: v }))
+                          }
+                        />
+                      </label>
+                    </div>
                   </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground italic">
-                    {t("page.invoice.noStoreAvailable")}
-                  </p>
-                )}
-              </div>
 
-              <div className="flex gap-3">
+                  <div
+                    data-tour="invoice-social"
+                    className="bg-card rounded-xl border border-border p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div
+                        className={`flex items-center gap-2 ${!hasSocialMedia ? "opacity-50" : ""}`}>
+                        <Globe size={18} className="text-primary" />
+                        <h3 className="text-base font-semibold">{t("page.invoice.socialMedia")}</h3>
+                      </div>
+                      <Switch
+                        checked={showSocialMedia}
+                        onCheckedChange={setShowSocialMedia}
+                        disabled={!hasSocialMedia}
+                      />
+                    </div>
+                    {locationDetail?.socialMedia?.length ? (
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {locationDetail.socialMedia.map((sm, i) => (
+                          <label
+                            key={i}
+                            className="flex items-center justify-between p-3 rounded-lg border border-border cursor-pointer hover:bg-muted/50 transition-colors">
+                            <div className="flex items-center gap-2">
+                              <Globe size={16} className="text-muted-foreground shrink-0" />
+                              <span className="text-sm font-medium">
+                                {sm.platform}: {sm.account}
+                              </span>
+                            </div>
+                            <Switch
+                              checked={safeGet(socialMediaVisible, i) ?? true}
+                              onCheckedChange={(v) =>
+                                setSocialMediaVisible((prev) => ({ ...prev, [i]: v }))
+                              }
+                            />
+                          </label>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground italic">
+                        {t("page.invoice.noStoreAvailable")}
+                      </p>
+                    )}
+                  </div>
+                </TabsContent>
+                <TabsContent value="paper" className="mt-4 space-y-4">
+                  {/* Ukuran Kertas Thermal Struk POS */}
+                  <div className="bg-card rounded-xl border border-border p-6">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <Printer size={18} className="text-primary" />
+                        <h3 className="text-base font-semibold">
+                          {t("page.invoice.ui.thermalReceiptPaperSize")}
+                        </h3>
+                      </div>
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                        {paperSize}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground mb-4">
+                      {t("page.invoice.ui.selectThePosPrinterPaper")}
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div
+                        onClick={() => setPaperSize("58mm")}
+                        className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                          paperSize === "58mm"
+                            ? "border-primary bg-primary/5 text-foreground shadow-sm"
+                            : "border-border hover:border-border/80 bg-card text-muted-foreground"
+                        }`}>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="font-bold text-sm text-foreground">
+                            {t("page.invoice.ui.paper58")}
+                          </span>
+                          <span
+                            className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                              paperSize === "58mm" ? "border-primary" : "border-muted-foreground"
+                            }`}>
+                            {paperSize === "58mm" && (
+                              <div className="w-2 h-2 rounded-full bg-primary" />
+                            )}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {t("page.invoice.ui.portableBluetoothCompact58mmThermal")}
+                        </p>
+                      </div>
+                      <div
+                        onClick={() => setPaperSize("80mm")}
+                        className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                          paperSize === "80mm"
+                            ? "border-primary bg-primary/5 text-foreground shadow-sm"
+                            : "border-border hover:border-border/80 bg-card text-muted-foreground"
+                        }`}>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="font-bold text-sm text-foreground">
+                            {t("page.invoice.ui.paper80")}
+                          </span>
+                          <span
+                            className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                              paperSize === "80mm" ? "border-primary" : "border-muted-foreground"
+                            }`}>
+                            {paperSize === "80mm" && (
+                              <div className="w-2 h-2 rounded-full bg-primary" />
+                            )}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {t("page.invoice.ui.standard80mmDesktopUsbLan")}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Kustomisasi Font, Gaya Huruf & Tata Letak */}
+                  <div className="bg-card rounded-xl border border-border p-6 space-y-6">
+                    <div className="flex items-center gap-2">
+                      <Type size={18} className="text-primary" />
+                      <div>
+                        <h3 className="text-base font-semibold">
+                          {t("page.invoice.ui.receiptTypographySpacing")}
+                        </h3>
+                        <p className="text-xs text-muted-foreground">
+                          {t("page.invoice.ui.adjustTheReceiptFontSize")}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Ukuran Font */}
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <p
+                          id="invoice-font-size"
+                          className="leading-none text-xs font-semibold text-foreground">
+                          {t("page.invoice.ui.fontSize")}
+                        </p>
+                        <span className="text-xs font-medium text-muted-foreground">
+                          {fontSize === "small"
+                            ? t("page.invoice.ui.fontSmall")
+                            : fontSize === "large"
+                              ? t("page.invoice.ui.fontLarge")
+                              : t("page.invoice.ui.fontStandard")}
+                        </span>
+                      </div>
+                      <div
+                        role="group"
+                        aria-labelledby="invoice-font-size"
+                        className="grid grid-cols-3 gap-2">
+                        {[
+                          {
+                            key: "small",
+                            label: t("page.invoice.ui.small"),
+                            desc: t("page.invoice.ui.compactPaperSaving")
+                          },
+                          {
+                            key: "normal",
+                            label: t("page.discount.form.promoType.standard"),
+                            desc: t("page.invoice.ui.balancedComfortable")
+                          },
+                          {
+                            key: "large",
+                            label: t("page.invoice.ui.large"),
+                            desc: t("page.invoice.ui.extraLegible")
+                          }
+                        ].map((opt) => (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            onClick={() => setFontSize(opt.key)}
+                            className={`p-3 rounded-lg border text-left transition-all ${
+                              fontSize === opt.key
+                                ? "border-primary bg-primary/5 text-foreground shadow-xs font-medium"
+                                : "border-border hover:border-border/80 text-muted-foreground"
+                            }`}>
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-bold text-foreground">{opt.label}</span>
+                              {fontSize === opt.key && (
+                                <div className="w-2 h-2 rounded-full bg-primary" />
+                              )}
+                            </div>
+                            <span className="text-xs text-muted-foreground block mt-0.5">
+                              {opt.desc}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Gaya Font (Font Family) */}
+                    <div className="space-y-2.5 pt-4 border-t border-border">
+                      <div className="flex items-center justify-between">
+                        <p
+                          id="invoice-font-family"
+                          className="leading-none text-xs font-semibold text-foreground">
+                          {t("page.invoice.ui.fontFamily")}
+                        </p>
+                        <span className="text-xs font-medium text-muted-foreground">
+                          {fontFamily === "sans"
+                            ? "Sans-Serif"
+                            : fontFamily === "serif"
+                              ? "Serif"
+                              : "Monospace"}
+                        </span>
+                      </div>
+                      <div
+                        role="group"
+                        aria-labelledby="invoice-font-family"
+                        className="grid grid-cols-3 gap-2">
+                        {[
+                          {
+                            key: "monospace",
+                            label: t("page.invoice.ui.monospace"),
+                            fontCls: "font-mono",
+                            desc: t("page.invoice.ui.classicPosThermal")
+                          },
+                          {
+                            key: "sans",
+                            label: t("page.invoice.ui.sansSerif"),
+                            fontCls: "font-sans",
+                            desc: t("page.invoice.ui.modernClean")
+                          },
+                          {
+                            key: "serif",
+                            label: t("page.invoice.ui.serif"),
+                            fontCls: "font-serif",
+                            desc: t("page.invoice.ui.formalElegant")
+                          }
+                        ].map((opt) => (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            onClick={() => setFontFamily(opt.key)}
+                            className={`p-3 rounded-lg border text-left transition-all ${
+                              fontFamily === opt.key
+                                ? "border-primary bg-primary/5 text-foreground shadow-xs"
+                                : "border-border hover:border-border/80 text-muted-foreground"
+                            }`}>
+                            <div className="flex items-center justify-between">
+                              <span className={`text-xs font-bold text-foreground ${opt.fontCls}`}>
+                                {opt.label}
+                              </span>
+                              {fontFamily === opt.key && (
+                                <div className="w-2 h-2 rounded-full bg-primary" />
+                              )}
+                            </div>
+                            <span className="text-xs text-muted-foreground block mt-0.5">
+                              {opt.desc}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Kerapatan Baris (Line Spacing) */}
+                    <div className="space-y-2.5 pt-4 border-t border-border">
+                      <div className="flex items-center justify-between">
+                        <p
+                          id="invoice-line-spacing"
+                          className="leading-none text-xs font-semibold text-foreground">
+                          {t("page.invoice.ui.lineSpacing")}
+                        </p>
+                        <span className="text-xs font-medium text-muted-foreground">
+                          {lineSpacing === "compact"
+                            ? t("page.invoice.ui.spacingTight")
+                            : lineSpacing === "relaxed"
+                              ? t("page.invoice.ui.spacingLoose")
+                              : t("page.invoice.ui.spacingStandard")}
+                        </span>
+                      </div>
+                      <div
+                        role="group"
+                        aria-labelledby="invoice-line-spacing"
+                        className="grid grid-cols-3 gap-2">
+                        {[
+                          {
+                            key: "compact",
+                            label: t("page.invoice.ui.tight"),
+                            desc: t("page.invoice.ui.savesPaper")
+                          },
+                          {
+                            key: "normal",
+                            label: t("page.discount.form.promoType.standard"),
+                            desc: t("page.invoice.ui.normalLineSpacing")
+                          },
+                          {
+                            key: "relaxed",
+                            label: t("page.invoice.ui.loose"),
+                            desc: t("page.invoice.ui.airySpaced")
+                          }
+                        ].map((opt) => (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            onClick={() => setLineSpacing(opt.key)}
+                            className={`p-3 rounded-lg border text-left transition-all ${
+                              lineSpacing === opt.key
+                                ? "border-primary bg-primary/5 text-foreground shadow-xs font-medium"
+                                : "border-border hover:border-border/80 text-muted-foreground"
+                            }`}>
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-bold text-foreground">{opt.label}</span>
+                              {lineSpacing === opt.key && (
+                                <div className="w-2 h-2 rounded-full bg-primary" />
+                              )}
+                            </div>
+                            <span className="text-xs text-muted-foreground block mt-0.5">
+                              {opt.desc}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </TabsContent>
+              </Tabs>
+              <div className="sticky bottom-0 z-10 mt-4 flex gap-3 border-t border-border bg-background/95 py-3 pr-20 backdrop-blur lg:pr-0">
                 <Button
                   variant="outline"
                   onClick={handleOpenResetModal}
-                  className="flex-1 gap-2"
+                  className="gap-2 px-4 sm:flex-1"
+                  aria-label=<span className="hidden sm:inline">
+                    {t("page.invoice.resetDefault")}
+                  </span>
                   size="lg">
                   <RotateCcw size={16} />
-                  {t("page.invoice.resetDefault")}
+                  <span className="hidden sm:inline">{t("page.invoice.resetDefault")}</span>
                 </Button>
                 <Button
                   variant="success"

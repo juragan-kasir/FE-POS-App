@@ -235,6 +235,13 @@
   body {
     overflow-x: hidden;
   }
+  /* hidden di body membuat body jadi scroll container sendiri, sehingga
+     header dan bar "sticky" tidak pernah menempel ke layar. */
+  @supports (overflow-x: clip) {
+    body {
+      overflow-x: clip;
+    }
+  }
   html {
     font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
   }

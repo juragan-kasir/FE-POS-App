@@ -36,7 +36,7 @@ import {
 import { useUserSession } from "@/hooks/useUserSession";
 import { useStoreManagePermission } from "@/hooks/useStoreManagePermission";
 import { useTenantManagePermission } from "@/hooks/useTenantManagePermission";
-import { canOpenMenu } from "@/utils/pageAccess";
+import { canOpenMenu, isMenuActive } from "@/utils/pageAccess";
 import { canonicalLocationNavItems, withCanonicalLocationItems } from "@/lib/canonical-nav";
 import SignOutConfirm from "./SignOutConfirm";
 import NavigationModal from "./NavigationModal";
@@ -158,10 +158,8 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
 
   const handleLogout = () => setLogoutModal(true);
 
-  const isActive = (href) => {
-    if (!href) return false;
-    return location.pathname === href || location.pathname.startsWith(href + "/");
-  };
+  // Add / edit / detail pages light up the menu they belong to.
+  const isItemActive = (item) => isMenuActive(item, location.pathname);
 
   const DashboardIcon = isSuperAdminRole(user) ? Crown : Crown;
 
@@ -256,43 +254,24 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
     return filterMenuByModules(posItems, modules);
   }, [isMenuControlled, posItems, directItems, user, modules]);
 
-  // ponytail: tombol kategori ikut "hidup" saat halaman aktif berada di
-  // dalamnya — cek href, activePaths, dan activeRegex tiap item.
-  const isCategoryActive = useCallback(
-    (cat) => {
-      const items = [];
-      (cat.sections || []).forEach((section) => {
-        (section.items || []).forEach((item) => items.push(item));
-      });
-      return items.some((item) => {
-        if (!item.href) return false;
-        if (isActive(item.href)) return true;
-        if (
-          Array.isArray(item.activePaths) &&
-          item.activePaths.some(
-            (p) => location.pathname === p || location.pathname.startsWith(p + "/")
-          )
-        )
-          return true;
-        if (item.activeRegex instanceof RegExp) return item.activeRegex.test(location.pathname);
-        return false;
-      });
-    },
-    [location.pathname]
-  );
+  // Exactly one entry is highlighted: the direct button of the page if there
+  // is one, otherwise the category that holds its menu.
+  const directActive = [...directItems, ...visiblePosItems].some((item) => isItemActive(item));
+  const activeCategoryId = directActive
+    ? null
+    : categories.find((cat) =>
+        (cat.sections || []).some((section) => (section.items || []).some(isItemActive))
+      )?.id;
 
   const renderNavButton = (item, icon, extraClass = "") => {
     const Icon = icon;
-    // ponytail: activeRegex adalah literal statis dari config posItems,
-    // bukan string dinamis — aman dari ReDoS/injection
-    const active = item.activeRegex
-      ? item.activeRegex.test(location.pathname)
-      : isActive(item.href);
+    const active = isItemActive(item);
     const btn = (
       <button
         type="button"
+        aria-current={active ? "page" : undefined}
         onClick={() => handleNavigate(item.href)}
-        className={`nav-btn group relative flex items-center gap-3 rounded-xl overflow-hidden
+        className={`nav-btn group relative flex w-full items-center gap-3 rounded-xl overflow-hidden
           h-10 px-3
           ${extraClass}
           ${
@@ -426,12 +405,12 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
 
             {/* Category buttons - open modal */}
             {categories.map((cat) => {
-              const active = isCategoryActive(cat);
+              const active = cat.id === activeCategoryId;
               const btn = (
                 <button
                   type="button"
                   onClick={() => handleOpenCategory(cat.id)}
-                  className={`nav-btn group relative flex items-center gap-3 rounded-xl overflow-hidden
+                  className={`nav-btn group relative flex w-full items-center gap-3 rounded-xl overflow-hidden
                       h-10 px-3
                       ${
                         active
@@ -466,11 +445,14 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
         {/* Bottom */}
         <div className="mt-auto flex flex-col gap-0.5 w-full pt-3 border-t border-border/40">
           <div className="flex flex-col gap-0.5 w-full">
-            {renderNavButton({ title: "Support", i18nKey: "support", href: "/support" }, LifeBuoy)}
+            {renderNavButton(
+              { title: "Support", i18nKey: "sidebar.support", href: "/support" },
+              LifeBuoy
+            )}
             <button
               type="button"
               onClick={handleLogout}
-              className="group relative flex items-center gap-3 rounded-xl overflow-hidden
+              className="group relative flex w-full items-center gap-3 rounded-xl overflow-hidden
                 h-10 px-3
                 text-destructive hover:bg-destructive/10 hover:shadow-sm">
               <LogOut
