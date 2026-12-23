@@ -30,6 +30,7 @@ jest.mock("@/queries/useLocations", () => ({
   useLocations: () => ({ data: { data: [{ id: 7, name: "Toko A" }] }, isSuccess: true })
 }));
 jest.mock("@/services/expense", () => ({
+  getAllExpenses: jest.fn(() => Promise.resolve({ data: [] })),
   getUpcomingPayments: jest.fn(() => Promise.resolve({ data: [] }))
 }));
 jest.mock("@/services/dashboard", () => ({ getSuperAdminDashboard: jest.fn() }));
