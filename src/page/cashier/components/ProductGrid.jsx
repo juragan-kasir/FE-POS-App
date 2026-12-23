@@ -21,7 +21,7 @@ import { matchesProductCode } from "@/lib/product-code";
 import { CASHIER_GRID_BATCH_SIZE, CASHIER_GRID_PREFETCH_MARGIN } from "@/constants/catalog";
 import { limitGroups } from "../limitGroups";
 import { useIncrementalLimit } from "../hooks/useIncrementalLimit";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 const renderCategoryIcon = (cat, className, imgClassName) => {
   const icon = cat?.image || cat?.icon;
@@ -188,7 +188,7 @@ const ProductGridTile = React.memo(function ProductGridTile({
               Number(product.stock) > 0 &&
               Number(product.stock) <= Number(product.minStock) && (
                 <span className="text-xs text-amber-500 font-semibold">
-                  {t("page.cashier.stock")} {product.stock}
+                  {t("page.cashier.stock")} {formatQty(product.stock)}
                 </span>
               )}
             <RecipePortionsBadge

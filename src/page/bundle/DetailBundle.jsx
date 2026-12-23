@@ -14,7 +14,7 @@ import AbortController from "@/components/organism/abort-controller";
 import Modal from "@/components/organism/modal";
 import PageHeader from "@/components/ui/PageHeader";
 import { dateLocale } from "@/lib/locale";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 const DetailBundle = () => {
   const { t } = useTranslation();
@@ -239,7 +239,7 @@ const DetailBundle = () => {
                   <div className="flex-1">
                     <p className="font-medium text-sm">{item.productData?.nameProduct || "N/A"}</p>
                     <p className="text-xs text-muted-foreground">
-                      {item.quantity}x {formatPrice(item.unitPrice)}
+                      {formatQty(item.quantity)}x {formatPrice(item.unitPrice)}
                     </p>
                   </div>
                   <span className="font-semibold text-sm">

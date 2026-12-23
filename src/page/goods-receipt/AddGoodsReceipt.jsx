@@ -57,7 +57,8 @@ import ReceiptDeliveryFields from "./ReceiptDeliveryFields";
 import { useReceiptDocs } from "./useReceiptDocs";
 import { useReceiptDelivery } from "./useReceiptDelivery";
 import { isBeforePoDate, receiptItemsPayload, validReceiptItems } from "./receiptForm";
-import { formatRupiah, formatUnitCost } from "@/lib/format";
+import { formatRupiah, formatUnitCost, formatQty } from "@/lib/format";
+import { toQuantity } from "@/utils/quantity";
 
 const AddGoodsReceipt = () => {
   const navigate = useNavigate();
@@ -241,9 +242,9 @@ const AddGoodsReceipt = () => {
         ingredientName: item.ingredientName || item.productData?.nameProduct || "",
         product: item.product || null,
         purchaseOrderItem: item.id,
-        qty: item.quantity,
-        returnedQty: item.returnedQty || 0,
-        receivedQuantity: item.receivedQuantity || 0,
+        qty: toQuantity(item.quantity),
+        returnedQty: toQuantity(item.returnedQty),
+        receivedQuantity: toQuantity(item.receivedQuantity),
         unit: item.unit || "pcs",
         qtyReceived: "0",
         conditionNotes: "",
@@ -908,11 +909,11 @@ const AddGoodsReceipt = () => {
                                       className={`text-sm font-semibold ${
                                         remaining === 0 ? "text-red-500" : "text-amber-600"
                                       }`}>
-                                      {remaining}
+                                      {formatQty(remaining)}
                                       {(item.receivedQuantity || 0) > 0 && (
                                         <span className="text-xs font-normal text-muted-foreground ml-1">
                                           {t("page.goodsReceipt.add.table.prevReceivedLabel", {
-                                            qty: item.receivedQuantity
+                                            qty: formatQty(item.receivedQuantity)
                                           })}
                                         </span>
                                       )}

@@ -39,7 +39,8 @@ import { costRatios, effectiveHpp, pickRecipeCosting } from "@/lib/recipe-costin
 import ProductPreview from "./ProductPreview";
 import { safeGet } from "@/lib/safe-lookup";
 import { dateLocale } from "@/lib/locale";
-import { formatRupiah, formatUnitCost } from "@/lib/format";
+import { formatRupiah, formatUnitCost, formatQty } from "@/lib/format";
+import { toQuantity } from "@/utils/quantity";
 
 const formatPrice = (value) => {
   if (value == null || isNaN(value)) return "0";
@@ -387,7 +388,7 @@ const DetailProduct = () => {
         product.category?.icon ||
         "fastfood",
       storeName: stores[0] || "Nama Toko",
-      stock: stockView.stock ?? 0,
+      stock: toQuantity(stockView.stock),
       minStock: stockView.minStock ?? 0,
       estimatedTime: product.estimationTime || 15,
       isOption: Boolean(product.isOption),
@@ -543,7 +544,7 @@ const DetailProduct = () => {
             <StatCard
               icon={Box}
               label={t("page.product.detail.stockStatus")}
-              value={`${stockView.stock ?? 0} ${product.unit || ""}`.trim()}
+              value={formatQty(stockView.stock, product.unit)}
               sub={stockBadge(stockView, t)}
             />
             <StatCard
@@ -626,7 +627,7 @@ const DetailProduct = () => {
                     {t("page.product.detail.stock")}
                   </p>
                   <p className="font-medium">
-                    {stockView.stock ?? 0}
+                    {formatQty(stockView.stock)}
                     {product.unit ? ` ${product.unit}` : ""}
                   </p>
                 </div>
@@ -634,7 +635,9 @@ const DetailProduct = () => {
                   <p className="text-xs text-muted-foreground mb-1">
                     {t("page.product.detail.minStock")}
                   </p>
-                  <p className="font-medium">{stockView.minStock ?? "-"}</p>
+                  <p className="font-medium">
+                    {stockView.minStock == null ? "-" : formatQty(stockView.minStock)}
+                  </p>
                 </div>
                 {linked && (
                   <div className="col-span-full">
@@ -748,7 +751,7 @@ const DetailProduct = () => {
                                 </span>
                                 {opt.stock != null && opt.stock !== "" && (
                                   <span className="text-xs text-muted-foreground">
-                                    ({opt.stock})
+                                    ({formatQty(opt.stock)})
                                   </span>
                                 )}
                               </span>
@@ -805,7 +808,7 @@ const DetailProduct = () => {
                           {comp.name || comp.bahan || comp.ingredient || "-"}
                         </span>
                         <span className="text-sm text-muted-foreground">
-                          {comp.qty || comp.quantity || comp.jumlah || ""}{" "}
+                          {formatQty(comp.qty ?? comp.quantity ?? comp.jumlah)}{" "}
                           {comp.unit || comp.satuan || ""}
                         </span>
                       </div>
@@ -884,7 +887,7 @@ const DetailProduct = () => {
                       {t("page.product.detail.stock")}
                     </span>
                     <span className="text-sm font-bold">
-                      {stockView.stock ?? 0}
+                      {formatQty(stockView.stock)}
                       {product.unit ? ` ${product.unit}` : ""}
                     </span>
                   </div>

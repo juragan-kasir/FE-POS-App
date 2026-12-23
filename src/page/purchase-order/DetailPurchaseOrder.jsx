@@ -69,7 +69,7 @@ import {
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import AbortController from "@/components/organism/abort-controller";
-import { formatUnitCost } from "@/lib/format";
+import { formatUnitCost, formatQty } from "@/lib/format";
 
 export default function DetailPurchaseOrder() {
   const { t } = useTranslation();
@@ -364,7 +364,7 @@ export default function DetailPurchaseOrder() {
       ];
       const itemRows = (po.items || []).map((it) => [
         it.ingredientData?.name || it.productData?.nameProduct || it.ingredientName || "-",
-        `${it.quantity || 0} ${it.unit || ""}`,
+        formatQty(it.quantity, it.unit),
         Number(it.price || 0),
         Number(it.total || 0),
         it.receivedQuantity || 0,
@@ -508,11 +508,11 @@ export default function DetailPurchaseOrder() {
 
       const itemRows = (po.items || []).map((it) => [
         it.ingredientData?.name || it.productData?.nameProduct || it.ingredientName || "-",
-        `${it.quantity || 0} ${it.unit || ""}`,
+        formatQty(it.quantity, it.unit),
         formatUnitCost(it.price),
         formatUnitCost(it.total),
-        `${it.receivedQuantity || 0}`,
-        `${it.returnedQty || 0}`
+        formatQty(it.receivedQuantity),
+        formatQty(it.returnedQty)
       ]);
 
       autoTable(doc, {
@@ -1565,7 +1565,7 @@ export default function DetailPurchaseOrder() {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{item.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {t("page.purchaseOrder.ui.max")} {item.maxQty} {item.unit}
+                        {t("page.purchaseOrder.ui.max")} {formatQty(item.maxQty, item.unit)}
                       </p>
                     </div>
                     <Input

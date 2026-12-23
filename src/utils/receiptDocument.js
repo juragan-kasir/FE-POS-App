@@ -1,5 +1,6 @@
 import { dateLocale } from "@/lib/locale";
 import { paymentMethodLabel, receiptPaymentLabel } from "@/utils/payment";
+import { formatQty } from "@/lib/format";
 
 // The ONE receipt design. The invoice-settings preview, the cashier's
 // on-screen receipt and the browser print all render the element built
@@ -360,7 +361,9 @@ export const renderReceiptElement = (data, doc = document) => {
     item.addons.forEach((name) =>
       block.append(el("div", `font-size:${size.small}px;`, `+ ${name}`))
     );
-    block.append(row(`${item.qty} x ${formatRupiah(item.price)}`, formatRupiah(item.total)));
+    block.append(
+      row(`${formatQty(item.qty)} x ${formatRupiah(item.price)}`, formatRupiah(item.total))
+    );
     items.append(block);
   });
   paper.append(items, rule());

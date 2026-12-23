@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { optimizeImage } from "@/utils/image";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 const VariantModal = ({ product, onSelect, onClose }) => {
   const { t } = useTranslation();
@@ -147,7 +147,7 @@ const VariantModal = ({ product, onSelect, onClose }) => {
                           {stock !== null && (
                             <p
                               className={`text-xs ${outOfStock ? "text-destructive" : "text-muted-foreground/60"}`}>
-                              {t("page.cashier.stock")}: {stock}
+                              {t("page.cashier.stock")}: {formatQty(stock)}
                             </p>
                           )}
                         </div>
@@ -223,7 +223,7 @@ const VariantModal = ({ product, onSelect, onClose }) => {
                                   {stock !== null && (
                                     <p
                                       className={`text-xs ${outOfStock ? "text-destructive" : "text-muted-foreground/60"}`}>
-                                      {t("page.cashier.stock")}: {stock}
+                                      {t("page.cashier.stock")}: {formatQty(stock)}
                                     </p>
                                   )}
                                 </div>
@@ -288,7 +288,7 @@ const VariantModal = ({ product, onSelect, onClose }) => {
                           {stock !== null && (
                             <p
                               className={`text-xs ${outOfStock ? "text-destructive" : "text-muted-foreground/60"}`}>
-                              {t("page.cashier.stock")}: {stock}
+                              {t("page.cashier.stock")}: {formatQty(stock)}
                             </p>
                           )}
                         </div>

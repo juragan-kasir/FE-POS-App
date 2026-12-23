@@ -14,6 +14,7 @@ import { formatCurrencyRupiah } from "@/utils/formatter-currency";
 import { useModuleOn } from "@/state/modules";
 import { safeGet } from "@/lib/safe-lookup";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
+import { formatQty } from "@/lib/format";
 
 const PROD_STATUS = {
   draft: { color: "text-muted-foreground", bg: "bg-muted" },
@@ -193,10 +194,12 @@ const OperationsSection = ({ operations }) => {
                       </td>
                       <td className="px-3 py-2.5 text-muted-foreground">{item.storeName}</td>
                       <td className="px-3 py-2.5 text-right font-mono text-xs">
-                        <span className="text-destructive font-semibold">{item.stock}</span>
+                        <span className="text-destructive font-semibold">
+                          {formatQty(item.stock)}
+                        </span>
                         <span className="text-muted-foreground">
                           {" "}
-                          / {item.minStock} {item.unit}
+                          / {formatQty(item.minStock, item.unit)}
                         </span>
                       </td>
                     </tr>

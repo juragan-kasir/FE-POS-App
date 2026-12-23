@@ -41,7 +41,7 @@ import {
   VarianceDecisionControls,
   varianceNoteKey
 } from "@/page/cash-register/components/VarianceApproval";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 // Phase 39 Batch 6A: the transaction lists were hardcoded to `limit: 100`
 // with no page state, silently hiding any register session's transactions
@@ -408,7 +408,7 @@ const CashRegisterDetail = () => {
                                     )}
                                   </td>
                                   <td className="px-3 py-1.5 text-right font-mono">
-                                    {it.quantity}
+                                    {formatQty(it.quantity)}
                                   </td>
                                   <td className="px-3 py-1.5 text-right font-mono">
                                     {formatIDR(it.price)}

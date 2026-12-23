@@ -22,6 +22,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { useLocations } from "@/queries/useLocations";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { useSingleStore } from "@/hooks/useSingleStore";
+import { formatQty } from "@/lib/format";
 
 const PriceStoreList = () => {
   const { t } = useTranslation();
@@ -137,7 +138,7 @@ const PriceStoreList = () => {
         <span className="text-muted-foreground">{Number(p.costPrice).toLocaleString("id-ID")}</span>
       )
     },
-    { header: t("page.priceStore.list.stock"), align: "right", render: (p) => p.stock },
+    { header: t("page.priceStore.list.stock"), align: "right", render: (p) => formatQty(p.stock) },
     {
       header: t("page.priceStore.list.unit"),
       render: (p) => <span className="text-muted-foreground">{p.unit || "-"}</span>

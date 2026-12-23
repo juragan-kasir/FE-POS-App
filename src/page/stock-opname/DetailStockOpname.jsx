@@ -13,6 +13,7 @@ import AbortController from "@/components/organism/abort-controller";
 import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import { dateLocale } from "@/lib/locale";
+import { formatQty } from "@/lib/format";
 
 const statusColors = {
   draft:
@@ -254,19 +255,19 @@ const DetailStockOpname = () => {
                         <td className="px-4 py-3 text-foreground">{item.namaBarang}</td>
                         <td className="px-4 py-3 text-muted-foreground">{item.satuan || "-"}</td>
                         <td className="px-4 py-3 text-right font-mono tabular-nums">
-                          {item.stokAwalJumlah ?? 0}
+                          {formatQty(item.stokAwalJumlah)}
                         </td>
                         <td className="px-4 py-3 text-right font-mono tabular-nums">
-                          {item.barangMasukJumlah ?? 0}
+                          {formatQty(item.barangMasukJumlah)}
                         </td>
                         <td className="px-4 py-3 text-right font-mono tabular-nums">
-                          {item.barangKeluarJumlah ?? 0}
+                          {formatQty(item.barangKeluarJumlah)}
                         </td>
                         <td className="px-4 py-3 text-right font-mono tabular-nums font-semibold">
-                          {item.stokAkhirJumlah ?? 0}
+                          {formatQty(item.stokAkhirJumlah)}
                         </td>
                         <td className="px-4 py-3 text-right font-mono tabular-nums">
-                          {item.stokFisikJumlah ?? "-"}
+                          {item.stokFisikJumlah == null ? "-" : formatQty(item.stokFisikJumlah)}
                         </td>
                         <td
                           className={`px-4 py-3 text-right font-mono tabular-nums font-semibold ${
@@ -276,7 +277,7 @@ const DetailStockOpname = () => {
                                 ? "text-red-600"
                                 : "text-foreground"
                           }`}>
-                          {selisih > 0 ? `+${selisih}` : selisih}
+                          {`${selisih > 0 ? "+" : ""}${formatQty(selisih)}`}
                         </td>
                         <td className="px-4 py-3">
                           {item.notes === "menipis" ? (

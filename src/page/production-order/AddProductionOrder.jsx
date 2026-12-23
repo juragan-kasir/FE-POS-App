@@ -30,6 +30,7 @@ import { useFormExit } from "@/hooks/useLeaveGuard";
 import { createdId } from "@/utils/createdRecord";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { markSaved } from "@/lib/unsaved-changes-store";
+import { formatQty } from "@/lib/format";
 
 const AddProductionOrder = () => {
   const { t } = useTranslation();
@@ -261,7 +262,7 @@ const AddProductionOrder = () => {
                   {selectedProduct.composition.map((c, i) => (
                     <tr key={i} className="text-blue-800 dark:text-blue-200">
                       <td>{c.ingredientName || c.name}</td>
-                      <td>{c.qty}</td>
+                      <td>{formatQty(c.qty)}</td>
                       <td>{c.unit || "pcs"}</td>
                     </tr>
                   ))}

@@ -54,7 +54,8 @@ import ReceiptDeliveryFields from "./ReceiptDeliveryFields";
 import { useReceiptDocs } from "./useReceiptDocs";
 import { useReceiptDelivery } from "./useReceiptDelivery";
 import { isBeforePoDate, receiptItemsPayload, validReceiptItems } from "./receiptForm";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
+import { toQuantity } from "@/utils/quantity";
 
 const EditGoodsReceipt = () => {
   const dirtyRef = useDomDirtyTracking();
@@ -184,9 +185,9 @@ const EditGoodsReceipt = () => {
           ingredient: item.product || null,
           ingredientName: item.ingredientName || item.productData?.nameProduct || "",
           product: item.product || null,
-          qty: item.qty || item.qtyReceived || 0,
+          qty: toQuantity(item.qty) || toQuantity(item.qtyReceived),
           unit: item.unit || "pcs",
-          qtyReceived: String(item.qtyReceived || 0),
+          qtyReceived: String(toQuantity(item.qtyReceived)),
           conditionNotes: item.conditionNotes || "",
           batchNumber: item.batchNumber || "",
           expiryDate: item.expiryDate || "",
@@ -215,7 +216,7 @@ const EditGoodsReceipt = () => {
           ingredient: item.ingredient || null,
           ingredientName: item.ingredientName || item.ingredientData?.name || "",
           product: item.product || null,
-          qty: item.quantity,
+          qty: toQuantity(item.quantity),
           unit: item.unit || "pcs",
           qtyReceived: "0",
           conditionNotes: "",
@@ -234,7 +235,7 @@ const EditGoodsReceipt = () => {
               (p.ingredientName || p.ingredientData?.name) === it.ingredientName ||
               (p.ingredient || p.product) === (it.ingredient || it.product)
           );
-          return poItem ? { ...it, qty: poItem.quantity } : it;
+          return poItem ? { ...it, qty: toQuantity(poItem.quantity) } : it;
         })
       );
     }
@@ -761,7 +762,9 @@ const EditGoodsReceipt = () => {
                         </td>
                         <td className="px-3 py-2 text-center">
                           {item.isFromPo ? (
-                            <span className="text-sm text-muted-foreground">{item.qty}</span>
+                            <span className="text-sm text-muted-foreground">
+                              {formatQty(item.qty)}
+                            </span>
                           ) : (
                             <Input
                               type="text"

@@ -47,7 +47,7 @@ import {
   refundMethodLabel,
   ORIGINAL_REFUND_METHOD
 } from "@/utils/salesReturnRefund";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 const reasonKeys = [
   "damaged",
@@ -267,7 +267,7 @@ const CreateSalesReturn = () => {
     }
     const item = items.find((i) => i.orderItemId === orderItemId);
     if (newQty > item.maxQty) {
-      toast.error(t("page.salesReturn.create.maxQty", { max: item.maxQty }));
+      toast.error(t("page.salesReturn.create.maxQty", { max: formatQty(item.maxQty) }));
       return;
     }
     setItems(items.map((i) => (i.orderItemId === orderItemId ? { ...i, qty: newQty } : i)));
@@ -455,7 +455,7 @@ const CreateSalesReturn = () => {
                     <div className="flex-1">
                       <p className="font-medium">{item.productName}</p>
                       <p className="text-sm text-muted-foreground">
-                        {t("page.salesReturn.create.available")}: {item.quantity}{" "}
+                        {t("page.salesReturn.create.available")}: {formatQty(item.quantity)}{" "}
                         {item.unit || "pcs"}
                       </p>
                     </div>
@@ -486,7 +486,8 @@ const CreateSalesReturn = () => {
                       <div className="flex-1">
                         <p className="font-medium">{item.productName}</p>
                         <p className="text-sm text-muted-foreground">
-                          {formatRupiah(item.price)} × {item.qty} = {formatRupiah(itemTotal)}
+                          {formatRupiah(item.price)} × {formatQty(item.qty)} ={" "}
+                          {formatRupiah(itemTotal)}
                         </p>
                         {(() => {
                           const exp = productExpiry.get(Number(item.productId));
@@ -515,7 +516,7 @@ const CreateSalesReturn = () => {
                           onClick={() => updateQty(item.orderItemId, item.qty - 1)}>
                           <Minus size={14} />
                         </Button>
-                        <span className="w-8 text-center font-semibold">{item.qty}</span>
+                        <span className="w-8 text-center font-semibold">{formatQty(item.qty)}</span>
                         <Button
                           size="sm"
                           variant="outline"

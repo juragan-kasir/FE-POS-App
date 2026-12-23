@@ -46,7 +46,7 @@ import {
 } from "@/components/ui/select";
 import PageHeader from "@/components/ui/PageHeader";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
-import { formatUnitCost } from "@/lib/format";
+import { formatUnitCost, formatQty } from "@/lib/format";
 
 const PAGE_SIZES = [5, 10, 15, 20, 25, 50, 100];
 const DEFAULT_PAGE_SIZE = 10;
@@ -666,7 +666,7 @@ const SupplierComparison = () => {
                                   </span>
                                 </TableCell>
                                 <TableCell className="text-sm text-center py-2 text-muted-foreground">
-                                  {product.minOrderQty || 1}
+                                  {formatQty(product.minOrderQty || 1)}
                                 </TableCell>
                               </TableRow>
                             ))}
@@ -749,7 +749,7 @@ const SupplierComparison = () => {
                                 {product.leadTime || 0} {product.leadTimeUnit}
                               </span>
                               <span className="w-16 text-right text-muted-foreground">
-                                {product.minOrderQty || 1}
+                                {formatQty(product.minOrderQty || 1)}
                               </span>
                             </div>
                           </div>

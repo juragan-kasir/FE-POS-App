@@ -51,6 +51,7 @@ import { useLocations } from "@/queries/useLocations";
 import { isInventoryItemMode, usesProductStock } from "@/lib/inventory-mode";
 import { dateLocale } from "@/lib/locale";
 import { formatQty } from "@/lib/format";
+import { toQuantity } from "@/utils/quantity";
 
 const ProductList = () => {
   const { t } = useTranslation();
@@ -181,7 +182,7 @@ const ProductList = () => {
           "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800"
       };
     }
-    const stock = product.stock || product.quantity || 0;
+    const stock = toQuantity(product.stock ?? product.quantity);
     if (stock <= 0) {
       return {
         label: t("page.product.status.outOfStock"),
@@ -329,11 +330,11 @@ const ProductList = () => {
             </span>
           );
         }
-        const stock = product.stock || product.quantity || 0;
+        const stock = toQuantity(product.stock ?? product.quantity);
         return (
           <span
             className={`text-sm font-mono ${stock <= 0 ? "text-destructive font-semibold" : stock <= 10 ? "text-orange-600 font-semibold" : "text-foreground"}`}>
-            {stock} {product.unit || ""}
+            {formatQty(stock, product.unit)}
           </span>
         );
       }

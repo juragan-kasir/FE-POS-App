@@ -22,7 +22,7 @@ describe("document mappers", () => {
     );
     expect(spec.number).toBe("PB-20260902-0001");
     expect(spec.rows[0].item).toBe("Beras");
-    expect(spec.rows[0].qty).toBe(10);
+    expect(spec.rows[0].qty).toBe("10");
     expect(spec.rows[0].unit).toBe("kg");
   });
 
@@ -40,7 +40,7 @@ describe("document mappers", () => {
     );
     expect(spec.title).toBe("document.suratPenerimaanBarang");
     expect(spec.rows[0].item).toBe("Telur");
-    expect(spec.rows[0].qty).toBe(5);
+    expect(spec.rows[0].qty).toBe("5");
     expect(spec.meta.some((m) => m.value === "PO-0001")).toBe(true);
   });
 
@@ -64,7 +64,7 @@ describe("document mappers", () => {
       },
       T
     );
-    expect(spec.rows[0].totalRequired).toBe(8);
+    expect(spec.rows[0].totalRequired).toBe("8");
   });
 
   test("delivery order maps to an info-sheet spec without line rows", () => {

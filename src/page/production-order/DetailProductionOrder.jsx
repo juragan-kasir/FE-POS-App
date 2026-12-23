@@ -12,6 +12,7 @@ import { FormalDocument, PrintButton } from "@/components/document/FormalDocumen
 import { getDocumentSpecForProductionOrder } from "@/components/document/documentMappers";
 import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
+import { formatQty } from "@/lib/format";
 
 const DetailProductionOrder = () => {
   const { t } = useTranslation();
@@ -193,10 +194,10 @@ const DetailProductionOrder = () => {
                         {order.bomComponents.map((c, i) => (
                           <tr key={i} className="border-b border-muted/20">
                             <td className="py-2">{c.ingredientName || c.name}</td>
-                            <td className="py-2">{c.qty}</td>
+                            <td className="py-2">{formatQty(c.qty)}</td>
                             <td className="py-2">{c.unit || "pcs"}</td>
                             <td className="py-2 font-mono">
-                              {(parseFloat(c.qty) || 0) * order.plannedQty}
+                              {formatQty((parseFloat(c.qty) || 0) * order.plannedQty)}
                             </td>
                           </tr>
                         ))}

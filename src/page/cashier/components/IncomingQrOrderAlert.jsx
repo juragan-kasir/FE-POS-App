@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { getOrdersByStore, updateOrderStatus } from "@/services/order";
 import { readSeenIds, writeSeenIds } from "@/lib/session-seen";
 import { useAttentionAlert } from "@/hooks/useAttentionAlert";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 const P = "page.cashier.qrAlert";
 
@@ -145,7 +145,7 @@ const IncomingQrOrderAlert = ({ store, actor }) => {
             {items.map((it) => (
               <li key={it.id} className="flex justify-between gap-2 px-3 py-2">
                 <span>
-                  {it.quantity}× {it.productName}
+                  {formatQty(it.quantity)}× {it.productName}
                   {it.notes && (
                     <span className="block text-xs text-muted-foreground">{it.notes}</span>
                   )}

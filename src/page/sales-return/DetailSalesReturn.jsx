@@ -13,7 +13,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import i18next from "i18next";
 import { refundMethodLabel as methodLabel } from "@/utils/salesReturnRefund";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 const statusDetail = {
   pending: {
@@ -230,7 +230,7 @@ const DetailSalesReturn = () => {
                         <tr key={i} className="border-b border-muted/20">
                           <td className="py-2">{item.productData?.nameProduct || "-"}</td>
                           <td className="py-2 text-right font-mono">{formatRupiah(item.price)}</td>
-                          <td className="py-2 text-right font-mono">{item.qty}</td>
+                          <td className="py-2 text-right font-mono">{formatQty(item.qty)}</td>
                           <td className="py-2 text-center">{item.unit || "pcs"}</td>
                           <td className="py-2 text-right font-mono font-semibold">
                             {formatRupiah((item.qty || 0) * (item.price || 0))}

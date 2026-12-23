@@ -24,7 +24,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import i18next from "i18next";
 import { dateLocale } from "@/lib/locale";
-import { formatRupiah, formatUnitCost } from "@/lib/format";
+import { formatRupiah, formatUnitCost, formatQty } from "@/lib/format";
 
 const statusBadge = {
   pending: {
@@ -251,7 +251,7 @@ const DetailPurchaseReturn = () => {
                               item.ingredientName ||
                               "-"}
                           </td>
-                          <td className="py-3 px-4 text-center font-mono">{item.qty}</td>
+                          <td className="py-3 px-4 text-center font-mono">{formatQty(item.qty)}</td>
                           <td className="py-3 px-4 text-center text-muted-foreground">
                             {item.unit || "pcs"}
                           </td>
