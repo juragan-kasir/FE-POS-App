@@ -50,6 +50,7 @@ import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { useTranslation } from "react-i18next";
 import { dateLocale } from "@/lib/locale";
 import { notificationTypeLabel } from "@/utils/notificationType";
+import { formatQty } from "@/lib/format";
 
 const DAY_MS = 86400000;
 
@@ -957,7 +958,7 @@ const DashboardUser = () => {
                           {b.productName || t("common.ui.product")}
                         </span>
                         <span className="shrink-0 rounded-full bg-primary/10 text-primary text-xs font-semibold px-2 py-0.5">
-                          {b.quantity || 0} {t("common.ui.sold")}
+                          {formatQty(b.quantity)} {t("common.ui.sold")}
                         </span>
                       </li>
                     ))}

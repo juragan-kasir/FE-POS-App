@@ -40,7 +40,7 @@ import {
 } from "@/components/ui/dialog";
 import { useLocations } from "@/queries/useLocations";
 import { dateLocale } from "@/lib/locale";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 // Polling fallback interval while the store room is not confirmed. An
 // engineering default (DR-19: polling is engineering-owned); the numeric
@@ -394,7 +394,9 @@ const CustomerOrderManagement = () => {
                               {t("page.customerOrder.totalQuantity")}
                             </span>
                             <span className="text-sm font-bold text-foreground">
-                              {t("page.customerOrder.itemsCount", { count: order.totalQuantity })}
+                              {t("page.customerOrder.itemsCount", {
+                                count: formatQty(order.totalQuantity)
+                              })}
                             </span>
                           </div>
                         </div>
@@ -411,7 +413,7 @@ const CustomerOrderManagement = () => {
                                 <div className="flex items-start justify-between gap-3">
                                   <div className="flex items-center gap-2 min-w-0 flex-1 flex-wrap">
                                     <span className="font-bold text-primary shrink-0">
-                                      {item.quantity}x
+                                      {formatQty(item.quantity)}x
                                     </span>
                                     <span className="font-medium text-foreground break-words">
                                       {item.productName}
@@ -601,7 +603,9 @@ const CustomerOrderManagement = () => {
                       className="bg-muted dark:bg-muted p-3 rounded-xl border border-border dark:border-border">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-2 min-w-0 flex-1 flex-wrap">
-                          <span className="font-bold text-primary shrink-0">{item.quantity}x</span>
+                          <span className="font-bold text-primary shrink-0">
+                            {formatQty(item.quantity)}x
+                          </span>
                           <span className="font-medium text-foreground break-words">
                             {item.productName}
                           </span>

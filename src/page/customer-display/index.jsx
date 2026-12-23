@@ -4,7 +4,7 @@ import { Store, ShoppingBag, Clock, QrCode } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { axiosInstance } from "@/services";
 import { dateLocale } from "@/lib/locale";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 const getStatusLabel = (t) => ({
   pending: t("page.customerDisplay.statusPending"),
@@ -129,7 +129,7 @@ const CustomerDisplay = () => {
                       )}
                     </div>
                     <div className="text-right">
-                      <p className="text-lg font-bold">{item.quantity}x</p>
+                      <p className="text-lg font-bold">{formatQty(item.quantity)}x</p>
                       <p className="text-xs text-gray-400">{formatCurrency(item.totalPrice)}</p>
                     </div>
                   </div>

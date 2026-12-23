@@ -87,7 +87,7 @@ import { todayDateOnly } from "@/utils/dateOnly";
 import { Textarea } from "@/components/ui/textarea";
 import PageHeader from "@/components/ui/PageHeader";
 import { dateLocale } from "@/lib/locale";
-import { formatRupiah, formatUnitCost } from "@/lib/format";
+import { formatRupiah, formatUnitCost, formatQty } from "@/lib/format";
 
 const SupplierExpandableRow = ({ supplier, renderSupplierItems }) => {
   const { t } = useTranslation();
@@ -463,7 +463,7 @@ const PurchaseOrderList = () => {
                       {it.ingredientName || "-"}
                     </td>
                     <td className="px-4 py-2.5 text-center font-medium text-foreground">
-                      {it.quantity || 0}
+                      {formatQty(it.quantity)}
                     </td>
                     <td className="px-4 py-2.5 text-center text-muted-foreground">
                       {it.unit || "pcs"}
@@ -1441,7 +1441,7 @@ const PurchaseOrderList = () => {
                                     {item.supplierData?.name || "-"}
                                   </td>
                                   <td className="px-3 py-2.5 text-center text-sm text-muted-foreground">
-                                    {item.quantity || 0}
+                                    {formatQty(item.quantity)}
                                   </td>
                                   <td className="px-3 py-2.5 text-center text-sm text-muted-foreground">
                                     {item.unit || "pcs"}
@@ -1870,7 +1870,7 @@ const PurchaseOrderList = () => {
                                     {item.supplierData?.name || "-"}
                                   </td>
                                   <td className="px-3 py-2.5 text-center text-sm text-muted-foreground">
-                                    {item.quantity ?? 0}
+                                    {formatQty(item.quantity)}
                                   </td>
                                   <td className="px-3 py-2.5 text-center text-sm text-muted-foreground">
                                     {item.unit || "pcs"}

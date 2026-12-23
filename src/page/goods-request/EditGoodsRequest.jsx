@@ -27,6 +27,7 @@ import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { useFormExit } from "@/hooks/useLeaveGuard";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { FieldError } from "@/components/ui/field-error";
+import { toQuantity } from "@/utils/quantity";
 
 const unitOptions = [
   { value: "pcs", label: "pcs" },
@@ -102,7 +103,7 @@ const EditGoodsRequest = () => {
         ingredientName: it.ingredientName || null,
         product: it.product || null,
         productName: it.productName || null,
-        qty: it.qty || 0,
+        qty: toQuantity(it.qty),
         unit: it.unit || "pcs",
         notes: it.notes || ""
       });

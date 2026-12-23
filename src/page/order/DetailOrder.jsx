@@ -19,7 +19,7 @@ import { dateLocale } from "@/lib/locale";
 import VoidOrderDialog from "@/components/organism/VoidOrderDialog";
 import ReconcileOrderDialog from "@/components/organism/ReconcileOrderDialog";
 import { isAdminRole } from "@/utils/role";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 // One sale, read-only: what was sold, how it was charged and paid, and how
 // its status moved. Documents that refer to a sale (sales return, cash
@@ -316,7 +316,7 @@ const DetailOrder = () => {
                             <p className="text-xs text-muted-foreground italic">{item.notes}</p>
                           )}
                         </td>
-                        <td className="py-3 px-4 text-right">{item.quantity}</td>
+                        <td className="py-3 px-4 text-right">{formatQty(item.quantity)}</td>
                         <td className="py-3 px-4 text-right font-mono">{rupiah(item.price)}</td>
                         <td className="py-3 px-4 text-right font-mono font-semibold">
                           {rupiah(item.totalPrice)}

@@ -19,6 +19,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import i18next from "i18next";
 import { dateLocale } from "@/lib/locale";
+import { formatQty } from "@/lib/format";
 
 const statusDetail = {
   sent: {
@@ -245,7 +246,7 @@ const DetailStockTransfer = () => {
                           <td className="py-2">
                             {item.productData?.nameProduct || item.product?.nameProduct || "-"}
                           </td>
-                          <td className="py-2 text-right font-mono">{item.qty}</td>
+                          <td className="py-2 text-right font-mono">{formatQty(item.qty)}</td>
                           <td className="py-2 text-center">{item.unit || "pcs"}</td>
                           <td className="py-2">{item.notes || "-"}</td>
                         </tr>

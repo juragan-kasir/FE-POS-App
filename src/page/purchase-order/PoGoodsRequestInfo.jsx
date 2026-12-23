@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { ShoppingCart } from "lucide-react";
+import { formatQty } from "@/lib/format";
 
 const DISPLAY_DATE = "dd MMM yyyy";
 
@@ -72,7 +73,7 @@ const PoGoodsRequestInfo = ({ goodsRequestData }) => {
                     {grItem.ingredientName || grItem.productName || "-"}
                   </span>
                   <span className="text-blue-600 dark:text-blue-400 font-medium">
-                    {grItem.qty} {grItem.unit}
+                    {formatQty(grItem.qty, grItem.unit)}
                     {grItem.notes ? ` · ${grItem.notes}` : ""}
                   </span>
                 </div>

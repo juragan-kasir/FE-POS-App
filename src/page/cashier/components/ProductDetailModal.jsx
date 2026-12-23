@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { usesProductStock } from "@/lib/inventory-mode";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 const ProductDetailModal = ({ product, open, onOpenChange, onAddToCart }) => {
   const { t } = useTranslation();
@@ -157,11 +157,11 @@ const ProductDetailModal = ({ product, open, onOpenChange, onAddToCart }) => {
                 </p>
                 <p
                   className={`text-sm font-medium mt-0.5 ${isOutOfStock ? "text-destructive" : isLowStock ? "text-amber-600" : "text-foreground"}`}>
-                  {stock}
+                  {formatQty(stock)}
                   {minStock != null && minStock > 0 && (
                     <span className="text-muted-foreground text-xs font-normal">
                       {" "}
-                      {t("page.cashier.minStockOf", { min: minStock })}
+                      {t("page.cashier.minStockOf", { min: formatQty(minStock) })}
                     </span>
                   )}
                 </p>

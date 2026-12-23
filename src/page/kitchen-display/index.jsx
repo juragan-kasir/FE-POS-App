@@ -29,7 +29,7 @@ import AbortController from "@/components/organism/abort-controller";
 import StoreFilter from "@/components/ui/StoreFilter";
 import { useLocations } from "@/queries/useLocations";
 import i18next from "i18next";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 const statusConfig = {
   pending: {
@@ -252,7 +252,10 @@ const KitchenDisplay = () => {
                           const colItems = (order.items || []).filter(
                             (i) => i.status === colStatus
                           );
-                          const colQty = colItems.reduce((s, i) => s + (i.quantity || 1), 0);
+                          const colQty = colItems.reduce(
+                            (s, i) => s + (Number(i.quantity) || 1),
+                            0
+                          );
                           const colTotal = colItems.reduce((s, i) => s + (i.totalPrice || 0), 0);
                           return (
                             <div
@@ -265,7 +268,7 @@ const KitchenDisplay = () => {
                                       #{order.orderNumber || order.id}
                                     </span>
                                     <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full bg-background border border-border shrink-0">
-                                      {colQty} {t("page.kitchenDisplay.itemUnit")}
+                                      {formatQty(colQty)} {t("page.kitchenDisplay.itemUnit")}
                                     </span>
                                   </div>
                                   <span className="text-xs text-muted-foreground shrink-0">
@@ -307,7 +310,7 @@ const KitchenDisplay = () => {
                                           </p>
                                           {item.quantity > 1 && (
                                             <span className="text-xs text-muted-foreground shrink-0">
-                                              x{item.quantity}
+                                              x{formatQty(item.quantity)}
                                             </span>
                                           )}
                                           {item.bundleName && (
@@ -364,7 +367,7 @@ const KitchenDisplay = () => {
                               </div>
                               <div className="px-3 py-2 border-t border-border flex items-center justify-between gap-2 text-xs">
                                 <span className="text-muted-foreground">
-                                  {colQty} {t("page.kitchenDisplay.itemUnit")}
+                                  {formatQty(colQty)} {t("page.kitchenDisplay.itemUnit")}
                                 </span>
                                 <span className="font-semibold font-mono">
                                   {formatIDR(colTotal)}

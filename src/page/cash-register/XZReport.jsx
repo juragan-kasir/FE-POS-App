@@ -29,7 +29,7 @@ import { useLocations } from "@/queries/useLocations";
 import { dateLocale } from "@/lib/locale";
 import { DEFAULT_TIMEZONE, isValidTimezone } from "@/utils/storeTimezone";
 import OtherStaffNotice from "./components/OtherStaffNotice";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 const REGISTER_TIME_FORMAT = { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" };
 
@@ -285,7 +285,10 @@ const ReportView = ({ data, reportType }) => {
             label={t("page.cashRegister.xz.transactions")}
             value={summary.totalTransactions ?? 0}
           />
-          <Row label={t("page.cashRegister.xz.quantity")} value={summary.totalQuantity ?? 0} />
+          <Row
+            label={t("page.cashRegister.xz.quantity")}
+            value={formatQty(summary.totalQuantity)}
+          />
           {!!summary.totalCovers && (
             <Row label={t("page.cashRegister.xz.covers")} value={summary.totalCovers} />
           )}
@@ -347,7 +350,7 @@ const ReportView = ({ data, reportType }) => {
                       </span>
                       <span className="block text-xs font-mono text-muted-foreground">
                         {p.sku ? `${p.sku} · ` : ""}
-                        {p.quantity} × {formatIDR(p.unitPrice)}
+                        {formatQty(p.quantity)} × {formatIDR(p.unitPrice)}
                       </span>
                     </span>
                     <span className="font-mono text-xs font-semibold text-foreground whitespace-nowrap">

@@ -63,6 +63,8 @@ import { useLocations } from "@/queries/useLocations";
 
 import { useFormExit } from "@/hooks/useLeaveGuard";
 import { storesForSave } from "@/lib/product-stores";
+import { formatQty } from "@/lib/format";
+import { toQuantity } from "@/utils/quantity";
 
 const EditProduct = () => {
   const { t } = useTranslation();
@@ -320,7 +322,7 @@ const EditProduct = () => {
         description: product.description || "",
         price: product.price || "",
         costPrice: product.costPrice || "",
-        stock: product.stock ?? "",
+        stock: product.stock == null ? "" : toQuantity(product.stock),
         minStock: product.minStock ?? "",
         inventoryMode: INVENTORY_MODES.includes(product.inventoryMode)
           ? product.inventoryMode
@@ -902,7 +904,7 @@ const EditProduct = () => {
                                 className="flex items-center justify-between px-4 py-2.5 text-sm">
                                 <span className="text-foreground">{c.name}</span>
                                 <span className="font-mono text-muted-foreground">
-                                  {c.qty} {c.unit}
+                                  {formatQty(c.qty, c.unit)}
                                 </span>
                               </li>
                             ))}

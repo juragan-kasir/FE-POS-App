@@ -35,6 +35,8 @@ import { useFormExit } from "@/hooks/useLeaveGuard";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { useSingleStore } from "@/hooks/useSingleStore";
 import { markSaved } from "@/lib/unsaved-changes-store";
+import { formatQty } from "@/lib/format";
+import { toQuantity } from "@/utils/quantity";
 
 const AddStockTransfer = () => {
   const { t } = useTranslation();
@@ -408,7 +410,7 @@ const AddStockTransfer = () => {
                                           </div>
                                           <span className="shrink-0 text-xs font-mono text-muted-foreground bg-muted/50 px-2 py-0.5 rounded">
                                             {t("page.stockTransfer.add.table.stock")}:{" "}
-                                            {p.stock ?? 0}
+                                            {formatQty(p.stock)}
                                           </span>
                                         </div>
                                       </CommandItem>
@@ -420,7 +422,7 @@ const AddStockTransfer = () => {
                             {selectedProduct && (
                               <span className="shrink-0 text-xs font-mono text-muted-foreground bg-muted/40 px-2 py-1 rounded-md border border-border/50">
                                 {t("page.stockTransfer.add.table.stock")}:{" "}
-                                {selectedProduct.stock ?? 0}
+                                {formatQty(selectedProduct.stock)}
                               </span>
                             )}
                           </div>
@@ -434,11 +436,11 @@ const AddStockTransfer = () => {
                           <Input
                             type="number"
                             min="1"
-                            max={selectedProduct?.stock ?? 0}
+                            max={toQuantity(selectedProduct?.stock)}
                             {...form.register(`items.${idx}.qty`)}
                             onChange={(e) => {
                               const val = e.target.value;
-                              const max = selectedProduct?.stock ?? 0;
+                              const max = toQuantity(selectedProduct?.stock);
                               if (val && parseInt(val) > max) {
                                 setValue(`items.${idx}.qty`, String(max), { shouldValidate: true });
                               } else {

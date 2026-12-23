@@ -46,6 +46,7 @@ import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import { useLocations } from "@/queries/useLocations";
 import PageHeader from "@/components/ui/PageHeader";
 import { dateLocale } from "@/lib/locale";
+import { formatQty } from "@/lib/format";
 
 const statusMap = {
   pending: {
@@ -418,7 +419,7 @@ const GoodsRequestList = () => {
                         {it.ingredientName || it.productName || "-"}
                       </td>
                       <td className="px-4 py-2.5 text-center font-medium text-foreground">
-                        {it.qty || 0}
+                        {formatQty(it.qty)}
                       </td>
                       <td className="px-4 py-2.5 text-center text-muted-foreground">
                         {it.unit || "pcs"}

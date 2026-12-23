@@ -35,7 +35,7 @@ import { createdId } from "@/utils/createdRecord";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { useSingleStore } from "@/hooks/useSingleStore";
 import { markSaved } from "@/lib/unsaved-changes-store";
-import { parseDecimalQuantity } from "@/utils/quantity";
+import { parseDecimalQuantity, toQuantity } from "@/utils/quantity";
 
 const emptyLine = () => ({ supplierId: "", ingredientId: "", qty: "", unit: "pcs", notes: "" });
 
@@ -116,13 +116,13 @@ const AddBom = () => {
     setProductId(String(bom.productId));
     setName(bom.name || "");
     setNotes(bom.notes || "");
-    setYieldQty(String(Number(bom.totalQty) > 1 ? bom.totalQty : 1));
+    setYieldQty(String(Math.max(toQuantity(bom.totalQty), 1)));
     setLines(
       bom.lines?.length
         ? bom.lines.map((l) => ({
             supplierId: "",
             ingredientId: String(l.ingredientId),
-            qty: String(l.qty),
+            qty: String(toQuantity(l.qty)),
             unit: l.unit || "pcs",
             notes: l.notes || ""
           }))

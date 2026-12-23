@@ -13,7 +13,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { Textarea } from "@/components/ui/textarea";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
-import { formatDateTime, formatRupiah, formatUnitCost } from "@/lib/format";
+import { formatDateTime, formatRupiah, formatUnitCost, formatQty } from "@/lib/format";
 
 const gradeBadge = (grade) => {
   const map = {
@@ -172,7 +172,7 @@ const SupplierScoreDetail = () => {
                   {parseFloat(score.defectRate || 0).toFixed(1)}%
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
-                  {score.defectiveQty}/{score.totalReceivedQty}{" "}
+                  {formatQty(score.defectiveQty)}/{formatQty(score.totalReceivedQty)}{" "}
                   {t("page.supplierPerformance.detail.items")}
                 </div>
               </div>

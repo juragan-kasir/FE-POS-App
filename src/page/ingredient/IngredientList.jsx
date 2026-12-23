@@ -219,7 +219,9 @@ const IngredientList = () => {
       header: t("page.ingredient.list.tableMinStok"),
       align: "right",
       className: "min-w-[120px]",
-      render: (item) => <span className="font-mono text-muted-foreground">{item.minStock}</span>
+      render: (item) => (
+        <span className="font-mono text-muted-foreground">{formatQuantity(item.minStock)}</span>
+      )
     },
     {
       header: t("page.ingredient.list.tableHargaBeli"),

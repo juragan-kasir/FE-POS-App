@@ -232,7 +232,7 @@ const DetailIngredient = () => {
                     <DetailRow
                       icon={AlertTriangle}
                       label={t("page.ingredient.detail.minimalStok")}
-                      value={ingredient.minStock}
+                      value={formatQuantity(ingredient.minStock)}
                     />
                     <DetailRow
                       icon={DollarSign}

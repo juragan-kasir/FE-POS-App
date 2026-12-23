@@ -61,7 +61,7 @@ import { Combobox } from "@/components/ui/combobox";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { format } from "date-fns";
 import { formatCurrencyRupiah } from "@/utils/formatter-currency";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 const statusMap = {
   pending: { class: "bg-yellow-100 text-yellow-800" },
@@ -686,7 +686,7 @@ const DetailSupplier = () => {
                                 </div>
                               </TableCell>
                               <TableCell className="text-right text-sm">
-                                {product.minOrderQty || 1}
+                                {formatQty(product.minOrderQty || 1)}
                               </TableCell>
                               <TableCell className="text-xs text-muted-foreground max-w-[150px] truncate">
                                 {product.notes || "-"}
@@ -728,7 +728,7 @@ const DetailSupplier = () => {
                                 {t("page.supplier.products.table.minOrder")}:
                               </span>
                               <span className="text-xs font-medium">
-                                {product.minOrderQty || 1}
+                                {formatQty(product.minOrderQty || 1)}
                               </span>
                             </div>
                             <div className="flex items-center gap-1 bg-muted/30 rounded-lg px-2.5 py-1.5">

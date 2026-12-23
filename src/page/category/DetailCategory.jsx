@@ -11,7 +11,7 @@ import Modal from "@/components/organism/modal";
 import { getCategoryById, getAllCategory } from "@/services/category";
 import { getAllProduct } from "@/services/product";
 import { dateLocale } from "@/lib/locale";
-import { formatRupiah, formatUnitCost } from "@/lib/format";
+import { formatRupiah, formatUnitCost, formatQty } from "@/lib/format";
 
 const statusBadge = (status, t) => {
   if (status === "active")
@@ -330,14 +330,16 @@ const DetailCategory = () => {
                         {t("breadcrumb.stock")}
                       </span>
                       <span className="font-medium text-foreground/80">
-                        {p.stock ?? 0} {p.unit || "pcs"}
+                        {formatQty(p.stock, p.unit || "pcs")}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <span className="text-muted-foreground/60 w-16 shrink-0">
                         {t("page.category.ui.min")}
                       </span>
-                      <span className="font-medium text-foreground/80">{p.minStock ?? 0}</span>
+                      <span className="font-medium text-foreground/80">
+                        {formatQty(p.minStock)}
+                      </span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <span className="text-muted-foreground/60 w-16 shrink-0">

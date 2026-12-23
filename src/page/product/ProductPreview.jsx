@@ -23,7 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { optimizeImage } from "@/utils/image";
 import DynamicIcon from "@/components/ui/DynamicIcon";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatQty } from "@/lib/format";
 
 const QR_PRIMARY = "#ff6b00";
 const QR_BG = "#fff5ed";
@@ -357,7 +357,7 @@ const QrDetailView = ({ p }) => {
                       ? "bg-red-50 dark:bg-red-900/20 text-red-500"
                       : "bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400"
                   }`}>
-                  {habis ? "❌ Habis" : `✅ Stok: ${formatPrice(p.stock)}`}
+                  {habis ? "❌ Habis" : `✅ Stok: ${formatQty(p.stock)}`}
                 </span>
               </div>
 

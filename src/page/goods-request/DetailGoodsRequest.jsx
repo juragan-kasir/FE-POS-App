@@ -31,6 +31,7 @@ import { getDocumentSpecForGoodsRequest } from "@/components/document/documentMa
 import AbortController from "@/components/organism/abort-controller";
 import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
+import { formatQty } from "@/lib/format";
 
 const statusMap = {
   pending: { class: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400" },
@@ -448,7 +449,7 @@ const DetailGoodsRequest = () => {
                                           )}
                                         </td>
                                         <td className="px-4 py-2 text-center font-mono">
-                                          {item.qty}
+                                          {formatQty(item.qty)}
                                         </td>
                                         <td className="px-4 py-2 text-center">
                                           {item.unit || "pcs"}

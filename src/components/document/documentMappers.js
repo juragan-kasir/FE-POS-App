@@ -1,4 +1,8 @@
-import { formatRupiah, formatUnitCost } from "@/lib/format";
+import { formatQty, formatRupiah, formatUnitCost } from "@/lib/format";
+
+// Not counted yet is "-", never 0.
+const qtyOrDash = (value) => (value == null ? "-" : formatQty(value));
+
 export const getDocumentSpecForGoodsRequest = (d, t) => {
   const statusKey = `goodsRequest.status.${d.status || "pending"}`;
   return {
@@ -17,7 +21,7 @@ export const getDocumentSpecForGoodsRequest = (d, t) => {
     ],
     rows: (d.items || []).map((it) => ({
       item: it.ingredientName || it.productName || "-",
-      qty: it.qty,
+      qty: formatQty(it.qty),
       unit: it.unit || "-"
     })),
     totals: [],
@@ -51,7 +55,7 @@ export const getDocumentSpecForGoodsReceipt = (d, t) => {
     ],
     rows: (d.items || []).map((it) => ({
       item: it.productData?.nameProduct || it.ingredientName || "-",
-      qty: it.qtyReceived || 0,
+      qty: formatQty(it.qtyReceived),
       unit: it.unit || "-",
       costPrice: it.costPrice != null ? formatUnitCost(it.costPrice) : "-",
       batchNumber: it.batchNumber || "-",
@@ -131,7 +135,7 @@ export const getDocumentSpecForPurchaseOrder = (d, t) => {
           : Number(it.quantity) * Number(it.price || it.purchasePrice);
       return {
         item: it.ingredientData?.name || it.productData?.nameProduct || "-",
-        qty: it.quantity,
+        qty: formatQty(it.quantity),
         unit: it.unit || "-",
         price: it.price != null ? formatUnitCost(it.price) : "-",
         total: formatRupiah(lineTotal)
@@ -189,7 +193,7 @@ export const getDocumentSpecForPurchaseReturn = (d, t) => {
       const subtotal = it.subtotal != null ? it.subtotal : Number(it.qty) * Number(it.price);
       return {
         item: it.product?.name || it.ingredient?.name || it.ingredientName || "-",
-        qty: it.qty,
+        qty: formatQty(it.qty),
         unit: it.unit || "-",
         price: it.price != null ? formatUnitCost(it.price) : "-",
         subtotal: formatRupiah(subtotal)
@@ -232,9 +236,9 @@ export const getDocumentSpecForStockOpname = (d, t) => {
       kode: it.kodeBarang || "-",
       nama: it.namaBarang || "-",
       satuan: it.satuan || "-",
-      stokAkhir: it.stokAkhirJumlah ?? it.stokAkhir ?? "-",
-      stokFisik: it.stokFisikJumlah ?? it.stokFisik ?? "-",
-      selisih: it.selisihJumlah ?? it.selisih ?? "-"
+      stokAkhir: qtyOrDash(it.stokAkhirJumlah ?? it.stokAkhir),
+      stokFisik: qtyOrDash(it.stokFisikJumlah ?? it.stokFisik),
+      selisih: qtyOrDash(it.selisihJumlah ?? it.selisih)
     })),
     totals: [],
     signature: {
@@ -290,7 +294,7 @@ export const getDocumentSpecForProductionOrder = (d, t) => {
       { label: t("page.productionOrder.detail.produk"), value: d.productData?.nameProduct },
       { label: t("page.productionOrder.detail.store"), value: d.storeData?.name },
       { label: t("page.productionOrder.detail.tanggalJadwal"), value: d.scheduledDate },
-      { label: t("page.productionOrder.detail.jumlahRencana"), value: plannedQty },
+      { label: t("page.productionOrder.detail.jumlahRencana"), value: formatQty(plannedQty) },
       { label: t("document.status"), value: t(statusKey) }
     ],
     columns: [
@@ -301,9 +305,9 @@ export const getDocumentSpecForProductionOrder = (d, t) => {
     ],
     rows: (d.bomComponents || []).map((it) => ({
       ingredient: it.ingredientName || it.name || "-",
-      qty: it.qty,
+      qty: formatQty(it.qty),
       unit: it.unit || "-",
-      totalRequired: Number(it.qty) * plannedQty || 0
+      totalRequired: formatQty(Number(it.qty) * plannedQty)
     })),
     totals: [],
     signature: {
