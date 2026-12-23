@@ -60,6 +60,7 @@ import {
 } from "@/components/ui/dialog";
 import { useLocations } from "@/queries/useLocations";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const PROMO_TYPE_LABELS = {
   bogo: "BOGO",
@@ -301,7 +302,7 @@ const DiscountList = () => {
         if (cond.promoType === "category" || cond.promoType === "happyHour")
           return `${cond.discountPercent || item.value}%`;
         if (item.type === "percent") return `${item.value}%`;
-        return `Rp${item.value?.toLocaleString("id-ID") || item.value}`;
+        return formatRupiah(item.value);
       }
     },
     {
@@ -768,7 +769,7 @@ const DiscountList = () => {
                 <span>
                   {extendTarget.type === "percent"
                     ? `${extendTarget.value}%`
-                    : `Rp${extendTarget.value?.toLocaleString("id-ID")}`}
+                    : formatRupiah(extendTarget.value)}
                 </span>
               </div>
               <div className="text-xs text-blue-600 dark:text-blue-400">

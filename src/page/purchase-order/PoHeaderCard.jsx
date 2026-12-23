@@ -12,6 +12,7 @@ import { TimePicker } from "@/components/ui/time-picker";
 import { Combobox } from "@/components/ui/combobox";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { storeIdsEqual } from "@/utils/storeId";
+import { formatRupiah } from "@/lib/format";
 
 const PIC_LIST_CLOSE_DELAY = 200;
 const MAX_DP_PERCENT = 100;
@@ -241,8 +242,8 @@ const PoHeaderCard = ({
               </p>
               {header.dpPercent > 0 && (
                 <p className="text-xs text-primary font-medium mt-1">
-                  {t("page.purchaseOrder.add.dpAmount")}: Rp{" "}
-                  {((finalAmount * header.dpPercent) / PERCENT).toLocaleString("id-ID")}
+                  {t("page.purchaseOrder.add.dpAmount")}:{" "}
+                  {formatRupiah((finalAmount * header.dpPercent) / PERCENT)}
                 </p>
               )}
             </div>

@@ -24,6 +24,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import i18next from "i18next";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah, formatUnitCost } from "@/lib/format";
 
 const statusBadge = {
   pending: {
@@ -255,10 +256,10 @@ const DetailPurchaseReturn = () => {
                             {item.unit || "pcs"}
                           </td>
                           <td className="py-3 px-4 text-right font-mono text-muted-foreground">
-                            Rp {Number(item.price || 0).toLocaleString("id-ID")}
+                            {formatUnitCost(item.price)}
                           </td>
                           <td className="py-3 px-4 text-right font-mono font-medium">
-                            Rp {Number(item.subtotal || 0).toLocaleString("id-ID")}
+                            {formatRupiah(item.subtotal)}
                           </td>
                           <td className="py-3 px-4 text-muted-foreground">{item.notes || "-"}</td>
                         </tr>
@@ -295,7 +296,7 @@ const DetailPurchaseReturn = () => {
                       {t("page.purchaseReturn.detail.table.totalAmount")}
                     </p>
                     <p className="text-lg font-bold font-mono text-primary">
-                      Rp {Number(ret.totalAmount || 0).toLocaleString("id-ID")}
+                      {formatRupiah(ret.totalAmount)}
                     </p>
                   </Card>
                 </div>

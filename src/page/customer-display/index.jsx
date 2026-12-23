@@ -4,6 +4,7 @@ import { Store, ShoppingBag, Clock, QrCode } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { axiosInstance } from "@/services";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const getStatusLabel = (t) => ({
   pending: t("page.customerDisplay.statusPending"),
@@ -19,7 +20,7 @@ const statusColor = {
   served: "text-gray-600 bg-gray-50"
 };
 
-const formatCurrency = (val) => `Rp${(val || 0).toLocaleString("id-ID")}`;
+const formatCurrency = (val) => formatRupiah(val);
 
 const CustomerDisplay = () => {
   const { t } = useTranslation();

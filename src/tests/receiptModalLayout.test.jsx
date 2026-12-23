@@ -109,7 +109,7 @@ describe("ReceiptModal layout", () => {
   test("summary shows the paid total and a readable payment method", async () => {
     renderModal(ORDER);
     const summary = await screen.findByRole("region", { name: "page.cashier.receipt.summary" });
-    expect(within(summary).getByText("Rp4.440")).toBeInTheDocument();
+    expect(within(summary).getByText("Rp 4.440")).toBeInTheDocument();
     expect(within(summary).getByText("E-Wallet")).toBeInTheDocument();
     expect(within(summary).getByRole("status")).toHaveTextContent(
       "page.cashier.receipt.paymentSuccess"
@@ -155,6 +155,6 @@ describe("ReceiptModal layout", () => {
     renderModal({ ...ORDER, paymentMethod: "cash", cashAmount: 10000, changeAmount: 5560 });
     const summary = await screen.findByRole("region", { name: "page.cashier.receipt.summary" });
     expect(within(summary).getByText("Tunai")).toBeInTheDocument();
-    expect(within(summary).getByText("Rp5.560")).toBeInTheDocument();
+    expect(within(summary).getByText("Rp 5.560")).toBeInTheDocument();
   });
 });

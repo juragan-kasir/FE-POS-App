@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DynamicIcon from "@/components/ui/DynamicIcon";
+import { formatRupiah } from "@/lib/format";
 
 const DISPLAY_FONT = '"Poppins", "Inter", system-ui, sans-serif';
 const QR_PRIMARY = "#ff6b00";
@@ -286,7 +287,9 @@ const CategoryPreviewModal = ({ open, onOpenChange, category }) => {
                         Produk {i + 1}
                       </p>
                       <div className="flex items-center justify-between gap-1">
-                        <p className="text-xs font-bold text-primary">Rp {10000 + i * 5000}</p>
+                        <p className="text-xs font-bold text-primary">
+                          {formatRupiah(10000 + i * 5000)}
+                        </p>
                         {i % 3 === 2 && (
                           <span className="text-[8px] text-destructive font-semibold uppercase">
                             Habis

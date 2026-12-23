@@ -37,6 +37,7 @@ import { Input } from "@/components/ui/input";
 import { useFormExit } from "@/hooks/useLeaveGuard";
 import { useFieldErrors } from "@/hooks/useFieldErrors";
 import { FieldError } from "@/components/ui/field-error";
+import { formatRupiah } from "@/lib/format";
 
 const icons = [
   { name: "star", component: Star, fill: true },
@@ -134,12 +135,7 @@ const EditMemberTier = () => {
   const formatIDR = (value) => {
     if (!value) return "";
     const num = Number(value);
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(num);
+    return formatRupiah(num);
   };
 
   const editMutation = useMutation(editMemberTier, {

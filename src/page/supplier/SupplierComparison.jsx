@@ -46,6 +46,7 @@ import {
 } from "@/components/ui/select";
 import PageHeader from "@/components/ui/PageHeader";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
+import { formatUnitCost } from "@/lib/format";
 
 const PAGE_SIZES = [5, 10, 15, 20, 25, 50, 100];
 const DEFAULT_PAGE_SIZE = 10;
@@ -199,7 +200,7 @@ const SupplierComparison = () => {
 
   const formatIDR = (num) => {
     if (!num && num !== 0) return "-";
-    return `Rp ${Number(num).toLocaleString("id-ID")}`;
+    return formatUnitCost(num);
   };
 
   const getQualityStars = (rating) => {

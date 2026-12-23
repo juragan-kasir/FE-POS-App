@@ -1,3 +1,4 @@
+import { formatRupiah, formatUnitCost } from "@/lib/format";
 export const getDocumentSpecForGoodsRequest = (d, t) => {
   const statusKey = `goodsRequest.status.${d.status || "pending"}`;
   return {
@@ -52,7 +53,7 @@ export const getDocumentSpecForGoodsReceipt = (d, t) => {
       item: it.productData?.nameProduct || it.ingredientName || "-",
       qty: it.qtyReceived || 0,
       unit: it.unit || "-",
-      costPrice: it.costPrice != null ? `Rp ${Number(it.costPrice).toLocaleString("id-ID")}` : "-",
+      costPrice: it.costPrice != null ? formatUnitCost(it.costPrice) : "-",
       batchNumber: it.batchNumber || "-",
       expiryDate: it.expiryDate || "-"
     })),
@@ -132,26 +133,26 @@ export const getDocumentSpecForPurchaseOrder = (d, t) => {
         item: it.ingredientData?.name || it.productData?.nameProduct || "-",
         qty: it.quantity,
         unit: it.unit || "-",
-        price: it.price != null ? `Rp ${Number(it.price).toLocaleString("id-ID")}` : "-",
-        total: `Rp ${Number(lineTotal).toLocaleString("id-ID")}`
+        price: it.price != null ? formatUnitCost(it.price) : "-",
+        total: formatRupiah(lineTotal)
       };
     }),
     totals: [
       {
         label: t("document.subtotal"),
-        value: `Rp ${Number(d.totalAmount || 0).toLocaleString("id-ID")}`
+        value: formatRupiah(d.totalAmount)
       },
       {
         label: t("document.discount"),
-        value: `Rp ${Number(d.discount || 0).toLocaleString("id-ID")}`
+        value: formatRupiah(d.discount)
       },
       {
         label: t("document.fee"),
-        value: `Rp ${Number(d.additionalCost || 0).toLocaleString("id-ID")}`
+        value: formatUnitCost(d.additionalCost)
       },
       {
         label: t("document.grandTotal"),
-        value: `Rp ${Number(d.finalAmount || 0).toLocaleString("id-ID")}`
+        value: formatRupiah(d.finalAmount)
       }
     ],
     signature: {
@@ -190,14 +191,14 @@ export const getDocumentSpecForPurchaseReturn = (d, t) => {
         item: it.product?.name || it.ingredient?.name || it.ingredientName || "-",
         qty: it.qty,
         unit: it.unit || "-",
-        price: it.price != null ? `Rp ${Number(it.price).toLocaleString("id-ID")}` : "-",
-        subtotal: `Rp ${Number(subtotal).toLocaleString("id-ID")}`
+        price: it.price != null ? formatUnitCost(it.price) : "-",
+        subtotal: formatRupiah(subtotal)
       };
     }),
     totals: [
       {
         label: t("document.grandTotal"),
-        value: `Rp ${Number(d.totalAmount || 0).toLocaleString("id-ID")}`
+        value: formatRupiah(d.totalAmount)
       }
     ],
     signature: {
@@ -255,7 +256,7 @@ export const getDocumentSpecForDelivery = (d, t) => {
       { label: t("page.delivery.detail.address"), value: d.deliveryAddress },
       {
         label: t("page.delivery.detail.deliveryFee"),
-        value: d.deliveryFee != null ? `Rp ${Number(d.deliveryFee).toLocaleString("id-ID")}` : "-"
+        value: d.deliveryFee != null ? formatRupiah(d.deliveryFee) : "-"
       },
       { label: t("document.status"), value: t(statusKey) },
       ...(d.driver || d.driverName

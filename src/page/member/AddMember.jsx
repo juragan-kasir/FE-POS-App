@@ -26,6 +26,7 @@ import { useFieldErrors } from "@/hooks/useFieldErrors";
 import { FieldError } from "@/components/ui/field-error";
 import { createdId } from "@/utils/createdRecord";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
+import { formatQty } from "@/lib/format";
 
 const formSchema = z.object({
   name: z.string().min(1),
@@ -390,11 +391,11 @@ const AddMember = () => {
                                   </p>
                                   <p className="text-xs text-muted-foreground mt-0.5">
                                     <span className="font-semibold">
-                                      {selected.minPoints?.toLocaleString?.() || 0}
+                                      {formatQty(selected.minPoints)}
                                     </span>
                                     {" — "}
                                     <span className="font-semibold">
-                                      {selected.maxPoints?.toLocaleString?.() || "∞"}
+                                      {selected.maxPoints ? formatQty(selected.maxPoints) : "∞"}
                                     </span>{" "}
                                     PTS
                                   </p>

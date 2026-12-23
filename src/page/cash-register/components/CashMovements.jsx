@@ -21,6 +21,7 @@ import {
   isMoneyInputInvalid,
   resolveMoneyInput
 } from "@/utils/moneyInput";
+import { formatRupiah } from "@/lib/format";
 
 const MOVEMENT_TYPES = ["cash_in", "cash_out"];
 const REASON_CODES = [
@@ -35,7 +36,7 @@ const REASON_CODES = [
 
 const formatIDR = (num) => {
   if (num === null || num === undefined) return "-";
-  return "Rp " + Number(num).toLocaleString("id-ID");
+  return formatRupiah(num);
 };
 
 export const newIdempotencyKey = () => {

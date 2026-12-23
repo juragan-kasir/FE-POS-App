@@ -2,10 +2,11 @@ import React, { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Smartphone, Wallet, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatRupiah } from "@/lib/format";
 
 const AUTO_DISMISS_MS = 180000;
 
-const formatIDR = (val) => `Rp ${(val || 0).toLocaleString("id-ID")}`;
+const formatIDR = (val) => formatRupiah(val);
 
 const QrisPaymentModal = ({ event, onDismiss }) => {
   const { t } = useTranslation();

@@ -44,6 +44,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { isSalaryCategoryName } from "@/lib/salary-category";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const statusBadge = {
   draft: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
@@ -72,7 +73,7 @@ const fmtDate = (date) =>
 
 const fmtRp = (val) => {
   const n = parseSalary(val);
-  return n > 0 ? `Rp ${n.toLocaleString("id-ID")}` : "-";
+  return n > 0 ? formatRupiah(n) : "-";
 };
 
 const DetailRow = ({ icon: Icon, label, value }) => (
@@ -269,9 +270,7 @@ const DetailExpense = () => {
                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
                       {t("page.expense.detail.amount")}
                     </p>
-                    <p className="text-lg font-bold text-foreground">
-                      Rp {Number(item.amount || 0).toLocaleString("id-ID")}
-                    </p>
+                    <p className="text-lg font-bold text-foreground">{formatRupiah(item.amount)}</p>
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">

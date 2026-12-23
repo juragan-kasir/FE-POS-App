@@ -24,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useFormExit } from "@/hooks/useLeaveGuard";
 import { useFieldErrors } from "@/hooks/useFieldErrors";
 import { FieldError } from "@/components/ui/field-error";
+import { formatQty } from "@/lib/format";
 
 const editSchema = z.object({
   name: z.string().min(1),
@@ -388,11 +389,11 @@ const EditMember = () => {
                                 </p>
                                 <p className="text-xs text-muted-foreground mt-0.5">
                                   <span className="font-semibold">
-                                    {selected.minPoints?.toLocaleString?.() || 0}
+                                    {formatQty(selected.minPoints)}
                                   </span>
                                   {" — "}
                                   <span className="font-semibold">
-                                    {selected.maxPoints?.toLocaleString?.() || "∞"}
+                                    {selected.maxPoints ? formatQty(selected.maxPoints) : "∞"}
                                   </span>{" "}
                                   PTS
                                 </p>

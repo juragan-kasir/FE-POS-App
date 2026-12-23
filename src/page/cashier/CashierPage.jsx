@@ -81,6 +81,7 @@ import { formatStoreTime } from "@/utils/storeTimezone";
 import { CASH_REGISTER_PATHS } from "@/constants/cashRegister";
 import { useCurrentCashRegister } from "./hooks/useCurrentCashRegister";
 import CashierShiftNotice from "./components/CashierShiftNotice";
+import { formatRupiah } from "@/lib/format";
 
 const CashierPage = () => {
   const { t } = useTranslation();
@@ -914,9 +915,7 @@ const CashierPage = () => {
                   {t("page.cashier.checkoutItemsCount", { count: totalItems })}
                 </span>
               </span>
-              <span className="text-base font-bold tabular-nums">
-                Rp {subtotal.toLocaleString("id-ID")}
-              </span>
+              <span className="text-base font-bold tabular-nums">{formatRupiah(subtotal)}</span>
             </button>
           )}
 

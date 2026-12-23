@@ -44,6 +44,7 @@ import { qk } from "@/queries/keys";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { dateLocale } from "@/lib/locale";
 import { isReactivatableStatus } from "@/lib/store-lifecycle";
+import { formatQty, formatRupiah } from "@/lib/format";
 
 const LocationList = () => {
   const { t } = useTranslation();
@@ -254,7 +255,7 @@ const LocationList = () => {
       header: t("page.location.table.dailyTarget"),
       render: (loc) => (
         <span className="text-xs font-semibold text-foreground">
-          {loc.dailyTarget ? `Rp ${Number(loc.dailyTarget).toLocaleString("id-ID")}` : "-"}
+          {loc.dailyTarget ? formatRupiah(loc.dailyTarget) : "-"}
         </span>
       )
     },
@@ -422,14 +423,14 @@ const LocationList = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <StatCard
                     label={t("page.location.stats.total")}
-                    value={(data?.stats?.total ?? data?.total ?? 0).toLocaleString()}
+                    value={formatQty(data?.stats?.total ?? data?.total ?? 0)}
                     icon={Building2}
                     variant="default"
                     subtitle={t("page.location.stats.totalSub")}
                   />
                   <StatCard
                     label={t("page.location.stats.cities")}
-                    value={(data?.stats?.cities ?? 0).toLocaleString()}
+                    value={formatQty(data?.stats?.cities ?? 0)}
                     icon={Map}
                     variant="gold"
                     subtitle={`${(data?.stats?.total ?? 0) > 0 ? Math.round(((data?.stats?.cities ?? 0) / (data?.stats?.total ?? 1)) * 100) : 0}% ${t("page.location.stats.citiesSub")}`}
@@ -438,21 +439,21 @@ const LocationList = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <StatCard
                     label={t("page.location.stats.active")}
-                    value={(data?.stats?.active ?? 0).toLocaleString()}
+                    value={formatQty(data?.stats?.active ?? 0)}
                     icon={CheckCircle}
                     variant="active"
                     subtitle={`${(data?.stats?.total ?? 0) > 0 ? Math.round(((data?.stats?.active ?? 0) / (data?.stats?.total ?? 1)) * 100) : 0}% ${t("page.location.stats.activeSub")}`}
                   />
                   <StatCard
                     label={t("page.location.stats.inactive")}
-                    value={(data?.stats?.inactive ?? 0).toLocaleString()}
+                    value={formatQty(data?.stats?.inactive ?? 0)}
                     icon={XCircle}
                     variant="inactive"
                     subtitle={t("page.location.stats.inactiveSub")}
                   />
                   <StatCard
                     label={t("page.location.stats.draft")}
-                    value={(data?.stats?.draft ?? 0).toLocaleString()}
+                    value={formatQty(data?.stats?.draft ?? 0)}
                     icon={FileEdit}
                     variant="draft"
                     subtitle={t("page.location.stats.draftSub")}
@@ -647,9 +648,7 @@ const LocationList = () => {
             <input
               id="location-list-target-amount"
               type="text"
-              value={
-                targetModal.value ? `Rp ${Number(targetModal.value).toLocaleString("id-ID")}` : ""
-              }
+              value={targetModal.value ? formatRupiah(targetModal.value) : ""}
               onChange={(e) =>
                 setTargetModal({ ...targetModal, value: e.target.value.replace(/[^0-9]/g, "") })
               }

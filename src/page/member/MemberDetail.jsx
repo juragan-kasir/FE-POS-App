@@ -30,6 +30,7 @@ import AbortController from "@/components/organism/abort-controller";
 import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import { dateLocale } from "@/lib/locale";
+import { formatQty, formatRupiah } from "@/lib/format";
 
 const getInitials = (name) => {
   if (!name) return "?";
@@ -58,12 +59,7 @@ const avatarBg = (name) => {
 };
 
 const formatCurrency = (value) => {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0
-  }).format(value || 0);
+  return formatRupiah(value || 0);
 };
 
 const MemberDetail = () => {
@@ -382,7 +378,7 @@ const MemberDetail = () => {
                     {t("page.member.detail.totalPoints")}
                   </span>
                   <span className="text-lg font-bold text-primary">
-                    {points.toLocaleString()} {t("page.member.ui.pts")}
+                    {formatQty(points)} {t("page.member.ui.pts")}
                   </span>
                 </div>
                 <div className="w-full bg-muted rounded-full h-2">
@@ -396,7 +392,7 @@ const MemberDetail = () => {
                 <p className="text-xs text-muted-foreground mt-1">
                   {t("page.member.detail.nextTier", {
                     tier: nextTier,
-                    points: pointsRemaining.toLocaleString()
+                    points: formatQty(pointsRemaining)
                   })}
                 </p>
               </div>
@@ -408,7 +404,7 @@ const MemberDetail = () => {
                   </p>
                   <p className="text-xs text-destructive">
                     {t("page.member.detail.pointsExpireOn", {
-                      count: expiringPoints.toLocaleString(),
+                      count: formatQty(expiringPoints),
                       date: expiringDate
                     })}
                   </p>
@@ -624,10 +620,12 @@ const MemberDetail = () => {
                               <td
                                 className={`px-4 py-3 text-sm font-bold text-right ${(pt.pointsChange || pt.points) > 0 ? "text-green-600" : "text-red-600"}`}>
                                 {(pt.pointsChange || pt.points) > 0 ? "+" : ""}
-                                {(pt.pointsChange || pt.points)?.toLocaleString() || 0}
+                                {formatQty(pt.pointsChange || pt.points)}
                               </td>
                               <td className="px-4 py-3 text-sm font-semibold text-right text-foreground">
-                                {(pt.pointsAfter || pt.balance)?.toLocaleString() || "-"}
+                                {pt.pointsAfter || pt.balance
+                                  ? formatQty(pt.pointsAfter || pt.balance)
+                                  : "-"}
                               </td>
                             </tr>
                           ))

@@ -16,10 +16,11 @@ import ThankYouModal from "./ThankYouModal";
 import QrisPaymentModal from "./QrisPaymentModal";
 import { useLocations } from "@/queries/useLocations";
 import { Button } from "@/components/ui/button";
+import { formatRupiah } from "@/lib/format";
 
 const EVENT_RECENCY_MS = 30000;
 
-const formatIDR = (val) => `Rp ${(val || 0).toLocaleString("id-ID")}`;
+const formatIDR = (val) => formatRupiah(val);
 
 const readCart = () => {
   try {

@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getDiscountById } from "@/services/discount";
 import { useLocations } from "@/queries/useLocations";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const statusBadge = (status, t) => {
   if (status === "active")
@@ -202,9 +203,7 @@ const DetailDiscount = () => {
                   {t("page.discount.form.minPurchase")}
                 </p>
                 <p className="font-medium">
-                  {discount.minimumOrder
-                    ? `Rp${discount.minimumOrder.toLocaleString("id-ID")}`
-                    : "0"}
+                  {discount.minimumOrder ? formatRupiah(discount.minimumOrder) : "0"}
                 </p>
               </div>
               <div>
@@ -212,9 +211,7 @@ const DetailDiscount = () => {
                   {t("page.discount.form.maxDiscount")}
                 </p>
                 <p className="font-medium">
-                  {discount.maximumDiscount
-                    ? `Rp${discount.maximumDiscount.toLocaleString("id-ID")}`
-                    : "0"}
+                  {discount.maximumDiscount ? formatRupiah(discount.maximumDiscount) : "0"}
                 </p>
               </div>
               <div>

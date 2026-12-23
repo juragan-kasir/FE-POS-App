@@ -11,6 +11,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import i18next from "i18next";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const methodBadge = {
   cash: {
@@ -179,9 +180,7 @@ const PurchasePaymentDetail = () => {
                 <table className="w-full text-sm">
                   <tbody className="divide-y divide-border">
                     <Row label={t("page.purchasePayment.detail.amount")}>
-                      <span className="text-lg font-bold">
-                        Rp {Number(payment.amount).toLocaleString("id-ID")}
-                      </span>
+                      <span className="text-lg font-bold">{formatRupiah(payment.amount)}</span>
                     </Row>
                     <Row label={t("page.purchasePayment.detail.paymentMethod")}>
                       <span className="capitalize">
@@ -238,10 +237,7 @@ const PurchasePaymentDetail = () => {
                     </Row>
                     <Row label={t("page.purchasePayment.detail.poAmount")}>
                       <span className="font-medium">
-                        Rp{" "}
-                        {Number(payment.purchaseOrderData?.finalAmount || 0).toLocaleString(
-                          "id-ID"
-                        )}
+                        {formatRupiah(payment.purchaseOrderData?.finalAmount)}
                       </span>
                     </Row>
                   </tbody>

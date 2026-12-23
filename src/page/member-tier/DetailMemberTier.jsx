@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import AbortController from "@/components/organism/abort-controller";
 import PageHeader from "@/components/ui/PageHeader";
 import { dateLocale } from "@/lib/locale";
+import { formatQty } from "@/lib/format";
 
 const formatDate = (dateStr) => {
   if (!dateStr) return "-";
@@ -226,7 +227,7 @@ const DetailMemberTier = () => {
                     {t("page.memberTier.detail.minPoints")}
                   </p>
                   <p className="text-sm font-semibold text-foreground mt-0.5">
-                    {tier.minPoints?.toLocaleString?.() || 0}
+                    {formatQty(tier.minPoints)}
                   </p>
                 </div>
               </div>
@@ -239,7 +240,7 @@ const DetailMemberTier = () => {
                     {t("page.memberTier.detail.maxPoints")}
                   </p>
                   <p className="text-sm font-semibold text-foreground mt-0.5">
-                    {tier.maxPoints?.toLocaleString?.() || "~"}
+                    {tier.maxPoints ? formatQty(tier.maxPoints) : "~"}
                   </p>
                 </div>
               </div>

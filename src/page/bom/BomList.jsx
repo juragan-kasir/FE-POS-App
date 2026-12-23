@@ -22,6 +22,7 @@ import { formatQuantity } from "@/utils/quantity";
 import PageHeader from "@/components/ui/PageHeader";
 import { useLocations } from "@/queries/useLocations";
 import { HppStatusBadge } from "@/components/organism/RecipeHppSummary";
+import { formatUnitCost } from "@/lib/format";
 
 // Only an active recipe deducts ingredients at sale; draft/inactive ones
 // refuse the sale of a recipe-driven menu instead of consuming a guess.
@@ -147,9 +148,7 @@ const BomList = () => {
       render: (item) => (
         <div className="space-y-1">
           <span className="font-mono text-sm block">
-            {item.costing?.hppPerPortion == null
-              ? "-"
-              : `Rp ${Number(item.costing.hppPerPortion).toLocaleString("id-ID")}`}
+            {item.costing?.hppPerPortion == null ? "-" : formatUnitCost(item.costing.hppPerPortion)}
           </span>
           <HppStatusBadge status={item.costing?.status} />
           {Number(item.totalQty) > 1 && (

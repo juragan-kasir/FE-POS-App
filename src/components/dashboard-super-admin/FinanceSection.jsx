@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { formatCurrencyRupiah } from "@/utils/formatter-currency";
 import { useModuleOn } from "@/state/modules";
 import { selectNetProfit, selectProfitMargin } from "@/lib/profit-figures";
+import { formatRupiahShort } from "@/lib/format";
 
 const FinanceSection = ({ finance, summary }) => {
   const { t, i18n } = useTranslation();
@@ -26,11 +27,7 @@ const FinanceSection = ({ finance, summary }) => {
   const locale = i18n.language === "en" ? "en-US" : "id-ID";
   const million = t("page.dashboardSuperAdmin.short.million");
   const thousand = t("page.dashboardSuperAdmin.short.thousand");
-  const miniAmount = (val) =>
-    val >= 1000000
-      ? `${(val / 1000000).toFixed(1)}${million}`
-      : `${(val / 1000).toFixed(0)}${thousand}`;
-  const fmtShort = (val) => (val >= 1000 ? `Rp${miniAmount(val)}` : `Rp${val}`);
+  const fmtShort = (val) => formatRupiahShort(val, { million, thousand });
 
   const cashFlow = (finance?.cashFlow || []).map((d) => ({
     ...d,
@@ -126,8 +123,8 @@ const FinanceSection = ({ finance, summary }) => {
               t("page.dashboardSuperAdmin.finance.revenue"),
               formatCurrencyRupiah(summary.revenue),
               t("page.dashboardSuperAdmin.finance.discountTax", {
-                discount: miniAmount(summary.discount),
-                tax: miniAmount(summary.tax)
+                discount: fmtShort(summary.discount),
+                tax: fmtShort(summary.tax)
               })
             )}
             {expenseOn &&

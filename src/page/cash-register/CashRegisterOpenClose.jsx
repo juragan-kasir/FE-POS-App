@@ -25,10 +25,11 @@ import { useLocations } from "@/queries/useLocations";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { Textarea } from "@/components/ui/textarea";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
+import { formatRupiah } from "@/lib/format";
 
 const formatIDR = (num) => {
   if (!num && num !== 0) return "";
-  return "Rp " + Number(num).toLocaleString("id-ID");
+  return formatRupiah(num);
 };
 
 const parseIDR = (str) => {

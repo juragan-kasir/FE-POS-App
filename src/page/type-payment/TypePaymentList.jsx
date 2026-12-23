@@ -44,6 +44,7 @@ import NoStore from "@/components/ui/NoStore";
 import PageHeader from "@/components/ui/PageHeader";
 import { useGlobalStoreFilter } from "@/hooks/useGlobalStoreFilter";
 import { useLocations } from "@/queries/useLocations";
+import { formatRupiah } from "@/lib/format";
 
 const TypePaymentList = () => {
   const { t, i18n } = useTranslation();
@@ -198,7 +199,7 @@ const TypePaymentList = () => {
         }
         return (
           <span className="text-sm font-mono text-muted-foreground">
-            {Number(row.fee) > 0 ? `Rp ${Number(row.fee).toLocaleString("id-ID")}` : "-"}
+            {Number(row.fee) > 0 ? formatRupiah(row.fee) : "-"}
           </span>
         );
       }

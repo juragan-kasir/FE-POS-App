@@ -35,6 +35,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { useLocations } from "@/queries/useLocations";
 import { toCsv, downloadCsv } from "@/lib/csv";
 import { todayDateOnly } from "@/utils/dateOnly";
+import { formatQty } from "@/lib/format";
 
 const getStatus = (user, t) => {
   const statusConfig = {
@@ -364,7 +365,7 @@ const AdminList = () => {
               <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5">
                 <StatCard
                   label={t("page.user.adminList.statsTotal")}
-                  value={(data?.stats?.total || total || 0).toLocaleString()}
+                  value={formatQty(data?.stats?.total || total)}
                   icon={Shield}
                   variant="default"
                   subtitle={t("page.user.adminList.statsTotalBadge")}
@@ -372,21 +373,21 @@ const AdminList = () => {
                 />
                 <StatCard
                   label={t("page.user.adminList.statsActive")}
-                  value={(data?.stats?.active || 0).toLocaleString()}
+                  value={formatQty(data?.stats?.active)}
                   icon={CheckCircle}
                   variant="active"
                   subtitle={`${total > 0 ? Math.round(((data?.stats?.active || 0) / (data?.stats?.total || total || 1)) * 100) : 0}${t("page.user.adminList.statsActivePercent")}`}
                 />
                 <StatCard
                   label={t("page.user.adminList.statsPending")}
-                  value={(data?.stats?.pending || 0).toLocaleString()}
+                  value={formatQty(data?.stats?.pending)}
                   icon={FileEdit}
                   variant="draft"
                   subtitle={t("page.user.adminList.statsPendingBadge")}
                 />
                 <StatCard
                   label={t("common.inactive")}
-                  value={(data?.stats?.inactive || 0).toLocaleString()}
+                  value={formatQty(data?.stats?.inactive)}
                   icon={XCircle}
                   variant="inactive"
                 />

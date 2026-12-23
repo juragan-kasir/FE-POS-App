@@ -28,6 +28,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import PropTypes from "prop-types";
 import { formatQuantity } from "@/utils/quantity";
 import { dateLocale } from "@/lib/locale";
+import { formatUnitCost } from "@/lib/format";
 
 const DetailRow = ({ icon: Icon, label, value }) => (
   <div className="flex items-start gap-3 py-3 border-b border-border last:border-b-0">
@@ -237,9 +238,7 @@ const DetailIngredient = () => {
                       icon={DollarSign}
                       label={t("page.ingredient.detail.hargaBeli")}
                       value={
-                        ingredient.costPrice != null
-                          ? `Rp ${Number(ingredient.costPrice).toLocaleString("id-ID")}`
-                          : "-"
+                        ingredient.costPrice != null ? formatUnitCost(ingredient.costPrice) : "-"
                       }
                     />
                   </div>

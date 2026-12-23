@@ -36,6 +36,7 @@ import { useDomDirtyTracking } from "@/hooks/useDomDirtyTracking";
 import { useFormExit } from "@/hooks/useLeaveGuard";
 import { useUnsavedChangesGuard } from "@/contexts/UnsavedChangesContext";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
+import { formatRupiah } from "@/lib/format";
 
 const toDate = (v) => {
   if (!v) return null;
@@ -247,7 +248,7 @@ const EditBusinessTrip = () => {
   const hasItems = (items || []).some((it) => String(it.komponen || "").trim() !== "");
   const showBudgetWarning = declaredBudgetNum > 0 && hasItems && breakdownSum !== declaredBudgetNum;
   const budgetDiff = declaredBudgetNum - breakdownSum;
-  const fmtMoney = (n) => `Rp ${Number(n || 0).toLocaleString("id-ID")}`;
+  const fmtMoney = (n) => formatRupiah(n);
 
   const doSubmit = async (data) => {
     setIsSubmitting(true);

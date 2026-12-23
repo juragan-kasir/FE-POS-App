@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatRupiah } from "@/lib/format";
 
 export const SPECIFIC_SCOPES = ["specific_products", "specific_categories", "specific_members"];
 
@@ -131,7 +132,7 @@ export const timeOf = (date, fallback) =>
 
 export const formatIDR = (num) => {
   if (!num && num !== 0) return "";
-  return "Rp " + Number(num).toLocaleString("id-ID");
+  return formatRupiah(num);
 };
 
 export const parseIDR = (str) => {

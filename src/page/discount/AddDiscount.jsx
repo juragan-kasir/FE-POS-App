@@ -57,6 +57,7 @@ import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { useFormExit } from "@/hooks/useLeaveGuard";
 import { createdId } from "@/utils/createdRecord";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
+import { formatRupiah } from "@/lib/format";
 const PROMO_TYPES = {
   standard: "page.discount.form.promoType.standard",
   bogo: "page.discount.form.promoType.bogo",
@@ -104,12 +105,7 @@ const AddDiscount = () => {
 
   const formatIDR = (value) => {
     if (!value && value !== 0) return "";
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(Number(value));
+    return formatRupiah(Number(value));
   };
 
   const baseFields = useMemo(

@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/dialog";
 import { useLocations } from "@/queries/useLocations";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 // Polling fallback interval while the store room is not confirmed. An
 // engineering default (DR-19: polling is engineering-owned); the numeric
@@ -416,7 +417,7 @@ const CustomerOrderManagement = () => {
                                       {item.productName}
                                     </span>
                                     <span className="text-muted-foreground text-xs">
-                                      Rp{Number(item.price).toLocaleString("id-ID")}
+                                      {formatRupiah(item.price)}
                                     </span>
                                   </div>
                                   <span className="font-bold text-primary shrink-0">
@@ -451,14 +452,14 @@ const CustomerOrderManagement = () => {
                             <span className="text-muted-foreground">
                               {t("page.customerOrder.subtotal")}:
                             </span>
-                            <span>Rp{Number(order.subTotal).toLocaleString("id-ID")}</span>
+                            <span>{formatRupiah(order.subTotal)}</span>
                           </div>
                           {order.discountAmount > 0 && (
                             <div className="flex items-center gap-2 text-xs text-green-600 dark:text-green-400 justify-between lg:justify-end">
                               <span className="text-muted-foreground">
                                 {t("page.customerOrder.discount")}:
                               </span>
-                              <span>-Rp{Number(order.discountAmount).toLocaleString("id-ID")}</span>
+                              <span>-{formatRupiah(order.discountAmount)}</span>
                             </div>
                           )}
                           {order.taxAmount > 0 && (
@@ -466,7 +467,7 @@ const CustomerOrderManagement = () => {
                               <span className="text-muted-foreground">
                                 {t("page.customerOrder.taxRate", { rate: order.taxRate || 0 })}:
                               </span>
-                              <span>Rp{Number(order.taxAmount).toLocaleString("id-ID")}</span>
+                              <span>{formatRupiah(order.taxAmount)}</span>
                             </div>
                           )}
                           {order.serviceChargeAmount > 0 && (
@@ -474,9 +475,7 @@ const CustomerOrderManagement = () => {
                               <span className="text-muted-foreground">
                                 {t("page.customerOrder.service")}:
                               </span>
-                              <span>
-                                Rp{Number(order.serviceChargeAmount).toLocaleString("id-ID")}
-                              </span>
+                              <span>{formatRupiah(order.serviceChargeAmount)}</span>
                             </div>
                           )}
                           <Separator className="my-1" />
@@ -484,9 +483,7 @@ const CustomerOrderManagement = () => {
                             <span className="text-muted-foreground">
                               {t("page.customerOrder.total")}:
                             </span>
-                            <span className="text-primary">
-                              Rp{Number(order.totalPrice).toLocaleString("id-ID")}
-                            </span>
+                            <span className="text-primary">{formatRupiah(order.totalPrice)}</span>
                           </div>
                         </div>
                         <div className="flex flex-col sm:flex-row lg:flex-col gap-2 w-full">
@@ -609,7 +606,7 @@ const CustomerOrderManagement = () => {
                             {item.productName}
                           </span>
                           <span className="text-muted-foreground text-xs">
-                            Rp{Number(item.price).toLocaleString("id-ID")}
+                            {formatRupiah(item.price)}
                           </span>
                         </div>
                         <span className="font-bold text-primary shrink-0">
@@ -643,14 +640,14 @@ const CustomerOrderManagement = () => {
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span className="text-muted-foreground">{t("page.customerOrder.subtotal")}:</span>
-                  <span>Rp{Number(modalOrder.subTotal).toLocaleString("id-ID")}</span>
+                  <span>{formatRupiah(modalOrder.subTotal)}</span>
                 </div>
                 {modalOrder.discountAmount > 0 && (
                   <div className="flex items-center justify-between text-xs text-green-600 dark:text-green-400">
                     <span className="text-muted-foreground">
                       {t("page.customerOrder.discount")}:
                     </span>
-                    <span>-Rp{Number(modalOrder.discountAmount).toLocaleString("id-ID")}</span>
+                    <span>-{formatRupiah(modalOrder.discountAmount)}</span>
                   </div>
                 )}
                 {modalOrder.taxAmount > 0 && (
@@ -658,7 +655,7 @@ const CustomerOrderManagement = () => {
                     <span className="text-muted-foreground">
                       {t("page.customerOrder.taxRate", { rate: modalOrder.taxRate || 0 })}:
                     </span>
-                    <span>Rp{Number(modalOrder.taxAmount).toLocaleString("id-ID")}</span>
+                    <span>{formatRupiah(modalOrder.taxAmount)}</span>
                   </div>
                 )}
                 {modalOrder.serviceChargeAmount > 0 && (
@@ -666,15 +663,13 @@ const CustomerOrderManagement = () => {
                     <span className="text-muted-foreground">
                       {t("page.customerOrder.service")}:
                     </span>
-                    <span>Rp{Number(modalOrder.serviceChargeAmount).toLocaleString("id-ID")}</span>
+                    <span>{formatRupiah(modalOrder.serviceChargeAmount)}</span>
                   </div>
                 )}
                 <Separator className="my-1" />
                 <div className="flex items-center justify-between font-bold text-base">
                   <span className="text-muted-foreground">{t("page.customerOrder.total")}:</span>
-                  <span className="text-primary">
-                    Rp{Number(modalOrder.totalPrice).toLocaleString("id-ID")}
-                  </span>
+                  <span className="text-primary">{formatRupiah(modalOrder.totalPrice)}</span>
                 </div>
               </div>
             </div>

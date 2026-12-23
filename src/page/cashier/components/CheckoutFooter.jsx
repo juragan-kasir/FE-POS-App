@@ -5,11 +5,11 @@ import { AlertCircle, Check, Loader2, RotateCcw, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ATTEMPT_STATUS } from "@/state/checkout-attempt";
 import OpenBillButton from "./OpenBillButton";
+import { formatRupiah } from "@/lib/format";
 
 const CheckoutFooter = ({
   total,
   quote,
-  formatPrice,
   priceChange,
   onApplyServerPrices,
   attemptBlocking,
@@ -50,7 +50,7 @@ const CheckoutFooter = ({
         data-testid="checkout-footer-total">
         <span className="text-sm font-medium text-muted-foreground">{t("page.cashier.total")}</span>
         <span className="text-xl font-bold text-primary tabular-nums">
-          {quote ? `Rp ${formatPrice(total)}` : "…"}
+          {quote ? formatRupiah(total) : "…"}
         </span>
       </div>
       {priceChange && (
@@ -101,14 +101,14 @@ const CheckoutFooter = ({
                 </span>
                 <span className="shrink-0 tabular-nums">
                   <span className="text-muted-foreground line-through">
-                    Rp {formatPrice(entry.expectedPrice)}
+                    {formatRupiah(entry.expectedPrice)}
                   </span>
                   <span className="mx-1 text-muted-foreground" aria-hidden="true">
                     →
                   </span>
                   <span className="sr-only">{t("page.cashier.priceChanged.now", "now")} </span>
                   <span className="font-semibold text-foreground">
-                    Rp {formatPrice(entry.currentPrice)}
+                    {formatRupiah(entry.currentPrice)}
                   </span>
                 </span>
               </li>
@@ -155,8 +155,8 @@ const CheckoutFooter = ({
                   )}
                   {Number.isInteger(attempt?.payload?.expectedTotal) && (
                     <p data-testid="checkout-attempt-total">
-                      {t("page.cashier.attempt.originalTotal")}: Rp{" "}
-                      {formatPrice(attempt.payload.expectedTotal)}
+                      {t("page.cashier.attempt.originalTotal")}:{" "}
+                      {formatRupiah(attempt.payload.expectedTotal)}
                     </p>
                   )}
                 </>
@@ -172,7 +172,7 @@ const CheckoutFooter = ({
                     <p data-testid="checkout-attempt-order">
                       {recordedOrder.orderNumber || `#${recordedOrder.id}`}
                       {Number.isFinite(recordedOrder.totalPrice)
-                        ? ` · Rp ${formatPrice(recordedOrder.totalPrice)}`
+                        ? ` · ${formatRupiah(recordedOrder.totalPrice)}`
                         : ""}
                     </p>
                     <p>{t("page.cashier.attempt.recordedBody")}</p>
@@ -321,7 +321,6 @@ const CheckoutFooter = ({
 CheckoutFooter.propTypes = {
   total: PropTypes.number,
   quote: PropTypes.object,
-  formatPrice: PropTypes.func.isRequired,
   priceChange: PropTypes.object,
   onApplyServerPrices: PropTypes.func.isRequired,
   attemptBlocking: PropTypes.bool,

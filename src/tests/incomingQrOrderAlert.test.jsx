@@ -61,7 +61,7 @@ test("a pending QR order pops up with its table, items and total; counter orders
   expect(dialog).toHaveTextContent("Meja 1");
   expect(dialog).toHaveTextContent("QR-1");
   expect(dialog).toHaveTextContent("1× Bakso Urat");
-  expect(dialog).toHaveTextContent("Rp25.000");
+  expect(dialog).toHaveTextContent("Rp 25.000");
   expect(dialog).not.toHaveTextContent("POS-2");
   expect(getOrdersByStore).toHaveBeenCalledWith({ location: "7", status: "pending", limit: 50 });
 });

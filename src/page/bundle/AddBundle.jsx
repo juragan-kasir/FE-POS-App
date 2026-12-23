@@ -37,6 +37,7 @@ import { useFieldErrors } from "@/hooks/useFieldErrors";
 import { FieldError } from "@/components/ui/field-error";
 import { createdId } from "@/utils/createdRecord";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
+import { formatRupiah } from "@/lib/format";
 
 const emptyItem = { product: "", quantity: 1, unitPrice: 0, isOptional: false };
 
@@ -218,7 +219,7 @@ const AddBundle = () => {
 
   const formatIDR = (num) => {
     if (!num && num !== 0) return "";
-    return "Rp " + Number(num).toLocaleString("id-ID");
+    return formatRupiah(num);
   };
 
   const parseIDR = (str) => {
@@ -621,9 +622,7 @@ const AddBundle = () => {
                   <p className="text-xs text-muted-foreground">
                     {t("page.bundle.form.originalPrice")}
                   </p>
-                  <p className="text-lg font-semibold">
-                    Rp{calculateOriginalPrice().toLocaleString("id-ID")}
-                  </p>
+                  <p className="text-lg font-semibold">{formatRupiah(calculateOriginalPrice())}</p>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="add-bundle-bundle-price">

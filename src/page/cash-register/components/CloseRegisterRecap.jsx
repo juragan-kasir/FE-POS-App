@@ -9,8 +9,9 @@ import {
   DialogTitle
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { formatRupiah } from "@/lib/format";
 
-const formatIDR = (value) => "Rp " + Number(value || 0).toLocaleString("id-ID");
+const formatIDR = (value) => formatRupiah(value);
 
 // E-41 (RV4): setelah tutup shift, tampilkan rekap kas (bukan cuma toast)
 // supaya kasir bisa mencocokkan laci dan langsung mencetak Z-Report.

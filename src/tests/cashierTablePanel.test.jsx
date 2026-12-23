@@ -60,7 +60,7 @@ test("lists tables that are not available; blocked ones are disabled with the re
   expect(
     within(blocked).getByText("page.cashier.tables.blocked.TABLE_HAS_UNPAID_ORDER")
   ).toBeInTheDocument();
-  expect(blocked).toHaveTextContent("QR-9 (Rp20.000)");
+  expect(blocked).toHaveTextContent("QR-9 (Rp 20.000)");
   expect(within(await card(1)).getByText("page.cashier.tables.release")).not.toBeDisabled();
   expect(screen.queryByTestId("cashier-table-4")).not.toBeInTheDocument();
   expect(getCashierTables).toHaveBeenCalledWith("7");

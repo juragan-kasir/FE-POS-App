@@ -25,6 +25,7 @@ import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { Input } from "@/components/ui/input";
 import { dateLocale } from "@/lib/locale";
 import { normalizeRefundMethod, refundMethodLabel as methodLabel } from "@/utils/salesReturnRefund";
+import { formatRupiah } from "@/lib/format";
 
 const statusCfg = {
   pending: {
@@ -46,8 +47,7 @@ const SalesReturnList = () => {
     !["cash", "points"].includes(normalizeRefundMethod(item?.refundMethod || "cash"));
   const isOtherRefund = (item) => normalizeRefundMethod(item?.refundMethod) === "other";
   const isCashRefund = (item) => normalizeRefundMethod(item?.refundMethod || "cash") === "cash";
-  const refundAmountText = (item) =>
-    `Rp ${(Number(item?.refundAmount) || 0).toLocaleString("id-ID")}`;
+  const refundAmountText = (item) => formatRupiah(Number(item?.refundAmount) || 0);
   const approveDescription = (item) => {
     const amount = refundAmountText(item);
     const summary = t("page.salesReturn.list.modal.approveRefundDesc", {
@@ -175,9 +175,7 @@ const SalesReturnList = () => {
       header: t("page.salesReturn.list.header.refundAmount"),
       align: "right",
       render: (item) => (
-        <span className="font-mono text-sm font-semibold">
-          Rp {(item.refundAmount || 0).toLocaleString("id-ID")}
-        </span>
+        <span className="font-mono text-sm font-semibold">{formatRupiah(item.refundAmount)}</span>
       )
     },
     {

@@ -55,6 +55,7 @@ import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { useFormExit } from "@/hooks/useLeaveGuard";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { markSaved } from "@/lib/unsaved-changes-store";
+import { formatRupiah } from "@/lib/format";
 
 const AddExpense = () => {
   const queryClient = useQueryClient();
@@ -706,9 +707,7 @@ const AddExpense = () => {
                         </Button>
                         <div className="text-sm font-semibold">
                           {t("page.expense.add.multi.total")}:
-                          <span className="ml-2 text-foreground">
-                            Rp {multiTotal.toLocaleString("id-ID")}
-                          </span>
+                          <span className="ml-2 text-foreground">{formatRupiah(multiTotal)}</span>
                         </div>
                       </div>
                     </div>

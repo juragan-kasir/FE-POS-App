@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dialog";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import { useLocations } from "@/queries/useLocations";
+import { formatRupiah } from "@/lib/format";
 
 const statusStyles = {
   draft: "bg-amber-100 text-amber-800",
@@ -131,22 +132,18 @@ const DashboardUtang = () => {
     {
       header: t("page.apDashboard.supplier.totalPO"),
       align: "right",
-      render: (s) => `Rp ${(s.totalPO || 0).toLocaleString("id-ID")}`
+      render: (s) => formatRupiah(s.totalPO)
     },
     {
       header: t("page.apDashboard.supplier.totalPaid"),
       align: "right",
-      render: (s) => (
-        <span className="text-green-600">Rp {(s.totalPaid || 0).toLocaleString("id-ID")}</span>
-      )
+      render: (s) => <span className="text-green-600">{formatRupiah(s.totalPaid)}</span>
     },
     {
       header: t("page.apDashboard.supplier.outstanding"),
       align: "right",
       render: (s) => (
-        <span className="font-semibold text-red-600">
-          Rp {(s.outstanding || 0).toLocaleString("id-ID")}
-        </span>
+        <span className="font-semibold text-red-600">{formatRupiah(s.outstanding)}</span>
       )
     },
     {
@@ -182,20 +179,18 @@ const DashboardUtang = () => {
     {
       header: t("page.apDashboard.po.total"),
       align: "right",
-      render: (po) => `Rp ${(po.finalAmount || 0).toLocaleString("id-ID")}`
+      render: (po) => formatRupiah(po.finalAmount)
     },
     {
       header: t("page.apDashboard.po.paid"),
       align: "right",
-      render: (po) => `Rp ${(po.totalPaid || 0).toLocaleString("id-ID")}`
+      render: (po) => formatRupiah(po.totalPaid)
     },
     {
       header: t("page.apDashboard.po.outstanding"),
       align: "right",
       render: (po) => (
-        <span className="font-semibold text-red-600">
-          Rp {(po.outstanding || 0).toLocaleString("id-ID")}
-        </span>
+        <span className="font-semibold text-red-600">{formatRupiah(po.outstanding)}</span>
       )
     },
     {
@@ -293,13 +288,13 @@ const DashboardUtang = () => {
                 />
                 <StatCard
                   label={t("page.apDashboard.card.totalPaid")}
-                  value={`Rp ${(summary.totalPaid || 0).toLocaleString("id-ID")}`}
+                  value={formatRupiah(summary.totalPaid)}
                   icon={DollarSign}
                   variant="active"
                 />
                 <StatCard
                   label={t("page.apDashboard.card.totalOutstanding")}
-                  value={`Rp ${(summary.totalOutstanding || 0).toLocaleString("id-ID")}`}
+                  value={formatRupiah(summary.totalOutstanding)}
                   icon={Wallet}
                   variant="inactive"
                 />
@@ -376,13 +371,13 @@ const DashboardUtang = () => {
                                 </span>
                               </td>
                               <td className="py-2.5 px-2 text-right font-medium">
-                                Rp {group.totalFinalAmount.toLocaleString("id-ID")}
+                                {formatRupiah(group.totalFinalAmount)}
                               </td>
                               <td className="py-2.5 px-2 text-right text-green-600">
-                                Rp {group.totalPaid.toLocaleString("id-ID")}
+                                {formatRupiah(group.totalPaid)}
                               </td>
                               <td className="py-2.5 px-2 text-right font-semibold text-red-600">
-                                Rp {group.totalOutstanding.toLocaleString("id-ID")}
+                                {formatRupiah(group.totalOutstanding)}
                               </td>
                               <td className="py-2.5 px-2">
                                 {group.dueDate
@@ -426,13 +421,13 @@ const DashboardUtang = () => {
                                     {sup.supplierName}
                                   </td>
                                   <td className="py-2 px-2 text-right text-xs">
-                                    Rp {sup.finalAmount.toLocaleString("id-ID")}
+                                    {formatRupiah(sup.finalAmount)}
                                   </td>
                                   <td className="py-2 px-2 text-right text-xs text-green-600">
-                                    Rp {sup.totalPaid.toLocaleString("id-ID")}
+                                    {formatRupiah(sup.totalPaid)}
                                   </td>
                                   <td className="py-2 px-2 text-right text-xs font-medium text-red-600">
-                                    Rp {sup.outstanding.toLocaleString("id-ID")}
+                                    {formatRupiah(sup.outstanding)}
                                   </td>
                                   <td className="py-2 px-2" colSpan={3}></td>
                                 </tr>
@@ -457,7 +452,7 @@ const DashboardUtang = () => {
                   {supplierPOs.length} {t("page.purchaseOrder.ui.outstandingPos")}
                   {supplierPOs.length !== 1 ? "s" : ""}{" "}
                   {t("page.purchaseOrder.ui.totalOutstanding")}{" "}
-                  <strong>Rp {(selectedSupplier?.outstanding || 0).toLocaleString("id-ID")}</strong>
+                  <strong>{formatRupiah(selectedSupplier?.outstanding)}</strong>
                 </DialogDescription>
               </DialogHeader>
               <DataTable

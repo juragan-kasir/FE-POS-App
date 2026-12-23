@@ -47,6 +47,7 @@ import {
   refundMethodLabel,
   ORIGINAL_REFUND_METHOD
 } from "@/utils/salesReturnRefund";
+import { formatRupiah } from "@/lib/format";
 
 const reasonKeys = [
   "damaged",
@@ -58,8 +59,6 @@ const reasonKeys = [
   "wrongItem",
   "other"
 ];
-
-const formatRupiah = (value) => `Rp ${(value || 0).toLocaleString("id-ID")}`;
 
 const CreateSalesReturn = () => {
   const dirtyRef = useDomDirtyTracking();

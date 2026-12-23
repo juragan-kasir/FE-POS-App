@@ -20,6 +20,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getEmployeeDetail } from "@/services/employee";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const statusBadge = (status, t) => {
   if (status === "active")
@@ -97,11 +98,7 @@ const formatCurrency = (value) => {
   if (value === null || value === undefined || value === "") return "-";
   const num = Number(value);
   if (isNaN(num)) return "-";
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: num % 1 === 0 ? 0 : 2
-  }).format(num);
+  return formatRupiah(num);
 };
 
 const InfoRow = ({ label, children }) => (

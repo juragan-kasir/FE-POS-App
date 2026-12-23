@@ -29,6 +29,7 @@ import { useLocations } from "@/queries/useLocations";
 import { dateLocale } from "@/lib/locale";
 import { DEFAULT_TIMEZONE, isValidTimezone } from "@/utils/storeTimezone";
 import OtherStaffNotice from "./components/OtherStaffNotice";
+import { formatRupiah } from "@/lib/format";
 
 const REGISTER_TIME_FORMAT = { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" };
 
@@ -40,7 +41,7 @@ const formatStoreTime = (value, timeZone) =>
 
 const formatIDR = (num) => {
   if (num == null || isNaN(num)) return "Rp 0";
-  return "Rp " + Number(num).toLocaleString("id-ID");
+  return formatRupiah(num);
 };
 
 // Top-level smart thermal print handler

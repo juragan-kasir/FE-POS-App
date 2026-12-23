@@ -44,6 +44,7 @@ import NoStore from "@/components/ui/NoStore";
 import { canAccess } from "@/utils/permission";
 import { useLocations } from "@/queries/useLocations";
 import { dateLocale } from "@/lib/locale";
+import { formatQty } from "@/lib/format";
 
 const formatDate = (dateStr) => {
   if (!dateStr) return "-";
@@ -416,7 +417,7 @@ const PositionList = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5">
                   <StatCard
                     label={t("page.position.stats.total")}
-                    value={total.toLocaleString()}
+                    value={formatQty(total)}
                     icon={Briefcase}
                     variant="default"
                     subtitle={t("page.position.stats.totalSub")}
@@ -424,20 +425,20 @@ const PositionList = () => {
                   />
                   <StatCard
                     label={t("page.position.stats.active")}
-                    value={activeCount.toLocaleString()}
+                    value={formatQty(activeCount)}
                     icon={CheckCircle}
                     variant="active"
                     subtitle={`${total > 0 ? Math.round((activeCount / total) * 100) : 0}% ${t("page.position.stats.activeSub")}`}
                   />
                   <StatCard
                     label={t("page.position.stats.draft")}
-                    value={draftCount.toLocaleString()}
+                    value={formatQty(draftCount)}
                     icon={FileEdit}
                     variant="draft"
                   />
                   <StatCard
                     label={t("page.position.stats.inactive")}
-                    value={inactiveCount.toLocaleString()}
+                    value={formatQty(inactiveCount)}
                     icon={XCircle}
                     variant="inactive"
                     subtitle={t("page.position.stats.inactiveSub")}

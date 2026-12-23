@@ -40,6 +40,7 @@ import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { useSingleStore } from "@/hooks/useSingleStore";
 import { newIdempotencyKey } from "@/utils/paymentIdempotency";
+import { formatQty } from "@/lib/format";
 
 const StockAdjustment = () => {
   const { t } = useTranslation();
@@ -245,7 +246,7 @@ const StockAdjustment = () => {
                             role="combobox"
                             className="w-full justify-between h-9">
                             {field.value
-                              ? `${field.value.nameProduct} (${t("page.stockAdjustment.form.stockAvailable")}: ${field.value.stock || 0})`
+                              ? `${field.value.nameProduct} (${t("page.stockAdjustment.form.stockAvailable")}: ${formatQty(field.value.stock)})`
                               : t("page.stockAdjustment.form.productPlaceholder")}
                             <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                           </Button>
@@ -270,7 +271,8 @@ const StockAdjustment = () => {
                                   <Package className="mr-2 h-4 w-4 shrink-0" />
                                   <span className="flex-1">{p.nameProduct}</span>
                                   <span className="text-muted-foreground text-sm">
-                                    {t("page.stockAdjustment.form.stockAvailable")}: {p.stock || 0}
+                                    {t("page.stockAdjustment.form.stockAvailable")}:{" "}
+                                    {formatQty(p.stock)}
                                   </span>
                                 </CommandItem>
                               ))}

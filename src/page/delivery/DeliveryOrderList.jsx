@@ -22,6 +22,7 @@ import { canAccess } from "@/utils/permission";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { Textarea } from "@/components/ui/textarea";
 import i18next from "i18next";
+import { formatRupiah } from "@/lib/format";
 
 const statusOptions = [
   {
@@ -222,7 +223,7 @@ const DeliveryOrderList = () => {
       align: "right",
       render: (order) => (
         <span className="text-sm font-mono text-foreground">
-          {order.deliveryFee ? `Rp${Number(order.deliveryFee).toLocaleString("id-ID")}` : "-"}
+          {order.deliveryFee ? formatRupiah(order.deliveryFee) : "-"}
         </span>
       )
     },

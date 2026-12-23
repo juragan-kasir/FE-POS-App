@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const typeIcon = (type) => {
   const map = {
@@ -185,7 +186,7 @@ const PromoCampaignDetail = () => {
 
   const formatDiscount = (type, value) => {
     if (type === "percentage") return `${value}%`;
-    if (type === "fixed") return `Rp${value?.toLocaleString?.() || 0}`;
+    if (type === "fixed") return formatRupiah(value);
     if (type === "free_item") return "Free Item";
     return value;
   };
@@ -493,14 +494,14 @@ const PromoCampaignDetail = () => {
               <DetailRow
                 icon={Percent}
                 label={t("page.promo.form.maxDiscount")}
-                value={`Rp${campaign.maxDiscount?.toLocaleString?.() || campaign.maxDiscount}`}
+                value={formatRupiah(campaign.maxDiscount)}
               />
             )}
             {campaign.minPurchase > 0 && (
               <DetailRow
                 icon={Percent}
                 label={t("page.promo.form.minPurchase")}
-                value={`Rp${campaign.minPurchase?.toLocaleString?.() || campaign.minPurchase}`}
+                value={formatRupiah(campaign.minPurchase)}
               />
             )}
           </div>

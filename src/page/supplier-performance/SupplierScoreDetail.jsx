@@ -13,6 +13,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { Textarea } from "@/components/ui/textarea";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
+import { formatDateTime, formatRupiah, formatUnitCost } from "@/lib/format";
 
 const gradeBadge = (grade) => {
   const map = {
@@ -188,7 +189,7 @@ const SupplierScoreDetail = () => {
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
                   {t("page.supplierPerformance.detail.avgPrice")}: Rp
-                  {(score.avgPricePerItem || 0).toLocaleString()}
+                  {formatUnitCost(score.avgPricePerItem)}
                 </div>
               </div>
 
@@ -288,7 +289,7 @@ const SupplierScoreDetail = () => {
                   {t("page.supplierPerformance.detail.calculatedAt")}
                 </p>
                 <p className="text-sm font-medium text-foreground">
-                  {score.calculatedAt ? new Date(score.calculatedAt).toLocaleString() : "-"}
+                  {score.calculatedAt ? formatDateTime(score.calculatedAt) : "-"}
                 </p>
               </div>
             </div>
@@ -299,7 +300,7 @@ const SupplierScoreDetail = () => {
               {t("page.supplierPerformance.detail.purchaseAmount")}
             </h4>
             <div className="text-2xl font-bold text-foreground">
-              Rp{(score.totalPurchaseAmount || 0).toLocaleString()}
+              {formatRupiah(score.totalPurchaseAmount)}
             </div>
           </div>
         </div>

@@ -56,6 +56,7 @@ import { safeGet } from "@/lib/safe-lookup";
 import { useLocations } from "@/queries/useLocations";
 import PageHeader from "@/components/ui/PageHeader";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const ExpenseList = () => {
   const { t } = useTranslation();
@@ -274,11 +275,7 @@ const ExpenseList = () => {
   const stats = data?.stats || {};
 
   const formatCurrency = (amount) => {
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0
-    }).format(amount || 0);
+    return formatRupiah(amount || 0);
   };
 
   const formatDate = (date) => {

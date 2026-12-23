@@ -36,6 +36,7 @@ import { useFormExit } from "@/hooks/useLeaveGuard";
 import { useUnsavedChangesGuard } from "@/contexts/UnsavedChangesContext";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { useSingleStore } from "@/hooks/useSingleStore";
+import { formatRupiah } from "@/lib/format";
 
 const SectionHeader = ({ icon: Icon, title, desc, from, to }) => (
   <div className={`bg-gradient-to-r ${from} ${to} px-6 py-4`}>
@@ -217,7 +218,7 @@ const AddBusinessTrip = () => {
   const hasItems = (items || []).some((it) => String(it.komponen || "").trim() !== "");
   const showBudgetWarning = declaredBudgetNum > 0 && hasItems && breakdownSum !== declaredBudgetNum;
   const budgetDiff = declaredBudgetNum - breakdownSum;
-  const fmtMoney = (n) => `Rp ${Number(n || 0).toLocaleString("id-ID")}`;
+  const fmtMoney = (n) => formatRupiah(n);
 
   const doSubmit = async (data) => {
     setIsSubmitting(true);

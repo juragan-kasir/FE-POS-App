@@ -17,6 +17,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import AbortController from "@/components/organism/abort-controller";
 import { useLocations } from "@/queries/useLocations";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const PurchasePaymentList = () => {
   const { t } = useTranslation();
@@ -81,9 +82,7 @@ const PurchasePaymentList = () => {
     },
     {
       header: t("page.purchasePayment.list.columns.amount"),
-      render: (p) => (
-        <span className="font-medium">Rp {Number(p.amount).toLocaleString("id-ID")}</span>
-      )
+      render: (p) => <span className="font-medium">{formatRupiah(p.amount)}</span>
     },
     {
       header: t("page.purchasePayment.list.columns.method"),
@@ -166,9 +165,7 @@ const PurchasePaymentList = () => {
               <span className="text-muted-foreground">
                 {t("page.purchasePayment.list.totalLabel")}:
               </span>
-              <span className="font-bold text-lg">
-                Rp {Number(totalAmount).toLocaleString("id-ID")}
-              </span>
+              <span className="font-bold text-lg">{formatRupiah(totalAmount)}</span>
             </div>
           </Card>
 

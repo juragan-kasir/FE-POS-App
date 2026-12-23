@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/select";
 import { useLocations } from "@/queries/useLocations";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const BundleList = () => {
   const { t } = useTranslation();
@@ -211,7 +212,7 @@ const BundleList = () => {
     return null;
   };
 
-  const formatPrice = (val) => `Rp${Number(val || 0).toLocaleString("id-ID")}`;
+  const formatPrice = (val) => formatRupiah(val);
 
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";

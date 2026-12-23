@@ -41,6 +41,7 @@ import {
   VarianceDecisionControls,
   varianceNoteKey
 } from "@/page/cash-register/components/VarianceApproval";
+import { formatRupiah } from "@/lib/format";
 
 // Phase 39 Batch 6A: the transaction lists were hardcoded to `limit: 100`
 // with no page state, silently hiding any register session's transactions
@@ -53,7 +54,7 @@ import {
 const TRANSACTIONS_PAGE_SIZE = 50;
 const formatIDR = (num) => {
   if (!num && num !== 0) return "-";
-  return "Rp " + Number(num).toLocaleString("id-ID");
+  return formatRupiah(num);
 };
 
 const orderStatusBadge = (status) => {

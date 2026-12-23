@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { formatIDR, isDiscountOverTotal, parseIDR } from "./poForm";
+import { formatRupiah } from "@/lib/format";
 
 const PoSummaryPanel = ({
   idPrefix,
@@ -129,7 +130,7 @@ const PoSummaryPanel = ({
               {t("page.purchaseOrder.add.totalPrice")}
             </p>
             <p className="text-xl sm:text-2xl font-bold text-foreground">
-              Rp {totals.totalAmount.toLocaleString("id-ID")}
+              {formatRupiah(totals.totalAmount)}
             </p>
           </div>
           {totals.hasAdjustments && (
@@ -138,24 +139,23 @@ const PoSummaryPanel = ({
               <div className="text-right space-y-0.5">
                 {header.discount > 0 && (
                   <p className="text-xs font-medium text-destructive">
-                    {t("page.purchaseOrder.add.discountLabel")} - Rp{" "}
-                    {header.discount.toLocaleString("id-ID")}
+                    {t("page.purchaseOrder.add.discountLabel")} - {formatRupiah(header.discount)}
                   </p>
                 )}
                 {totals.taxAmount > 0 && (
                   <p className="text-xs font-medium text-foreground">
-                    {t("page.purchaseOrder.add.taxLabel", { rate: header.taxRate })} + Rp{" "}
-                    {totals.taxAmount.toLocaleString("id-ID")}
+                    {t("page.purchaseOrder.add.taxLabel", { rate: header.taxRate })} +{" "}
+                    {formatRupiah(totals.taxAmount)}
                   </p>
                 )}
                 {header.additionalCost > 0 && (
                   <p className="text-xs font-medium text-emerald-600">
-                    {t("page.purchaseOrder.add.additionalCostLabel")} + Rp{" "}
-                    {header.additionalCost.toLocaleString("id-ID")}
+                    {t("page.purchaseOrder.add.additionalCostLabel")} +{" "}
+                    {formatRupiah(header.additionalCost)}
                   </p>
                 )}
                 <p className="text-base sm:text-lg font-bold text-foreground">
-                  Rp {totals.finalAmount.toLocaleString("id-ID")}
+                  {formatRupiah(totals.finalAmount)}
                 </p>
               </div>
             </>

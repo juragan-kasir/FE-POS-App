@@ -46,6 +46,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import AbortController from "@/components/organism/abort-controller";
 import PageHeader from "@/components/ui/PageHeader";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -609,9 +610,7 @@ const LocationDetail = () => {
                       {t("page.location.detail.dailyTarget")}
                     </span>
                     <span className="text-xs font-semibold text-foreground">
-                      {location.dailyTarget
-                        ? `Rp ${Number(location.dailyTarget).toLocaleString("id-ID")}`
-                        : "-"}
+                      {location.dailyTarget ? formatRupiah(location.dailyTarget) : "-"}
                     </span>
                   </div>
                   {location.managerName && (

@@ -39,6 +39,7 @@ import { Combobox } from "@/components/ui/combobox";
 import Modal from "@/components/organism/modal";
 import { canAccess } from "@/utils/permission";
 import i18next from "i18next";
+import { formatRupiah } from "@/lib/format";
 
 const statusOptions = [
   {
@@ -266,8 +267,7 @@ const PromoCampaignList = () => {
         const type = row.discountType;
         const val = row.discountValue;
         if (type === "percentage") return <span className="font-semibold">{val}%</span>;
-        if (type === "fixed")
-          return <span className="font-semibold">Rp{val?.toLocaleString()}</span>;
+        if (type === "fixed") return <span className="font-semibold">{formatRupiah(val)}</span>;
         if (type === "free_item")
           return <span className="font-semibold">{t("page.promo.ui.freeItem")}</span>;
         return <span className="font-semibold">{val}</span>;
@@ -455,7 +455,7 @@ const PromoCampaignList = () => {
         />
         <StatCard
           label={t("page.promo.stats.totalDiscount")}
-          value={`Rp${(stats.totalDiscountGiven || 0).toLocaleString()}`}
+          value={formatRupiah(stats.totalDiscountGiven)}
           icon={Percent}
           isLoading={isLoading}
         />

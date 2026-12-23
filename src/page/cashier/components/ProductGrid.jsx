@@ -21,16 +21,12 @@ import { matchesProductCode } from "@/lib/product-code";
 import { CASHIER_GRID_BATCH_SIZE, CASHIER_GRID_PREFETCH_MARGIN } from "@/constants/catalog";
 import { limitGroups } from "../limitGroups";
 import { useIncrementalLimit } from "../hooks/useIncrementalLimit";
+import { formatRupiah } from "@/lib/format";
 
 const renderCategoryIcon = (cat, className, imgClassName) => {
   const icon = cat?.image || cat?.icon;
   if (!icon) return null;
   return <DynamicIcon icon={icon} size={14} className={className || imgClassName} />;
-};
-
-const formatPrice = (value) => {
-  if (value == null || isNaN(value)) return "0";
-  return Number(value).toLocaleString("id-ID");
 };
 
 // F7-02: a stable fallback reference — `categoriesData?.data || categoriesData
@@ -185,7 +181,7 @@ const ProductGridTile = React.memo(function ProductGridTile({
           )}
           <div className="flex items-center gap-2">
             <p className="text-sm font-bold text-primary">
-              Rp {formatPrice(product.price || product.sellPrice || 0)}
+              {formatRupiah(product.price || product.sellPrice)}
             </p>
             {usesProductStock(product) &&
               product.stock !== undefined &&
@@ -314,7 +310,7 @@ const ProductListTile = React.memo(function ProductListTile({
           </div>
         )}
         <p className="text-sm font-bold text-primary shrink-0">
-          Rp {formatPrice(product.price || product.sellPrice || 0)}
+          {formatRupiah(product.price || product.sellPrice)}
         </p>
       </button>
       <button

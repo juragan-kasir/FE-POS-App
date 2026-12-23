@@ -69,6 +69,7 @@ import {
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import AbortController from "@/components/organism/abort-controller";
+import { formatUnitCost } from "@/lib/format";
 
 export default function DetailPurchaseOrder() {
   const { t } = useTranslation();
@@ -96,7 +97,7 @@ export default function DetailPurchaseOrder() {
 
   const formatIDR = (num) => {
     if (!num && num !== 0) return "";
-    return "Rp " + Number(num).toLocaleString("id-ID");
+    return formatUnitCost(num);
   };
   const parseIDR = (str) => {
     if (!str) return "";
@@ -508,8 +509,8 @@ export default function DetailPurchaseOrder() {
       const itemRows = (po.items || []).map((it) => [
         it.ingredientData?.name || it.productData?.nameProduct || it.ingredientName || "-",
         `${it.quantity || 0} ${it.unit || ""}`,
-        `Rp ${Number(it.price || 0).toLocaleString("id-ID")}`,
-        `Rp ${Number(it.total || 0).toLocaleString("id-ID")}`,
+        formatUnitCost(it.price),
+        formatUnitCost(it.total),
         `${it.receivedQuantity || 0}`,
         `${it.returnedQty || 0}`
       ]);
@@ -548,14 +549,11 @@ export default function DetailPurchaseOrder() {
 
       const totalPaid = payments.reduce((s, p) => s + Number(p.amount || 0), 0);
       const summaryData = [
-        [
-          t("page.purchaseOrder.detail.grandTotal"),
-          `Rp ${Number(po.finalAmount || 0).toLocaleString("id-ID")}`
-        ],
-        [t("page.purchaseOrder.detail.paid"), `Rp ${totalPaid.toLocaleString("id-ID")}`],
+        [t("page.purchaseOrder.detail.grandTotal"), formatUnitCost(po.finalAmount)],
+        [t("page.purchaseOrder.detail.paid"), formatUnitCost(totalPaid)],
         [
           t("page.purchaseOrder.detail.remaining"),
-          `Rp ${(Number(po.finalAmount || 0) - totalPaid).toLocaleString("id-ID")}`
+          formatUnitCost(Number(po.finalAmount || 0) - totalPaid)
         ]
       ];
       if (po.notes) {
@@ -589,7 +587,7 @@ export default function DetailPurchaseOrder() {
           p.paymentDate ? format(new Date(p.paymentDate), "dd MMM yyyy, HH:mm") : "-",
           p.paymentMethod || "-",
           p.reference || "-",
-          `Rp ${Number(p.amount || 0).toLocaleString("id-ID")}`
+          formatUnitCost(p.amount)
         ]);
         autoTable(doc, {
           startY: y,
@@ -942,9 +940,7 @@ export default function DetailPurchaseOrder() {
                   <span className="text-muted-foreground">
                     {t("page.purchaseOrder.detail.total")}
                   </span>
-                  <span className="font-medium">
-                    Rp {Number(po.totalAmount || 0).toLocaleString("id-ID")}
-                  </span>
+                  <span className="font-medium">{formatUnitCost(po.totalAmount)}</span>
                 </div>
                 {po.discount > 0 && (
                   <div className="flex justify-between text-sm">
@@ -952,7 +948,7 @@ export default function DetailPurchaseOrder() {
                       {t("page.purchaseOrder.detail.discount")}
                     </span>
                     <span className="font-medium text-red-500">
-                      - Rp {Number(po.discount).toLocaleString("id-ID")}
+                      - {formatUnitCost(po.discount)}
                     </span>
                   </div>
                 )}
@@ -962,22 +958,20 @@ export default function DetailPurchaseOrder() {
                       {t("page.purchaseOrder.detail.additionalCost")}
                     </span>
                     <span className="font-medium text-emerald-600">
-                      + Rp {Number(po.additionalCost).toLocaleString("id-ID")}
+                      + {formatUnitCost(po.additionalCost)}
                     </span>
                   </div>
                 )}
                 <div className="border-t border-border pt-3 flex justify-between text-sm font-bold">
                   <span>{t("page.purchaseOrder.detail.grandTotal")}</span>
-                  <span>Rp {Number(po.finalAmount || 0).toLocaleString("id-ID")}</span>
+                  <span>{formatUnitCost(po.finalAmount)}</span>
                 </div>
                 {totalPaid > 0 && (
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">
                       {t("page.purchaseOrder.detail.paid")}
                     </span>
-                    <span className="font-medium text-green-600">
-                      Rp {Number(totalPaid).toLocaleString("id-ID")}
-                    </span>
+                    <span className="font-medium text-green-600">{formatUnitCost(totalPaid)}</span>
                   </div>
                 )}
                 {remaining > 0 ? (
@@ -985,18 +979,14 @@ export default function DetailPurchaseOrder() {
                     <span className="text-muted-foreground font-medium">
                       {t("page.purchaseOrder.detail.remaining")}
                     </span>
-                    <span className="font-bold text-red-500">
-                      Rp {Number(remaining).toLocaleString("id-ID")}
-                    </span>
+                    <span className="font-bold text-red-500">{formatUnitCost(remaining)}</span>
                   </div>
                 ) : totalPaid > 0 ? (
                   <div className="flex justify-between text-sm border-t border-border pt-3">
                     <span className="text-muted-foreground font-medium">
                       {t("page.purchaseOrder.detail.paid")}
                     </span>
-                    <span className="font-bold text-green-600">
-                      Rp {Number(totalPaid).toLocaleString("id-ID")}
-                    </span>
+                    <span className="font-bold text-green-600">{formatUnitCost(totalPaid)}</span>
                   </div>
                 ) : null}
               </div>
@@ -1087,11 +1077,9 @@ export default function DetailPurchaseOrder() {
                                   </p>
                                 )}
                               </td>
-                              <td className="py-3 px-4 text-right">
-                                Rp {Number(item.price || 0).toLocaleString("id-ID")}
-                              </td>
+                              <td className="py-3 px-4 text-right">{formatUnitCost(item.price)}</td>
                               <td className="py-3 px-4 text-right font-mono font-bold">
-                                Rp {Number(item.total || 0).toLocaleString("id-ID")}
+                                {formatUnitCost(item.total)}
                               </td>
                               <td className="py-3 px-4 text-right font-mono">
                                 <span
@@ -1256,7 +1244,7 @@ export default function DetailPurchaseOrder() {
                           {payment.reference || "-"}
                         </td>
                         <td className="py-3 px-4 text-right font-mono font-bold">
-                          Rp {Number(payment.amount || 0).toLocaleString("id-ID")}
+                          {formatUnitCost(payment.amount)}
                         </td>
                         <td className="py-3 px-4 text-right">
                           <Button
@@ -1352,7 +1340,7 @@ export default function DetailPurchaseOrder() {
                         </td>
                         <td className="py-3 px-4">{r.returnedBy?.name || "-"}</td>
                         <td className="py-3 px-4 text-right font-mono">
-                          Rp {Number(r.totalAmount || r.amount || 0).toLocaleString("id-ID")}
+                          {formatUnitCost(r.totalAmount || r.amount)}
                         </td>
                       </tr>
                     ))}
@@ -1422,9 +1410,7 @@ export default function DetailPurchaseOrder() {
                   <span className="text-muted-foreground">
                     {t("page.purchaseOrder.detail.total")}
                   </span>
-                  <span className="font-medium">
-                    Rp {Number(po.totalAmount || 0).toLocaleString("id-ID")}
-                  </span>
+                  <span className="font-medium">{formatUnitCost(po.totalAmount)}</span>
                 </div>
                 {po.discount > 0 && (
                   <div className="flex justify-between text-sm">
@@ -1432,7 +1418,7 @@ export default function DetailPurchaseOrder() {
                       {t("page.purchaseOrder.detail.discount")}
                     </span>
                     <span className="font-medium text-red-500">
-                      - Rp {Number(po.discount).toLocaleString("id-ID")}
+                      - {formatUnitCost(po.discount)}
                     </span>
                   </div>
                 )}
@@ -1442,29 +1428,25 @@ export default function DetailPurchaseOrder() {
                       {t("page.purchaseOrder.detail.additionalCost")}
                     </span>
                     <span className="font-medium text-emerald-600">
-                      + Rp {Number(po.additionalCost).toLocaleString("id-ID")}
+                      + {formatUnitCost(po.additionalCost)}
                     </span>
                   </div>
                 )}
                 <div className="border-t border-border pt-2 flex justify-between text-sm font-bold">
                   <span>{t("page.purchaseOrder.detail.grandTotal")}</span>
-                  <span>Rp {Number(po.finalAmount || 0).toLocaleString("id-ID")}</span>
+                  <span>{formatUnitCost(po.finalAmount)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">
                     {t("page.purchaseOrder.detail.paid")}
                   </span>
-                  <span className="font-medium text-green-600">
-                    Rp {Number(totalPaid).toLocaleString("id-ID")}
-                  </span>
+                  <span className="font-medium text-green-600">{formatUnitCost(totalPaid)}</span>
                 </div>
                 <div className="flex justify-between text-sm border-t border-border pt-2">
                   <span className="text-muted-foreground font-medium">
                     {t("page.purchaseOrder.detail.remaining")}
                   </span>
-                  <span className="font-bold text-red-500">
-                    Rp {Number(remaining).toLocaleString("id-ID")}
-                  </span>
+                  <span className="font-bold text-red-500">{formatUnitCost(remaining)}</span>
                 </div>
               </div>
               <div className="space-y-2">
