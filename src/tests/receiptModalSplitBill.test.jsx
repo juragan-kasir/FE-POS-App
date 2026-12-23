@@ -10,6 +10,7 @@ import {
   cancelSplitBill,
   mergeSplitBills
 } from "../services/split-bill";
+import { getOrderById } from "../services/order";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (k, opts) => (opts?.count != null ? `${k}:${opts.count}` : k) })
@@ -439,5 +440,118 @@ describe("ReceiptModal — split bill only for orders still due (DR-23)", () => 
       expect(screen.getByText("page.cashier.receipt.paymentSuccess")).toBeInTheDocument()
     );
     expect(screen.queryByText("page.cashier.receipt.awaitingPayment")).not.toBeInTheDocument();
+  });
+});
+
+describe("ReceiptModal — 409 split memuat ulang daftar & order (RV6-23)", () => {
+  const conflict = () => ({
+    response: {
+      status: 409,
+      data: { code: "SPLIT_NOT_PAYABLE", message: "Split bill ini sudah dibayar." }
+    }
+  });
+  const pendingOne = {
+    data: {
+      splits: [{ id: 1, splitNumber: "SPL001", amount: 50000, status: "pending" }],
+      summary: { totalSplits: 1, totalPaid: 0, totalPending: 50000, outstanding: 50000 }
+    }
+  };
+  const paidOne = {
+    data: {
+      splits: [{ id: 1, splitNumber: "SPL001", amount: 50000, status: "paid" }],
+      summary: { totalSplits: 1, totalPaid: 50000, totalPending: 0, outstanding: 0 }
+    }
+  };
+
+  beforeEach(() => {
+    mockCookieUser = { id: 1, roleType: "admin", store: 7 };
+    getSplitBillByOrder.mockReset();
+    paySplitBill.mockReset();
+    cancelSplitBill.mockReset();
+    mergeSplitBills.mockReset();
+    getOrderById.mockReset();
+    getOrderById.mockResolvedValue({});
+  });
+
+  test("bayar split 409 memuat ulang split list dan menampilkan Lunas", async () => {
+    getSplitBillByOrder.mockResolvedValueOnce(pendingOne).mockResolvedValue(paidOne);
+    paySplitBill.mockRejectedValue(conflict());
+
+    renderModal();
+    fireEvent.click(screen.getByText("page.cashier.receipt.split"));
+    await waitFor(() => expect(screen.getByText("SPL001")).toBeInTheDocument());
+    expect(screen.getAllByText("page.cashier.receipt.splitStatusPending").length).toBeGreaterThan(
+      0
+    );
+
+    fireEvent.click(screen.getByText("page.cashier.receipt.splitPay"));
+    fireEvent.change(screen.getByLabelText("split-pay-method"), { target: { value: "1" } });
+    fireEvent.change(screen.getByLabelText("page.cashier.cashAmount"), {
+      target: { value: "60000" }
+    });
+    const confirmBtn = screen
+      .getAllByRole("button")
+      .find((b) => b.querySelector("svg.lucide-circle-check-big"));
+    fireEvent.click(confirmBtn);
+
+    await waitFor(() => expect(getSplitBillByOrder).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("page.cashier.receipt.splitStatusPaid")).toBeInTheDocument();
+    expect(screen.queryByText("page.cashier.receipt.splitStatusPending")).not.toBeInTheDocument();
+    await waitFor(() => expect(getOrderById).toHaveBeenCalledWith(501));
+  });
+
+  test("batalkan split 409 memuat ulang split list dan menampilkan Lunas", async () => {
+    getSplitBillByOrder.mockResolvedValueOnce(pendingOne).mockResolvedValue(paidOne);
+    cancelSplitBill.mockRejectedValue(conflict());
+
+    renderModal();
+    fireEvent.click(screen.getByText("page.cashier.receipt.split"));
+    await waitFor(() => expect(screen.getByText("SPL001")).toBeInTheDocument());
+
+    const trash = screen.getAllByRole("button").find((b) => b.querySelector("svg.lucide-trash2"));
+    fireEvent.click(trash);
+    fireEvent.click(screen.getByText("page.cashier.receipt.splitCancelYes"));
+
+    await waitFor(() => expect(getSplitBillByOrder).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("page.cashier.receipt.splitStatusPaid")).toBeInTheDocument();
+    expect(screen.queryByText("page.cashier.receipt.splitStatusPending")).not.toBeInTheDocument();
+  });
+
+  test("gabung split 409 memuat ulang split list dan menampilkan Lunas", async () => {
+    const twoPending = {
+      data: {
+        splits: [
+          { id: 4, splitNumber: "SPL004", amount: 10000, status: "pending" },
+          { id: 5, splitNumber: "SPL005", amount: 10000, status: "pending" }
+        ],
+        summary: { totalSplits: 2, totalPaid: 0, totalPending: 20000, outstanding: 20000 }
+      }
+    };
+    const twoPaid = {
+      data: {
+        splits: [
+          { id: 4, splitNumber: "SPL004", amount: 10000, status: "paid" },
+          { id: 5, splitNumber: "SPL005", amount: 10000, status: "paid" }
+        ],
+        summary: { totalSplits: 2, totalPaid: 20000, totalPending: 0, outstanding: 0 }
+      }
+    };
+    getSplitBillByOrder.mockResolvedValueOnce(twoPending).mockResolvedValue(twoPaid);
+    mergeSplitBills.mockRejectedValue(conflict());
+
+    renderModal();
+    fireEvent.click(screen.getByText("page.cashier.receipt.split"));
+    await waitFor(() => expect(screen.getByText("SPL004")).toBeInTheDocument());
+
+    const checkboxes = screen.getAllByLabelText("page.cashier.receipt.splitSelectForMerge");
+    fireEvent.click(checkboxes[0]);
+    fireEvent.click(checkboxes[1]);
+    fireEvent.click(screen.getByText(/page.cashier.receipt.splitMergeSelected/));
+
+    await waitFor(() => expect(getSplitBillByOrder).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(screen.getAllByText("page.cashier.receipt.splitStatusPaid")).toHaveLength(2)
+    );
+    expect(screen.queryByText("page.cashier.receipt.splitStatusPending")).not.toBeInTheDocument();
   });
 });
