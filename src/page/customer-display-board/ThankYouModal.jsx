@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Check, Clock, PartyPopper, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { secureRandom } from "@/utils/secureRandom";
+import { formatRupiah } from "@/lib/format";
 
 const CONFETTI_COLORS = [
   "#f97316",
@@ -177,6 +178,6 @@ const ThankYouModal = ({ event, onDismiss }) => {
   );
 };
 
-const formatIDR = (val) => `Rp ${(val || 0).toLocaleString("id-ID")}`;
+const formatIDR = (val) => formatRupiah(val);
 
 export default ThankYouModal;

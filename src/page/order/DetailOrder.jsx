@@ -19,13 +19,14 @@ import { dateLocale } from "@/lib/locale";
 import VoidOrderDialog from "@/components/organism/VoidOrderDialog";
 import ReconcileOrderDialog from "@/components/organism/ReconcileOrderDialog";
 import { isAdminRole } from "@/utils/role";
+import { formatRupiah } from "@/lib/format";
 
 // One sale, read-only: what was sold, how it was charged and paid, and how
 // its status moved. Documents that refer to a sale (sales return, cash
 // register history, receivables) link here, and a paid sale can be returned
 // from here.
 
-const rupiah = (value) => `Rp ${Number(value || 0).toLocaleString("id-ID")}`;
+const rupiah = (value) => formatRupiah(value);
 
 const formatDateTime = (value) =>
   value

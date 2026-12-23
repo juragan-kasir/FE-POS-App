@@ -39,6 +39,7 @@ import { costRatios, effectiveHpp, pickRecipeCosting } from "@/lib/recipe-costin
 import ProductPreview from "./ProductPreview";
 import { safeGet } from "@/lib/safe-lookup";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah, formatUnitCost } from "@/lib/format";
 
 const formatPrice = (value) => {
   if (value == null || isNaN(value)) return "0";
@@ -234,7 +235,7 @@ const DetailProduct = () => {
     : usesRecipe
       ? t("page.recipeHpp.hppLabel")
       : t("page.product.detail.costPrice");
-  const costValue = hpp == null ? "-" : `Rp ${formatPrice(hpp)}`;
+  const costValue = hpp == null ? "-" : formatUnitCost(hpp);
   const marginValue = marginPercent == null ? "-" : `${marginPercent.toFixed(2)}%`;
 
   const reviewsQuery = useQuery(["product-reviews", id], () => getProductReviews(id), {
@@ -531,7 +532,7 @@ const DetailProduct = () => {
             <StatCard
               icon={Wallet}
               label={t("page.product.detail.sellingPrice")}
-              value={`Rp ${formatPrice(product.price || 0)}`}
+              value={formatRupiah(product.price)}
             />
             <StatCard
               icon={Coins}
@@ -614,7 +615,7 @@ const DetailProduct = () => {
                   <p className="text-xs text-muted-foreground mb-1">
                     {t("page.product.detail.sellingPrice")}
                   </p>
-                  <p className="font-medium text-primary">Rp {formatPrice(product.price || 0)}</p>
+                  <p className="font-medium text-primary">{formatRupiah(product.price)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">{costLabel}</p>
@@ -725,7 +726,7 @@ const DetailProduct = () => {
                             )}
                             <span className="text-sm font-medium">{groupName}</span>
                             <span className="text-sm font-bold">
-                              Rp {formatPrice(group.price || group.priceOption || 0)}
+                              {formatRupiah(group.price || group.priceOption)}
                             </span>
                           </div>
                         );
@@ -743,7 +744,7 @@ const DetailProduct = () => {
                                   {opt.name || opt.nameOption || opt.label || "-"}
                                 </span>
                                 <span className="font-bold text-primary">
-                                  Rp {formatPrice(opt.price || opt.priceOption || 0)}
+                                  {formatRupiah(opt.price || opt.priceOption)}
                                 </span>
                                 {opt.stock != null && opt.stock !== "" && (
                                   <span className="text-xs text-muted-foreground">
@@ -775,7 +776,7 @@ const DetailProduct = () => {
                           <span className="font-medium">{m.name || m.nameModifier || "-"}</span>
                           <span className="text-xs font-bold text-primary">
                             {Number(m.price ?? m.priceModifier ?? 0) > 0
-                              ? `+Rp ${formatPrice(m.price ?? m.priceModifier ?? 0)}`
+                              ? `+${formatRupiah(m.price ?? m.priceModifier ?? 0)}`
                               : t("page.product.detail.free")}
                           </span>
                         </span>
@@ -897,7 +898,7 @@ const DetailProduct = () => {
                     <span className="text-sm text-muted-foreground">
                       {t("page.product.detail.sellingPrice")}
                     </span>
-                    <span className="text-sm font-bold">Rp {formatPrice(product.price || 0)}</span>
+                    <span className="text-sm font-bold">{formatRupiah(product.price)}</span>
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-border/50">
                     <span className="text-sm text-muted-foreground">{costLabel}</span>

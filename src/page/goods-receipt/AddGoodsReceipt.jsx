@@ -57,6 +57,7 @@ import ReceiptDeliveryFields from "./ReceiptDeliveryFields";
 import { useReceiptDocs } from "./useReceiptDocs";
 import { useReceiptDelivery } from "./useReceiptDelivery";
 import { isBeforePoDate, receiptItemsPayload, validReceiptItems } from "./receiptForm";
+import { formatRupiah, formatUnitCost } from "@/lib/format";
 
 const AddGoodsReceipt = () => {
   const navigate = useNavigate();
@@ -721,9 +722,7 @@ const AddGoodsReceipt = () => {
                               <span className="text-xs text-muted-foreground block">
                                 {t("document.total")}
                               </span>
-                              <span className="font-semibold">
-                                Rp {(po.finalAmount || 0).toLocaleString("id-ID")}
-                              </span>
+                              <span className="font-semibold">{formatRupiah(po.finalAmount)}</span>
                             </div>
                           </div>
                           {po.additionalCost > 0 && (
@@ -1012,11 +1011,7 @@ const AddGoodsReceipt = () => {
                                   <Input
                                     type="text"
                                     inputMode="decimal"
-                                    value={
-                                      item.costPrice
-                                        ? `Rp ${Number(item.costPrice).toLocaleString("id-ID")}`
-                                        : ""
-                                    }
+                                    value={item.costPrice ? formatUnitCost(item.costPrice) : ""}
                                     disabled
                                     className="h-9 text-sm"
                                   />
@@ -1024,8 +1019,8 @@ const AddGoodsReceipt = () => {
                                     const landed = poItemLanded[item.purchaseOrderItem] || 0;
                                     return landed > 0 ? (
                                       <p className="text-xs text-emerald-600 mt-1">
-                                        {t("page.goodsReceipt.add.table.landed")}: + Rp{" "}
-                                        {landed.toLocaleString("id-ID")}
+                                        {t("page.goodsReceipt.add.table.landed")}: +{" "}
+                                        {formatUnitCost(landed)}
                                       </p>
                                     ) : null;
                                   })()}
@@ -1120,7 +1115,7 @@ const AddGoodsReceipt = () => {
                               {t("page.goodsReceipt.add.items.summaryTotalValue")}
                             </span>
                             <span className="font-semibold">
-                              Rp {(grSummary.nowValue || 0).toLocaleString("id-ID")}
+                              {formatRupiah(grSummary.nowValue)}
                             </span>
                           </div>
                           <div>
@@ -1128,7 +1123,7 @@ const AddGoodsReceipt = () => {
                               {t("page.goodsReceipt.add.summary.shortage")}
                             </span>
                             <span className="font-semibold text-red-500">
-                              Rp {(grSummary.shortageValue || 0).toLocaleString("id-ID")}
+                              {formatRupiah(grSummary.shortageValue)}
                             </span>
                           </div>
                         </div>
@@ -1339,9 +1334,7 @@ const AddGoodsReceipt = () => {
                     <span className="text-muted-foreground">
                       {t("page.goodsReceipt.add.summary.orderedValue")}
                     </span>
-                    <span className="font-medium">
-                      Rp {grSummary.orderedValue.toLocaleString("id-ID")}
-                    </span>
+                    <span className="font-medium">{formatRupiah(grSummary.orderedValue)}</span>
                   </div>
                   {grSummary.hasPrev && (
                     <div className="flex items-center justify-between gap-2">
@@ -1349,7 +1342,7 @@ const AddGoodsReceipt = () => {
                         {t("page.goodsReceipt.add.summary.prevReceived")}
                       </span>
                       <span className="font-medium text-amber-600 dark:text-amber-400">
-                        Rp {grSummary.prevValue.toLocaleString("id-ID")}
+                        {formatRupiah(grSummary.prevValue)}
                       </span>
                     </div>
                   )}
@@ -1358,7 +1351,7 @@ const AddGoodsReceipt = () => {
                       {t("page.goodsReceipt.add.summary.nowReceived")}
                     </span>
                     <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                      Rp {grSummary.nowValue.toLocaleString("id-ID")}
+                      {formatRupiah(grSummary.nowValue)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
@@ -1374,7 +1367,7 @@ const AddGoodsReceipt = () => {
                             : "text-emerald-600 dark:text-emerald-400"
                       }`}>
                       {grSummary.shortageValue > 0
-                        ? `Rp ${grSummary.shortageValue.toLocaleString("id-ID")}`
+                        ? formatRupiah(grSummary.shortageValue)
                         : t("page.goodsReceipt.add.status.selesai")}
                     </span>
                   </div>
@@ -1391,7 +1384,7 @@ const AddGoodsReceipt = () => {
                             : "text-emerald-600 dark:text-emerald-400"
                       }`}>
                       {grSummary.shortageValue > 0
-                        ? `-Rp ${grSummary.shortageValue.toLocaleString("id-ID")}`
+                        ? `-${formatRupiah(grSummary.shortageValue)}`
                         : "Rp 0"}
                     </span>
                   </div>

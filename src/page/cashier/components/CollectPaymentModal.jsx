@@ -22,6 +22,7 @@ import {
 } from "@/utils/payment";
 import { useStorePaymentOptions } from "@/hooks/useStorePaymentOptions";
 import { isRegisterRequiredError } from "@/state/registerRequired";
+import { formatRupiah } from "@/lib/format";
 
 // F4-01: settles an order that already exists (e.g. created through
 // BISA-MAKAN's QR ordering flow) instead of the previous workaround of
@@ -466,13 +467,13 @@ const CollectPaymentModal = ({ order, store, onClose, onOpenReceipt }) => {
                     <span className="text-muted-foreground">
                       {t("page.cashier.collectPayment.orderTotal")}
                     </span>
-                    <span>Rp {formatPrice(Number(financial?.netPayable) || 0)}</span>
+                    <span>{formatRupiah(Number(financial?.netPayable))}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">
                       {t("page.cashier.collectPayment.paidSoFar")}
                     </span>
-                    <span>Rp {formatPrice(paidSoFar)}</span>
+                    <span>{formatRupiah(paidSoFar)}</span>
                   </div>
                 </div>
               )}
@@ -482,7 +483,7 @@ const CollectPaymentModal = ({ order, store, onClose, onOpenReceipt }) => {
                     ? t("page.cashier.collectPayment.remainingDue")
                     : t("page.cashier.collectPayment.amountDue")}
                 </span>
-                <span className="text-lg font-bold">Rp {formatPrice(amountDue)}</span>
+                <span className="text-lg font-bold">{formatRupiah(amountDue)}</span>
               </div>
 
               {isAlreadySettled ? (
@@ -813,7 +814,7 @@ const CollectPaymentModal = ({ order, store, onClose, onOpenReceipt }) => {
                         </Button>
                       </div>
                       <p className="text-sm text-muted-foreground">
-                        {t("page.cashier.change")}: Rp {formatPrice(cashChange)}
+                        {t("page.cashier.change")}: {formatRupiah(cashChange)}
                       </p>
                       {!cashCovers && (
                         <p className="text-sm text-destructive">

@@ -63,6 +63,7 @@ import CheckoutAddCustomerDialog from "./CheckoutAddCustomerDialog";
 import CheckoutFooter from "./CheckoutFooter";
 import CheckoutQuoteStatus from "./CheckoutQuoteStatus";
 import CheckoutReferenceField from "./CheckoutReferenceField";
+import { formatRupiah } from "@/lib/format";
 
 // The customer/discount dropdowns render in a fixed-position portal anchored
 // to their input's rect — always below it, with no bounds check. On a
@@ -1104,11 +1105,6 @@ const CheckoutModal = ({
     />
   );
 
-  const formatPrice = (value) => {
-    if (value == null || isNaN(value)) return "0";
-    return Number(value).toLocaleString("id-ID");
-  };
-
   const quickAmounts = useMemo(() => quickCashAmounts(total), [total]);
 
   const canSubmit =
@@ -1276,7 +1272,6 @@ const CheckoutModal = ({
                 fullPayment={fullPayment}
                 total={total}
                 quickAmounts={quickAmounts}
-                formatPrice={formatPrice}
               />
             )}
           </TabsContent>
@@ -1513,9 +1508,7 @@ const CheckoutModal = ({
                                     {d.nameDiscount || d.name || d.discountName || "-"}
                                   </span>
                                   <span className="text-muted-foreground text-xs ml-auto">
-                                    {d.type === "percent"
-                                      ? `${d.value}%`
-                                      : `Rp ${formatPrice(d.value)}`}
+                                    {d.type === "percent" ? `${d.value}%` : formatRupiah(d.value)}
                                   </span>
                                 </button>
                               ))}
@@ -1632,7 +1625,6 @@ const CheckoutModal = ({
           <TabsContent value="items" forceMount className={CHECKOUT_TAB_CLASS}>
             <CheckoutOrderSummary
               items={items}
-              formatPrice={formatPrice}
               quote={quote}
               quotedSubtotal={quotedSubtotal}
               taxAmount={taxAmount}
@@ -1683,7 +1675,6 @@ const CheckoutModal = ({
         <CheckoutFooter
           total={total}
           quote={quote}
-          formatPrice={formatPrice}
           priceChange={priceChange}
           onApplyServerPrices={handleApplyServerPrices}
           attemptBlocking={attemptBlocking}

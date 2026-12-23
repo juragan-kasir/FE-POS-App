@@ -14,19 +14,18 @@ import {
 import SectionCard from "./SectionCard";
 import { useTranslation } from "react-i18next";
 import { formatCurrencyRupiah } from "@/utils/formatter-currency";
+import { formatRupiahShort } from "@/lib/format";
 
 const SalesTrendChart = ({ kpiTrend, filterLabel }) => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === "en" ? "en-US" : "id-ID";
   const revenueLabel = t("page.dashboardSuperAdmin.sales.revenue");
   const ordersLabel = t("page.dashboardSuperAdmin.sales.orders");
-  const formatShortRupiah = (val) => {
-    if (val >= 1000000)
-      return `Rp${(val / 1000000).toFixed(1)}${t("page.dashboardSuperAdmin.short.million")}`;
-    if (val >= 1000)
-      return `Rp${(val / 1000).toFixed(0)}${t("page.dashboardSuperAdmin.short.thousand")}`;
-    return `Rp${val}`;
-  };
+  const formatShortRupiah = (val) =>
+    formatRupiahShort(val, {
+      million: t("page.dashboardSuperAdmin.short.million"),
+      thousand: t("page.dashboardSuperAdmin.short.thousand")
+    });
   const data = (kpiTrend || []).map((d) => ({
     ...d,
     label: d.date

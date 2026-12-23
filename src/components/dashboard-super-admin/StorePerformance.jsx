@@ -14,6 +14,7 @@ import SectionCard from "./SectionCard";
 import { useTranslation } from "react-i18next";
 import { formatCurrencyRupiah } from "@/utils/formatter-currency";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
+import { formatRupiahShort } from "@/lib/format";
 
 const COLORS = [
   "#6366f1",
@@ -63,9 +64,10 @@ const StorePerformance = ({ storePerformance, totalRevenue }) => {
                   tickLine={false}
                   tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
                   tickFormatter={(val) =>
-                    val >= 1000000
-                      ? `Rp${(val / 1000000).toFixed(1)}${t("page.dashboardSuperAdmin.short.million")}`
-                      : `Rp${(val / 1000).toFixed(0)}${t("page.dashboardSuperAdmin.short.thousand")}`
+                    formatRupiahShort(val, {
+                      million: t("page.dashboardSuperAdmin.short.million"),
+                      thousand: t("page.dashboardSuperAdmin.short.thousand")
+                    })
                   }
                 />
                 <Tooltip

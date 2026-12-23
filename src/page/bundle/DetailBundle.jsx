@@ -14,6 +14,7 @@ import AbortController from "@/components/organism/abort-controller";
 import Modal from "@/components/organism/modal";
 import PageHeader from "@/components/ui/PageHeader";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const DetailBundle = () => {
   const { t } = useTranslation();
@@ -82,7 +83,7 @@ const DetailBundle = () => {
     return safeGet(map, status) ?? map.draft;
   };
 
-  const formatPrice = (val) => `Rp${Number(val || 0).toLocaleString("id-ID")}`;
+  const formatPrice = (val) => formatRupiah(val);
 
   if (isLoading) {
     return <Loading />;

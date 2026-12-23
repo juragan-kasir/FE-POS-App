@@ -1,3 +1,4 @@
+import { formatRupiah } from "@/lib/format";
 // E-39 / E-43 (RV5): nominal kas (buka/tutup/mutasi) harus bulat rupiah.
 // `raw` menyimpan angka/pemisah yang benar-benar diketik user; titik ribuan
 // yang kita sisipkan tidak pernah masuk `raw`. Pemisah yang diketik tetap
@@ -74,6 +75,6 @@ export const resolveMoneyInput = (prevRaw, nextValue) => {
 export const formatMoneyInput = (raw) => {
   const text = String(raw ?? "");
   if (text === "") return "";
-  if (/^\d+$/.test(text)) return "Rp " + Number(text).toLocaleString("id-ID");
+  if (/^\d+$/.test(text)) return formatRupiah(text);
   return text;
 };

@@ -87,6 +87,7 @@ import { todayDateOnly } from "@/utils/dateOnly";
 import { Textarea } from "@/components/ui/textarea";
 import PageHeader from "@/components/ui/PageHeader";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah, formatUnitCost } from "@/lib/format";
 
 const SupplierExpandableRow = ({ supplier, renderSupplierItems }) => {
   const { t } = useTranslation();
@@ -124,7 +125,7 @@ const SupplierExpandableRow = ({ supplier, renderSupplierItems }) => {
         <div className="text-right shrink-0">
           <span className="text-xs text-muted-foreground">{t("document.total")}</span>
           <div className="text-sm font-semibold text-foreground font-mono">
-            Rp {total.toLocaleString("id-ID")}
+            {formatRupiah(total)}
           </div>
         </div>
       </button>
@@ -468,10 +469,10 @@ const PurchaseOrderList = () => {
                       {it.unit || "pcs"}
                     </td>
                     <td className="px-4 py-2.5 text-right font-mono text-muted-foreground">
-                      Rp {Number(it.price).toLocaleString("id-ID")}
+                      {formatUnitCost(it.price)}
                     </td>
                     <td className="px-4 py-2.5 text-right font-mono font-semibold text-foreground">
-                      Rp {Number(subtotal).toLocaleString("id-ID")}
+                      {formatRupiah(subtotal)}
                     </td>
                   </tr>
                 );
@@ -485,7 +486,7 @@ const PurchaseOrderList = () => {
                   {t("page.purchaseOrder.detail.grandTotal")}
                 </td>
                 <td className="px-4 py-2.5 text-right font-mono text-sm font-bold text-foreground">
-                  Rp {Number(grandTotal).toLocaleString("id-ID")}
+                  {formatRupiah(grandTotal)}
                 </td>
               </tr>
             </tfoot>
@@ -644,9 +645,7 @@ const PurchaseOrderList = () => {
       align: "right",
       render: (po) => (
         <span className="font-medium">
-          {po.finalAmount || po.totalAmount
-            ? `Rp ${Number(po.finalAmount || po.totalAmount).toLocaleString("id-ID")}`
-            : "-"}
+          {po.finalAmount || po.totalAmount ? formatRupiah(po.finalAmount || po.totalAmount) : "-"}
         </span>
       )
     },
@@ -671,9 +670,7 @@ const PurchaseOrderList = () => {
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
                 {t("page.purchaseOrder.list.paymentStatus.partial")}
               </span>
-              <span className="text-xs text-muted-foreground">
-                Rp {Number(remaining).toLocaleString("id-ID")}
-              </span>
+              <span className="text-xs text-muted-foreground">{formatRupiah(remaining)}</span>
             </div>
           );
         }
@@ -1778,10 +1775,7 @@ const PurchaseOrderList = () => {
                             {t("page.purchaseOrder.list.payInfo.total")}
                           </p>
                           <p className="text-sm font-semibold">
-                            Rp{" "}
-                            {Number(payPo.finalAmount || payPo.totalAmount || 0).toLocaleString(
-                              "id-ID"
-                            )}
+                            {formatRupiah(payPo.finalAmount || payPo.totalAmount)}
                           </p>
                         </div>
                         <div>
@@ -1789,10 +1783,9 @@ const PurchaseOrderList = () => {
                             {t("page.purchaseOrder.list.payInfo.remaining")}
                           </p>
                           <p className="text-sm font-semibold text-red-500">
-                            Rp{" "}
-                            {Number(
+                            {formatRupiah(
                               (payPo.finalAmount || payPo.totalAmount || 0) - (payPo.totalPaid || 0)
-                            ).toLocaleString("id-ID")}
+                            )}
                           </p>
                         </div>
                       </div>
@@ -1816,7 +1809,7 @@ const PurchaseOrderList = () => {
                               DP {payPo.dpPercent}%
                             </span>
                             <p className="font-semibold text-purple-700 dark:text-purple-300">
-                              Rp {Number(dpTotal).toLocaleString("id-ID")}
+                              {formatRupiah(dpTotal)}
                             </p>
                           </div>
                           <div>
@@ -1824,10 +1817,9 @@ const PurchaseOrderList = () => {
                               {t("page.purchaseOrder.detail.remainingBill")}
                             </span>
                             <p className="font-semibold text-purple-700 dark:text-purple-300">
-                              Rp{" "}
-                              {Number(
+                              {formatRupiah(
                                 Number(payPo.finalAmount || payPo.totalAmount || 0) - dpTotal
-                              ).toLocaleString("id-ID")}
+                              )}
                             </p>
                           </div>
                         </div>
@@ -1884,7 +1876,7 @@ const PurchaseOrderList = () => {
                                     {item.unit || "pcs"}
                                   </td>
                                   <td className="px-3 py-2.5 text-right text-sm text-muted-foreground">
-                                    Rp {Number(item.price || 0).toLocaleString("id-ID")}
+                                    {formatUnitCost(item.price)}
                                   </td>
                                 </tr>
                               ))}

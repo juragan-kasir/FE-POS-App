@@ -23,6 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { optimizeImage } from "@/utils/image";
 import DynamicIcon from "@/components/ui/DynamicIcon";
+import { formatRupiah } from "@/lib/format";
 
 const QR_PRIMARY = "#ff6b00";
 const QR_BG = "#fff5ed";
@@ -148,7 +149,7 @@ const CashierView = ({ p, storeName }) => {
               {p.name || "Nama Produk"}
             </p>
             <div className="flex items-center gap-2">
-              <p className="text-sm font-bold text-primary">Rp {formatPrice(p.price)}</p>
+              <p className="text-sm font-bold text-primary">{formatRupiah(p.price)}</p>
               {Number(p.stock) > 0 && Number(p.stock) <= Number(p.minStock) && (
                 <span className="text-[9px] text-amber-500 font-semibold">
                   Stok {formatPrice(p.stock)}
@@ -261,7 +262,7 @@ const QrMenuView = ({ p }) => {
                     <span className="text-gray-400 dark:text-gray-500 font-normal">(0)</span>
                   </div>
                   <div className="flex items-center justify-between pt-1">
-                    <span className="font-bold text-primary text-lg">Rp{formatPrice(p.price)}</span>
+                    <span className="font-bold text-primary text-lg">{formatRupiah(p.price)}</span>
                     {habis ? (
                       <span className="text-xs text-gray-400 dark:text-gray-500 font-medium px-3 py-2">
                         Stok habis
@@ -406,7 +407,7 @@ const QrDetailView = ({ p }) => {
                           key={addOn.id}
                           className="px-4 py-2 rounded-full text-xs font-medium bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-400 border-2 border-gray-200 dark:border-gray-600">
                           {addOn.name}
-                          <span className="ml-1 opacity-70">+Rp{formatPrice(addOn.price)}</span>
+                          <span className="ml-1 opacity-70">+{formatRupiah(addOn.price)}</span>
                         </span>
                       ))}
                     </div>
@@ -428,7 +429,7 @@ const QrDetailView = ({ p }) => {
                   <span className="text-gray-600 dark:text-gray-400 font-medium text-sm">
                     Harga
                   </span>
-                  <span className="font-bold text-xl text-primary">Rp{formatPrice(p.price)}</span>
+                  <span className="font-bold text-xl text-primary">{formatRupiah(p.price)}</span>
                 </div>
                 <span
                   className="block w-full text-white py-3 rounded-2xl text-center font-bold text-sm"

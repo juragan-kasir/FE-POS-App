@@ -2,10 +2,10 @@ import React from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { Percent, ShoppingBag } from "lucide-react";
+import { formatRupiah } from "@/lib/format";
 
 const CheckoutOrderSummary = ({
   items,
-  formatPrice,
   quote,
   quotedSubtotal,
   taxAmount,
@@ -48,7 +48,7 @@ const CheckoutOrderSummary = ({
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-sm font-medium tabular-nums text-foreground">
-                      Rp {formatPrice(lineTotal)}
+                      {formatRupiah(lineTotal)}
                     </p>
                     <p className="text-xs text-muted-foreground">×{item.count}</p>
                   </div>
@@ -63,7 +63,7 @@ const CheckoutOrderSummary = ({
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">{t("page.cashier.subtotal")}</span>
           <span className="font-medium tabular-nums">
-            {quote ? `Rp ${formatPrice(quotedSubtotal)}` : "…"}
+            {quote ? formatRupiah(quotedSubtotal) : "…"}
           </span>
         </div>
         <div className="flex items-center justify-between text-sm">
@@ -71,9 +71,7 @@ const CheckoutOrderSummary = ({
             {t("page.cashier.tax")}
             {quote ? ` (${Math.round(Number(quote.taxRate) || 0)}%)` : ""}
           </span>
-          <span className="font-medium tabular-nums">
-            {quote ? `Rp ${formatPrice(taxAmount)}` : "…"}
-          </span>
+          <span className="font-medium tabular-nums">{quote ? formatRupiah(taxAmount) : "…"}</span>
         </div>
         {orderDiscount > 0 && (
           <div className="flex items-center justify-between text-sm">
@@ -88,7 +86,7 @@ const CheckoutOrderSummary = ({
                     t("page.cashier.discount")}
             </span>
             <span className="font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
-              -Rp {formatPrice(orderDiscount)}
+              -{formatRupiah(orderDiscount)}
             </span>
           </div>
         )}
@@ -98,7 +96,7 @@ const CheckoutOrderSummary = ({
               {t("page.cashier.quote.pointsDiscount")}
             </span>
             <span className="font-medium text-violet-600 dark:text-violet-400 tabular-nums">
-              -Rp {formatPrice(pointsDiscount)}
+              -{formatRupiah(pointsDiscount)}
             </span>
           </div>
         )}
@@ -106,7 +104,7 @@ const CheckoutOrderSummary = ({
           <div className="flex items-center justify-between">
             <span className="font-bold">{t("page.cashier.total")}</span>
             <span className="font-bold text-lg text-primary tabular-nums">
-              {quote ? `Rp ${formatPrice(total)}` : "…"}
+              {quote ? formatRupiah(total) : "…"}
             </span>
           </div>
         </div>
@@ -117,7 +115,6 @@ const CheckoutOrderSummary = ({
 
 CheckoutOrderSummary.propTypes = {
   items: PropTypes.array.isRequired,
-  formatPrice: PropTypes.func.isRequired,
   quote: PropTypes.object,
   quotedSubtotal: PropTypes.number.isRequired,
   taxAmount: PropTypes.number,

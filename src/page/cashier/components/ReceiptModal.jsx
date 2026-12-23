@@ -60,6 +60,7 @@ import { getOrderById } from "@/services/order";
 import { isRegisterRequiredError } from "@/state/registerRequired";
 import { receiptPaymentLabel, findPaymentOption, paymentTypeIdPayload } from "@/utils/payment";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
+import { formatRupiah } from "@/lib/format";
 
 const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
   const { t } = useTranslation();
@@ -688,7 +689,7 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
                   : t("page.cashier.receipt.totalPaid")}
               </dt>
               <dd className="text-right text-2xl font-bold tabular-nums md:text-left md:text-3xl">
-                Rp{formatPrice(total)}
+                {formatRupiah(total)}
               </dd>
               {!awaitingPayment && (
                 <>
@@ -706,7 +707,7 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
                     {t("page.cashier.receipt.change")}
                   </dt>
                   <dd className="text-right font-semibold tabular-nums text-emerald-700 dark:text-emerald-400 md:text-left">
-                    Rp{formatPrice(changeAmount)}
+                    {formatRupiah(changeAmount)}
                   </dd>
                 </>
               )}
@@ -874,7 +875,7 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
                               : t("page.cashier.receipt.splitStatusPaid")}
                           </span>
                         </div>
-                        <div className="text-sm font-bold">Rp {formatPrice(split.amount)}</div>
+                        <div className="text-sm font-bold">{formatRupiah(split.amount)}</div>
 
                         {isPending &&
                           canManageSplits &&
@@ -1125,7 +1126,7 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
                           ? "text-primary"
                           : "text-destructive"
                       }>
-                      Rp {formatPrice(splitAmounts.reduce((s, a) => s + a, 0))}
+                      {formatRupiah(splitAmounts.reduce((s, a) => s + a, 0))}
                       {splitAmounts.reduce((s, a) => s + a, 0) !== total && (
                         <span className="text-xs ml-1">
                           ({t("page.cashier.receipt.splitMustEqual", { total: formatPrice(total) })}

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { optimizeImage } from "@/utils/image";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { formatRupiah } from "@/lib/format";
 
 const VariantModal = ({ product, onSelect, onClose }) => {
   const { t } = useTranslation();
@@ -24,11 +25,6 @@ const VariantModal = ({ product, onSelect, onClose }) => {
     : hasModifiers
       ? "page.cashier.selectModifier"
       : "page.cashier.selectVariant";
-
-  const formatPrice = (value) => {
-    if (value == null || isNaN(value)) return "0";
-    return Number(value).toLocaleString("id-ID");
-  };
 
   const productImage = product?.image || product?.imageProduct || product?.photo || null;
 
@@ -147,7 +143,7 @@ const VariantModal = ({ product, onSelect, onClose }) => {
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium">{v.nameVariant || v.name || "-"}</p>
                         <div className="flex items-center gap-2">
-                          <p className="text-xs text-muted-foreground">Rp {formatPrice(v.price)}</p>
+                          <p className="text-xs text-muted-foreground">{formatRupiah(v.price)}</p>
                           {stock !== null && (
                             <p
                               className={`text-xs ${outOfStock ? "text-destructive" : "text-muted-foreground/60"}`}>
@@ -222,7 +218,7 @@ const VariantModal = ({ product, onSelect, onClose }) => {
                                 <p className="text-sm">{opt.name}</p>
                                 <div className="flex items-center gap-2">
                                   <p className="text-xs text-muted-foreground">
-                                    +Rp {formatPrice(opt.price)}
+                                    +{formatRupiah(opt.price)}
                                   </p>
                                   {stock !== null && (
                                     <p
@@ -288,9 +284,7 @@ const VariantModal = ({ product, onSelect, onClose }) => {
                       <div className="flex-1 min-w-0">
                         <p className="text-sm">{m.name}</p>
                         <div className="flex items-center gap-2">
-                          <p className="text-xs text-muted-foreground">
-                            +Rp {formatPrice(m.price)}
-                          </p>
+                          <p className="text-xs text-muted-foreground">+{formatRupiah(m.price)}</p>
                           {stock !== null && (
                             <p
                               className={`text-xs ${outOfStock ? "text-destructive" : "text-muted-foreground/60"}`}>
@@ -318,7 +312,7 @@ const VariantModal = ({ product, onSelect, onClose }) => {
         <div className="border-t border-border/50 p-4 shrink-0 space-y-2">
           <div className="flex items-center justify-between px-1">
             <span className="text-sm text-muted-foreground">{t("document.total")}</span>
-            <span className="text-lg font-bold text-primary">Rp {formatPrice(totalPrice)}</span>
+            <span className="text-lg font-bold text-primary">{formatRupiah(totalPrice)}</span>
           </div>
           <Button
             variant="success"

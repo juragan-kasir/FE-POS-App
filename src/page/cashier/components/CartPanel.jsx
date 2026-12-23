@@ -30,13 +30,9 @@ import {
 } from "@/components/ui/dialog";
 
 import { formatQuantity, parseQuantityInput } from "@/utils/quantityPrice";
+import { formatRupiah } from "@/lib/format";
 
 const itemKey = (item) => item.cartKey || item.id || item.ID || item.idProduct || item._id;
-
-const formatPrice = (value) => {
-  if (value == null || isNaN(value)) return "0";
-  return Number(value).toLocaleString("id-ID");
-};
 
 // F9-08: extracted + memoized so a change to one cart line (quantity,
 // price override, delete) doesn't force React to re-diff every other
@@ -278,7 +274,7 @@ const CartLineItem = React.memo(function CartLineItem({
               ) : (
                 <>
                   <span className="text-sm font-bold text-foreground">
-                    Rp {formatPrice(lineTotal)}
+                    {formatRupiah(lineTotal)}
                   </span>
                   {canEditPrice && (
                     <button
@@ -508,14 +504,14 @@ const CartPanel = ({
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">{t("page.cashier.subtotal")}</span>
-                  <span className="font-medium text-foreground">Rp {formatPrice(subtotal)}</span>
+                  <span className="font-medium text-foreground">{formatRupiah(subtotal)}</span>
                 </div>
                 {taxRate > 0 && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">
                       {t("page.cashier.tax")} ({Math.round(taxRate * 100)}%)
                     </span>
-                    <span className="font-medium text-foreground">Rp {formatPrice(taxAmount)}</span>
+                    <span className="font-medium text-foreground">{formatRupiah(taxAmount)}</span>
                   </div>
                 )}
                 {taxUnavailable && (
@@ -537,7 +533,7 @@ const CartPanel = ({
                     {t("page.cashier.total")}
                   </span>
                   <span className="font-bold text-foreground text-lg">
-                    {taxUnavailable ? "—" : `Rp ${formatPrice(subtotal + (taxAmount || 0))}`}
+                    {taxUnavailable ? "—" : formatRupiah(subtotal + (taxAmount || 0))}
                   </span>
                 </div>
               </div>
@@ -596,10 +592,10 @@ const CartPanel = ({
           {priceConfirm && (
             <div className="flex items-center justify-center gap-2 text-sm py-2">
               <span className="text-muted-foreground line-through">
-                Rp {formatPrice(priceConfirm.oldPrice)}
+                {formatRupiah(priceConfirm.oldPrice)}
               </span>
               <span className="font-bold text-foreground">
-                Rp {formatPrice(priceConfirm.newPrice)}
+                {formatRupiah(priceConfirm.newPrice)}
               </span>
             </div>
           )}

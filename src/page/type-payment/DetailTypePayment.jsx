@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TipsCard } from "@/components/ui/tips-card";
 import PageHeader from "@/components/ui/PageHeader";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const formatDate = (dateStr) => {
   if (!dateStr) return "-";
@@ -182,7 +183,7 @@ const DetailTypePayment = () => {
                   {item.feeType === "percent"
                     ? `${item.fee || 0}%`
                     : Number(item.fee) > 0
-                      ? `Rp ${Number(item.fee).toLocaleString("id-ID")}`
+                      ? formatRupiah(item.fee)
                       : "-"}
                 </p>
               </div>

@@ -1,9 +1,9 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle } from "lucide-react";
+import { formatUnitCost } from "@/lib/format";
 
-const formatRp = (value) =>
-  value == null ? "-" : `Rp ${Number(value).toLocaleString("id-ID", { maximumFractionDigits: 2 })}`;
+const formatRp = (value) => (value == null ? "-" : formatUnitCost(value));
 const formatPercent = (value) =>
   value == null ? "-" : `${Number(value).toLocaleString("id-ID", { maximumFractionDigits: 2 })}%`;
 

@@ -10,14 +10,10 @@ import { Users, ReceiptText, Star } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import DataTable from "@/components/ui/DataTable";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { formatQty, formatRupiah } from "@/lib/format";
 
 const formatCurrency = (value) => {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0
-  }).format(value || 0);
+  return formatRupiah(value || 0);
 };
 
 const MemberPointHistory = () => {
@@ -126,7 +122,7 @@ const MemberPointHistory = () => {
         return (
           <span className={`font-bold ${change > 0 ? "text-green-600" : "text-red-600"}`}>
             {change > 0 ? "+" : ""}
-            {change?.toLocaleString() || 0}
+            {formatQty(change)}
           </span>
         );
       }
@@ -136,7 +132,7 @@ const MemberPointHistory = () => {
       align: "right",
       render: (pt) => (
         <span className="font-semibold text-foreground">
-          {(pt.pointsAfter || pt.balance)?.toLocaleString() || "-"}
+          {pt.pointsAfter || pt.balance ? formatQty(pt.pointsAfter || pt.balance) : "-"}
         </span>
       )
     }
@@ -190,7 +186,7 @@ const MemberPointHistory = () => {
           { label: t("breadcrumb.detail") }
         ]}
         title={name}
-        description={t("page.member.pointHistory.totalPoints", { points: points.toLocaleString() })}
+        description={t("page.member.pointHistory.totalPoints", { points: formatQty(points) })}
         backLink="/member-list"
         dynamicInfo={false}
       />

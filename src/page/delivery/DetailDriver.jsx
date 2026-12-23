@@ -22,6 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/ui/PageHeader";
 import Modal from "@/components/organism/modal";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
+import { formatDateTime } from "@/lib/format";
 
 const DetailDriver = () => {
   const { t } = useTranslation();
@@ -267,7 +268,7 @@ const DetailDriver = () => {
               {t("page.delivery.driver.detail.createdAt")}
             </h4>
             <p className="text-xs text-muted-foreground">
-              {driver.createdAt ? new Date(driver.createdAt).toLocaleString() : "-"}
+              {driver.createdAt ? formatDateTime(driver.createdAt) : "-"}
             </p>
           </div>
         </div>

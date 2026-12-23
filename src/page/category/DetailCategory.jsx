@@ -11,6 +11,7 @@ import Modal from "@/components/organism/modal";
 import { getCategoryById, getAllCategory } from "@/services/category";
 import { getAllProduct } from "@/services/product";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah, formatUnitCost } from "@/lib/format";
 
 const statusBadge = (status, t) => {
   if (status === "active")
@@ -307,12 +308,10 @@ const DetailCategory = () => {
                       </p>
                     </div>
                     <div className="text-right shrink-0 ml-3">
-                      <p className="text-sm font-bold text-primary">
-                        Rp{p.price?.toLocaleString("id-ID") || "0"}
-                      </p>
+                      <p className="text-sm font-bold text-primary">{formatRupiah(p.price)}</p>
                       {p.costPrice > 0 && (
                         <p className="text-xs text-muted-foreground/70 line-through">
-                          Rp{(p.costPrice ?? 0).toLocaleString("id-ID")}
+                          {formatUnitCost(p.costPrice ?? 0)}
                         </p>
                       )}
                     </div>

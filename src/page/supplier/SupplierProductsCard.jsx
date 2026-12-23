@@ -11,6 +11,7 @@ import Modal from "@/components/organism/modal";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { digitsOnly } from "@/utils/quantity";
 import { upsertRow, useRowDraft } from "./useRowDraft";
+import { formatUnitCost } from "@/lib/format";
 
 const UNIT_KEYS = {
   pcs: "unitPcs",
@@ -310,7 +311,7 @@ const ProductsTable = ({ products, editingId, onEdit, onDelete }) => {
               className={`border-b last:border-b-0 ${editingId === p.id ? "bg-blue-50 dark:bg-blue-900/20" : ""}`}>
               <td className="px-3 py-2 text-center text-xs text-muted-foreground">{index + 1}</td>
               <td className="px-3 py-2">{p.name}</td>
-              <td className="px-3 py-2 text-right">Rp {Number(p.price).toLocaleString("id-ID")}</td>
+              <td className="px-3 py-2 text-right">{formatUnitCost(p.price)}</td>
               <td className="px-3 py-2 text-center text-xs">{p.unit || "pcs"}</td>
               <td className="px-3 py-2 text-right">
                 {p.leadTime || 0} {p.leadTimeUnit || "hari"}

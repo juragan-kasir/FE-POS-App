@@ -58,10 +58,11 @@ import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import { useLocations } from "@/queries/useLocations";
 import { FIELD_LIMITS, CURRENT_DB_LIMITS } from "@/constants/fieldLimits";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const formatIDR = (num) => {
   if (num == null || isNaN(num)) return "Rp 0";
-  return "Rp " + Number(num).toLocaleString("id-ID");
+  return formatRupiah(num);
 };
 
 const formatDate = (d) => {

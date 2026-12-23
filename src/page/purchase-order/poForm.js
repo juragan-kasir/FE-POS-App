@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatUnitCost } from "@/lib/format";
 
 export const EMPTY_ITEM = {
   name: "",
@@ -41,7 +42,7 @@ const PERCENT = 100;
 
 export const formatIDR = (num) => {
   if (!num && num !== 0) return "";
-  return "Rp " + Number(num).toLocaleString("id-ID");
+  return formatUnitCost(num);
 };
 
 export const parseIDR = (str) => {

@@ -47,6 +47,7 @@ import { Button } from "@/components/ui/button";
 import i18next from "i18next";
 import { dateLocale } from "@/lib/locale";
 import { useModuleOn } from "@/state/modules";
+import { formatRupiahShort } from "@/lib/format";
 
 const PAYMENT_KIND_ICONS = Object.freeze({
   cash: Banknote,
@@ -639,11 +640,9 @@ const Dashboard = () => {
                         axisLine={false}
                         tickLine={false}
                         tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
-                        tickFormatter={(val) => {
-                          if (val >= 1000000) return `Rp${(val / 1000000).toFixed(1)}Jt`;
-                          if (val >= 1000) return `Rp${(val / 1000).toFixed(0)}K`;
-                          return `Rp${val}`;
-                        }}
+                        tickFormatter={(val) =>
+                          formatRupiahShort(val, { million: "Jt", thousand: "K" })
+                        }
                       />
                       <Tooltip
                         contentStyle={{

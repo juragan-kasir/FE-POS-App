@@ -14,6 +14,7 @@ import { getStoreConfigurations } from "@/services/location";
 import { useStoreManagePermission } from "@/hooks/useStoreManagePermission";
 import { STORE_CONFIGURATIONS_QUERY_KEY } from "@/lib/store-configuration";
 import { StoreConfigurationSkeleton, StoreStatusPill, useCategoryLabel } from "./shared";
+import { formatQty, formatRupiah } from "@/lib/format";
 
 const DEFAULT_LIMIT = 20;
 // The list API takes only page/limit (scope is server-resolved), so the stat
@@ -29,7 +30,7 @@ const StoreConfigurationStats = ({ rows, total }) => {
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       <StatCard
         label={t("page.storeConfiguration.stats.total")}
-        value={total.toLocaleString()}
+        value={formatQty(total)}
         icon={Building2}
         variant="default"
         subtitle={t("page.storeConfiguration.stats.totalSub")}
@@ -38,14 +39,14 @@ const StoreConfigurationStats = ({ rows, total }) => {
         <>
           <StatCard
             label={t("page.location.stats.active")}
-            value={active.toLocaleString()}
+            value={formatQty(active)}
             icon={CheckCircle}
             variant="active"
             subtitle={t("page.storeConfiguration.stats.activeSub")}
           />
           <StatCard
             label={t("page.location.stats.inactive")}
-            value={(total - active).toLocaleString()}
+            value={formatQty(total - active)}
             icon={XCircle}
             variant="inactive"
             subtitle={t("page.storeConfiguration.stats.notActiveSub")}
@@ -104,7 +105,7 @@ const StoreConfigurationTable = () => {
       header: t("page.location.table.dailyTarget"),
       render: (row) => (
         <span className="text-xs font-semibold tabular-nums text-foreground">
-          {row.dailyTarget ? `Rp ${Number(row.dailyTarget).toLocaleString("id-ID")}` : "-"}
+          {row.dailyTarget ? formatRupiah(row.dailyTarget) : "-"}
         </span>
       )
     },

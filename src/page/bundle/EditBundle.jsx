@@ -38,6 +38,7 @@ import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { useFormExit } from "@/hooks/useLeaveGuard";
 import { useFieldErrors } from "@/hooks/useFieldErrors";
 import { FieldError } from "@/components/ui/field-error";
+import { formatRupiah } from "@/lib/format";
 
 const emptyItem = { product: "", quantity: 1, unitPrice: 0, isOptional: false };
 
@@ -289,7 +290,7 @@ const EditBundle = () => {
 
   const formatIDR = (num) => {
     if (!num && num !== 0) return "";
-    return "Rp " + Number(num).toLocaleString("id-ID");
+    return formatRupiah(num);
   };
 
   const parseIDR = (str) => {
@@ -697,7 +698,7 @@ const EditBundle = () => {
                       {t("page.bundle.form.originalPrice")}
                     </p>
                     <p className="text-lg font-semibold">
-                      Rp{calculateOriginalPrice().toLocaleString("id-ID")}
+                      {formatRupiah(calculateOriginalPrice())}
                     </p>
                   </div>
                   <div className="space-y-2">

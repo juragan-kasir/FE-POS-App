@@ -20,11 +20,11 @@ import {
 } from "@/components/ui/dialog";
 import { addIngredient, getAllIngredients } from "@/services/ingredient";
 import { linkAvailableUnits, linkUnitCost } from "@/lib/inventory-link";
+import { formatUnitCost } from "@/lib/format";
 
 const P = "page.product.form.inventoryLink";
 
-const formatRp = (value) =>
-  value == null ? "-" : `Rp ${Number(value).toLocaleString("id-ID", { maximumFractionDigits: 2 })}`;
+const formatRp = (value) => (value == null ? "-" : formatUnitCost(value));
 const formatQty = (value) =>
   Number(value || 0).toLocaleString("id-ID", { maximumFractionDigits: 4 });
 const digits = (value) => value.replace(/[^0-9]/g, "");

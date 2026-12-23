@@ -50,6 +50,7 @@ import TableActions from "@/components/ui/TableActions";
 import { useLocations } from "@/queries/useLocations";
 import { isInventoryItemMode, usesProductStock } from "@/lib/inventory-mode";
 import { dateLocale } from "@/lib/locale";
+import { formatQty } from "@/lib/format";
 
 const ProductList = () => {
   const { t } = useTranslation();
@@ -384,18 +385,14 @@ const ProductList = () => {
       header: t("page.product.table.point"),
       align: "right",
       render: (product) => (
-        <span className="text-sm font-mono text-foreground">
-          {formatCurrencyRupiah(product.point || 0)}
-        </span>
+        <span className="text-sm font-mono text-foreground">{formatQty(product.point)}</span>
       )
     },
     {
       header: t("page.product.table.redeemPoints"),
       align: "right",
       render: (product) => (
-        <span className="text-sm font-mono text-foreground">
-          {formatCurrencyRupiah(product.redeemPoints || 0)}
-        </span>
+        <span className="text-sm font-mono text-foreground">{formatQty(product.redeemPoints)}</span>
       )
     },
     {

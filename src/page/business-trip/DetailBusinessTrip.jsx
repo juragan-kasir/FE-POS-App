@@ -31,6 +31,7 @@ import AbortController from "@/components/organism/abort-controller";
 import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const statusBadge = {
   draft: {
@@ -320,7 +321,7 @@ const DetailBusinessTrip = () => {
                   <span>
                     {t("page.businessTrip.rab.mismatchWarning")}:{" "}
                     {t("page.businessTrip.rab.mismatchDiff", {
-                      diff: `Rp ${Math.abs(declaredBudget - brokenTotal).toLocaleString("id-ID")}`,
+                      diff: formatRupiah(Math.abs(declaredBudget - brokenTotal)),
                       over: declaredBudget - brokenTotal < 0 ? t("common.over") : t("common.under")
                     })}
                   </span>
@@ -384,9 +385,7 @@ const DetailBusinessTrip = () => {
                     {t("page.businessTrip.rab.declared")}
                   </span>
                   <span className="font-medium">
-                    {trip.budget != null
-                      ? `Rp ${Number(trip.budget).toLocaleString("id-ID")}`
-                      : "-"}
+                    {trip.budget != null ? formatRupiah(trip.budget) : "-"}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">

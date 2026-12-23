@@ -38,6 +38,7 @@ import StatCard from "@/components/ui/StatCard";
 import { canAccess } from "@/utils/permission";
 import { useLocations } from "@/queries/useLocations";
 import { dateLocale } from "@/lib/locale";
+import { formatQty } from "@/lib/format";
 
 const positionColors = {
   manager: "bg-primary text-primary-foreground",
@@ -380,7 +381,7 @@ const EmployeeList = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5">
                   <StatCard
                     label={t("page.employee.table.total")}
-                    value={total.toLocaleString() || "0"}
+                    value={formatQty(total)}
                     icon={Users}
                     variant="default"
                     subtitle={t("page.employee.list.subtitle")}
@@ -388,20 +389,20 @@ const EmployeeList = () => {
                   />
                   <StatCard
                     label={t("page.employee.table.active")}
-                    value={activeCount.toLocaleString() || "0"}
+                    value={formatQty(activeCount)}
                     icon={CheckCircle}
                     variant="active"
                     subtitle={`${total > 0 ? Math.round((activeCount / total) * 100) : 0}% ${t("page.employee.table.activeRate")}`}
                   />
                   <StatCard
                     label={t("page.employee.table.draft")}
-                    value={draftCount.toLocaleString()}
+                    value={formatQty(draftCount)}
                     icon={FileEdit}
                     variant="draft"
                   />
                   <StatCard
                     label={t("page.employee.table.inactive")}
-                    value={inactiveCount.toLocaleString()}
+                    value={formatQty(inactiveCount)}
                     icon={XCircle}
                     variant="inactive"
                     subtitle={t("page.employee.table.attentionNeeded")}

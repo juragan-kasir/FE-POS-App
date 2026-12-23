@@ -13,6 +13,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import i18next from "i18next";
 import { refundMethodLabel as methodLabel } from "@/utils/salesReturnRefund";
+import { formatRupiah } from "@/lib/format";
 
 const statusDetail = {
   pending: {
@@ -170,7 +171,7 @@ const DetailSalesReturn = () => {
                         <span
                           key="refund-amount"
                           className="font-mono font-semibold text-green-600 dark:text-green-400">
-                          Rp {(ret.refundAmount || 0).toLocaleString("id-ID")}
+                          {formatRupiah(ret.refundAmount)}
                         </span>
                       ],
                       [
@@ -228,13 +229,11 @@ const DetailSalesReturn = () => {
                       ret.items.map((item, i) => (
                         <tr key={i} className="border-b border-muted/20">
                           <td className="py-2">{item.productData?.nameProduct || "-"}</td>
-                          <td className="py-2 text-right font-mono">
-                            Rp {(item.price || 0).toLocaleString("id-ID")}
-                          </td>
+                          <td className="py-2 text-right font-mono">{formatRupiah(item.price)}</td>
                           <td className="py-2 text-right font-mono">{item.qty}</td>
                           <td className="py-2 text-center">{item.unit || "pcs"}</td>
                           <td className="py-2 text-right font-mono font-semibold">
-                            Rp {((item.qty || 0) * (item.price || 0)).toLocaleString("id-ID")}
+                            {formatRupiah((item.qty || 0) * (item.price || 0))}
                           </td>
                           <td className="py-2 pl-4">{item.notes || "-"}</td>
                         </tr>

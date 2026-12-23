@@ -34,10 +34,11 @@ import {
   isMoneyInputInvalid,
   resolveMoneyInput
 } from "@/utils/moneyInput";
+import { formatRupiah } from "@/lib/format";
 
 const formatIDR = (num) => {
   if (!num && num !== 0) return "";
-  return "Rp " + Number(num).toLocaleString("id-ID");
+  return formatRupiah(num);
 };
 
 const parseIDR = (str) => {
@@ -227,12 +228,9 @@ const CashRegisterCurrent = () => {
                       ],
                       [
                         t("page.cashRegister.current.openingBalance"),
-                        `Rp ${parseInt(reg.openingBalance).toLocaleString("id")}`
+                        formatRupiah(reg.openingBalance)
                       ],
-                      [
-                        t("page.cashRegister.current.totalSales"),
-                        `Rp ${parseInt(currentSales).toLocaleString("id")}`
-                      ],
+                      [t("page.cashRegister.current.totalSales"), formatRupiah(currentSales)],
                       [
                         t("page.cashRegister.current.status"),
                         reg.status === "open"

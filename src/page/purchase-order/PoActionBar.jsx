@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { formatRupiah } from "@/lib/format";
 
 const PoActionBar = ({ totals, onCancel, onSaveDraft, onSave, isSaving, saveLabel }) => {
   const { t } = useTranslation();
@@ -22,7 +23,7 @@ const PoActionBar = ({ totals, onCancel, onSaveDraft, onSave, isSaving, saveLabe
           <p className="text-xs text-muted-foreground">
             {t("page.purchaseOrder.add.totalAfterDiscount")}
           </p>
-          <p className="text-sm font-semibold">Rp {shownTotal.toLocaleString("id-ID")}</p>
+          <p className="text-sm font-semibold">{formatRupiah(shownTotal)}</p>
         </div>
         <div className="flex gap-3">
           <Button

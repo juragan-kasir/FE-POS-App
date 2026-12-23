@@ -61,6 +61,7 @@ import { Combobox } from "@/components/ui/combobox";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { format } from "date-fns";
 import { formatCurrencyRupiah } from "@/utils/formatter-currency";
+import { formatRupiah } from "@/lib/format";
 
 const statusMap = {
   pending: { class: "bg-yellow-100 text-yellow-800" },
@@ -183,7 +184,7 @@ const DetailSupplier = () => {
     {
       header: t("page.supplier.detail.table.total"),
       align: "right",
-      render: (po) => `Rp ${(po.finalAmount || 0).toLocaleString("id-ID")}`
+      render: (po) => formatRupiah(po.finalAmount)
     },
     {
       header: t("page.supplier.detail.table.status"),
@@ -210,7 +211,7 @@ const DetailSupplier = () => {
             </p>
             {left > 0 && (
               <p className="text-xs text-red-500">
-                {t("page.supplier.detail.table.sisa")} Rp {left.toLocaleString("id-ID")}
+                {t("page.supplier.detail.table.sisa")} {formatRupiah(left)}
               </p>
             )}
           </div>
@@ -940,7 +941,7 @@ const DetailSupplier = () => {
                 </h3>
                 <div className="flex-1 flex flex-col items-center justify-center">
                   <p className="text-2xl font-bold text-foreground">
-                    Rp {(summary.totalOrdered || 0).toLocaleString("id-ID")}
+                    {formatRupiah(summary.totalOrdered)}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {purchaseOrders.length} {t("page.supplier.detail.card.transaksi")}
@@ -955,7 +956,7 @@ const DetailSupplier = () => {
                 <div className="flex-1 flex flex-col items-center justify-center">
                   <p
                     className={`text-2xl font-bold ${(summary.balance || 0) > 0 ? "text-red-600" : "text-green-600"}`}>
-                    Rp {(summary.balance || 0).toLocaleString("id-ID")}
+                    {formatRupiah(summary.balance)}
                   </p>
                 </div>
               </Card>
@@ -966,7 +967,7 @@ const DetailSupplier = () => {
                 </h3>
                 <div className="flex-1 flex flex-col items-center justify-center">
                   <p className="text-2xl font-bold text-green-600">
-                    Rp {(summary.totalPaid || 0).toLocaleString("id-ID")}
+                    {formatRupiah(summary.totalPaid)}
                   </p>
                 </div>
               </Card>

@@ -54,6 +54,7 @@ import ReceiptDeliveryFields from "./ReceiptDeliveryFields";
 import { useReceiptDocs } from "./useReceiptDocs";
 import { useReceiptDelivery } from "./useReceiptDelivery";
 import { isBeforePoDate, receiptItemsPayload, validReceiptItems } from "./receiptForm";
+import { formatRupiah } from "@/lib/format";
 
 const EditGoodsReceipt = () => {
   const dirtyRef = useDomDirtyTracking();
@@ -1012,9 +1013,7 @@ const EditGoodsReceipt = () => {
                 <span className="text-muted-foreground">
                   {t("page.goodsReceipt.add.summary.orderedValue")}
                 </span>
-                <span className="font-medium">
-                  Rp {grSummary.orderedValue.toLocaleString("id-ID")}
-                </span>
+                <span className="font-medium">{formatRupiah(grSummary.orderedValue)}</span>
               </div>
               {grSummary.hasPrev && (
                 <div className="flex items-center justify-between gap-2">
@@ -1022,7 +1021,7 @@ const EditGoodsReceipt = () => {
                     {t("page.goodsReceipt.add.summary.prevReceived")}
                   </span>
                   <span className="font-medium text-amber-600 dark:text-amber-400">
-                    Rp {grSummary.prevValue.toLocaleString("id-ID")}
+                    {formatRupiah(grSummary.prevValue)}
                   </span>
                 </div>
               )}
@@ -1031,7 +1030,7 @@ const EditGoodsReceipt = () => {
                   {t("page.goodsReceipt.add.summary.nowReceived")}
                 </span>
                 <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                  Rp {grSummary.nowValue.toLocaleString("id-ID")}
+                  {formatRupiah(grSummary.nowValue)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
@@ -1047,7 +1046,7 @@ const EditGoodsReceipt = () => {
                         : "text-emerald-600 dark:text-emerald-400"
                   }`}>
                   {grSummary.shortageValue > 0
-                    ? `Rp ${grSummary.shortageValue.toLocaleString("id-ID")}`
+                    ? formatRupiah(grSummary.shortageValue)
                     : t("page.goodsReceipt.add.status.selesai")}
                 </span>
               </div>
@@ -1062,7 +1061,7 @@ const EditGoodsReceipt = () => {
                         : "text-emerald-600 dark:text-emerald-400"
                   }`}>
                   {grSummary.shortageValue > 0
-                    ? `-Rp ${grSummary.shortageValue.toLocaleString("id-ID")}`
+                    ? `-${formatRupiah(grSummary.shortageValue)}`
                     : "Rp 0"}
                 </span>
               </div>

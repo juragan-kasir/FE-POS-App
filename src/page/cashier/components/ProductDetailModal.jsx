@@ -12,11 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { usesProductStock } from "@/lib/inventory-mode";
-
-const formatPrice = (value) => {
-  if (value == null || isNaN(value)) return "0";
-  return Number(value).toLocaleString("id-ID");
-};
+import { formatRupiah } from "@/lib/format";
 
 const ProductDetailModal = ({ product, open, onOpenChange, onAddToCart }) => {
   const { t } = useTranslation();
@@ -100,7 +96,7 @@ const ProductDetailModal = ({ product, open, onOpenChange, onAddToCart }) => {
                 </DialogTitle>
                 {brand && <p className="text-xs text-muted-foreground mt-1">{brand}</p>}
                 <div className="flex items-center gap-2 mt-2 flex-wrap">
-                  <span className="text-lg font-bold text-primary">Rp {formatPrice(price)}</span>
+                  <span className="text-lg font-bold text-primary">{formatRupiah(price)}</span>
                   {isPromo && (
                     <span className="px-2 py-0.5 rounded-md bg-warning/10 text-amber-600 text-xs font-bold uppercase">
                       {t("page.cashier.promo", "Promo")}
@@ -220,7 +216,7 @@ const ProductDetailModal = ({ product, open, onOpenChange, onAddToCart }) => {
                             {opt.name || opt.nameVariant || opt.label || `Option ${oIdx + 1}`}
                             {(opt.price > 0 || opt.priceAdditional > 0) && (
                               <span className="text-primary ml-1">
-                                +Rp {formatPrice(opt.price || opt.priceAdditional)}
+                                +{formatRupiah(opt.price || opt.priceAdditional)}
                               </span>
                             )}
                           </span>
@@ -246,7 +242,7 @@ const ProductDetailModal = ({ product, open, onOpenChange, onAddToCart }) => {
                     <span className="text-sm text-foreground">{mod.name}</span>
                     {mod.price > 0 && (
                       <span className="text-xs font-medium text-primary">
-                        +Rp {formatPrice(mod.price)}
+                        +{formatRupiah(mod.price)}
                       </span>
                     )}
                   </div>

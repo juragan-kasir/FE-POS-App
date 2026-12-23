@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Combobox } from "@/components/ui/combobox";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import { UNIT_OPTIONS, formatIDR, parseDecimal, parseIDR } from "./poForm";
+import { formatRupiah } from "@/lib/format";
 
 const PoItemGroups = ({
   groupsApi,
@@ -177,7 +178,7 @@ const PoItemGroups = ({
                         <td className="px-3 py-2">
                           <div className="text-right">
                             <p className="text-sm font-semibold text-foreground">
-                              Rp {(item.qty * item.price).toLocaleString("id-ID")}
+                              {formatRupiah(item.qty * item.price)}
                             </p>
                             <p className="text-xs text-muted-foreground">
                               {item.qty} x {formatIDR(item.price)}

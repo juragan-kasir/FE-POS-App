@@ -41,6 +41,7 @@ import { canAccess } from "@/utils/permission";
 import TableActions from "@/components/ui/TableActions";
 import { useLocations } from "@/queries/useLocations";
 import { dateLocale } from "@/lib/locale";
+import { formatQty } from "@/lib/format";
 
 const defaultLevel = {
   bg: "bg-muted/30 text-muted-foreground border border-border",
@@ -203,7 +204,7 @@ const MemberList = () => {
       header: t("page.member.table.points"),
       render: (member) => (
         <span className="text-sm font-mono font-semibold text-foreground">
-          {(member.points ?? member.totalPoints ?? 0).toLocaleString()}
+          {formatQty(member.points ?? member.totalPoints ?? 0)}
         </span>
       )
     },
@@ -547,7 +548,7 @@ const MemberList = () => {
                             <Users size={16} className="text-muted-foreground text-sm" />
                             <span className="text-xs text-muted-foreground whitespace-nowrap">
                               {t("page.member.list.totalMembers")}:{" "}
-                              <strong>{total.toLocaleString()}</strong>
+                              <strong>{formatQty(total)}</strong>
                             </span>
                           </div>
                         </div>

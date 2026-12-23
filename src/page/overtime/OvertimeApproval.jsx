@@ -36,6 +36,7 @@ import { useLocations } from "@/queries/useLocations";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { todayDateOnly } from "@/utils/dateOnly";
 import { dateLocale } from "@/lib/locale";
+import { formatRupiah } from "@/lib/format";
 
 const fmt = (d) => {
   if (!d) return "-";
@@ -61,8 +62,6 @@ const durationLabel = (d) => {
   const v = Number(d) || 0;
   return `${v % 1 === 0 ? v : v.toFixed(2).replace(".", ",")} jam`;
 };
-
-const fmtMoney = (v) => Number(v || 0).toLocaleString("id-ID");
 
 const EmpAvatar = ({ emp, size = "w-10 h-10" }) => {
   const name = emp?.fullName || emp?.userName || "?";
@@ -174,7 +173,7 @@ const OvertimeApproval = () => {
     {
       onSuccess: (res) => {
         toast.success(t("common.success"), {
-          description: `${res?.data?.posted || 0} lembur diposting, total Rp ${fmtMoney(
+          description: `${res?.data?.posted || 0} lembur diposting, total ${formatRupiah(
             res?.data?.totalAmount
           )}.`
         });

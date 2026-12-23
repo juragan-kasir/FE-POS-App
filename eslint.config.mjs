@@ -27,5 +27,32 @@ export default [
       "react/prop-types": "off"
     }
   },
+  {
+    // UI-D4 (POS-APP design/ui-kit/eslint/ban-format.js): one format layer.
+    // Exempt: src/lib/format*, printed receipts (fixed paper width) and
+    // reportFormat.js, which mirrors the text the backend exports.
+    files: ["src/**/*.{js,jsx}"],
+    ignores: [
+      "src/tests/**",
+      "src/lib/format*.js",
+      "src/utils/receiptDocument.js",
+      "src/utils/thermalPrint.js",
+      "src/utils/reportFormat.js"
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "CallExpression[callee.property.name='toLocaleString'][arguments.length=0]",
+          message: "Use lib/format: toLocaleString() without a locale follows the browser language."
+        },
+        {
+          selector:
+            "TemplateElement[value.raw=/Rp\\s?$/], BinaryExpression[operator='+'] > Literal[value=/Rp\\s?$/]",
+          message: "Use formatRupiah() or formatUnitCost() from lib/format."
+        }
+      ]
+    }
+  },
   pluginPrettier
 ];

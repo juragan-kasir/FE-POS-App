@@ -50,6 +50,7 @@ import AdjustIngredientStockModal from "./components/AdjustIngredientStockModal"
 import IngredientStockSummary from "./components/IngredientStockSummary";
 import PageHeader from "@/components/ui/PageHeader";
 import { dateLocale } from "@/lib/locale";
+import { formatUnitCost } from "@/lib/format";
 
 const statusBadge = {
   active: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
@@ -224,11 +225,7 @@ const IngredientList = () => {
       header: t("page.ingredient.list.tableHargaBeli"),
       align: "right",
       className: "min-w-[160px]",
-      render: (item) => (
-        <span className="font-medium">
-          Rp {Number(item.costPrice || 0).toLocaleString("id-ID")}
-        </span>
-      )
+      render: (item) => <span className="font-medium">{formatUnitCost(item.costPrice)}</span>
     },
     {
       header: t("page.ingredient.list.tableStatus"),

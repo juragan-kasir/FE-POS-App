@@ -9,12 +9,13 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { getOrdersByStore, updateOrderStatus } from "@/services/order";
 import { readSeenIds, writeSeenIds } from "@/lib/session-seen";
 import { useAttentionAlert } from "@/hooks/useAttentionAlert";
+import { formatRupiah } from "@/lib/format";
 
 const P = "page.cashier.qrAlert";
 
 const seenKey = (store) => `qr-order-alert-seen:${store}`;
 
-const rupiah = (n) => `Rp${Number(n || 0).toLocaleString("id-ID")}`;
+const rupiah = (n) => formatRupiah(n);
 
 // Client request: a new QR (table) order pops up on the cashier screen.
 // Reads the same pending-order cache as the order queue (same query key and

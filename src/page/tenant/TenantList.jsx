@@ -32,6 +32,7 @@ import { useTenantManagePermission } from "@/hooks/useTenantManagePermission";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { dateLocale } from "@/lib/locale";
 import TenantAdminsDialog from "./TenantAdminsDialog";
+import { formatQty } from "@/lib/format";
 
 export const TENANTS_QUERY_KEY = "tenants";
 const DEFAULT_LIMIT = 10;
@@ -288,7 +289,7 @@ const TenantList = () => {
     setSearch("");
     setStatusFilter("all");
   };
-  const countOf = (query) => (query.data?.pagination?.total ?? 0).toLocaleString();
+  const countOf = (query) => formatQty(query.data?.pagination?.total ?? 0);
 
   const columns = [
     {

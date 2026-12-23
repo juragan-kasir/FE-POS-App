@@ -2,6 +2,7 @@ import React from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, RotateCcw } from "lucide-react";
+import { formatRupiah } from "@/lib/format";
 
 const CheckoutCashSection = ({
   cashInputRef,
@@ -19,8 +20,7 @@ const CheckoutCashSection = ({
   change,
   fullPayment,
   total,
-  quickAmounts,
-  formatPrice
+  quickAmounts
 }) => {
   const { t } = useTranslation();
 
@@ -43,7 +43,7 @@ const CheckoutCashSection = ({
           id="checkout-cash-amount"
           ref={cashInputRef}
           type="text"
-          value={cashAmount ? `Rp ${Number(cashAmount).toLocaleString("id-ID")}` : ""}
+          value={cashAmount ? formatRupiah(cashAmount) : ""}
           onChange={(e) => {
             setCashAmount(e.target.value.replace(/[^0-9]/g, ""));
             setFullPayment(false);
@@ -70,7 +70,7 @@ const CheckoutCashSection = ({
       {cashAmountNum >= remainingTotal && (
         <div className="flex items-center justify-between text-sm bg-emerald-500/5 rounded-lg px-3 py-2">
           <span className="text-emerald-500 font-medium">{t("page.cashier.change")}</span>
-          <span className="font-bold text-emerald-500">Rp {formatPrice(change)}</span>
+          <span className="font-bold text-emerald-500">{formatRupiah(change)}</span>
         </div>
       )}
       {!fullPayment && (
@@ -95,7 +95,7 @@ const CheckoutCashSection = ({
                 setFullPayment(false);
               }}
               className="px-3 py-1.5 text-xs font-medium rounded-lg bg-accent/50 border border-border/50 hover:bg-accent hover:border-border transition-all">
-              Rp {formatPrice(amt)}
+              {formatRupiah(amt)}
             </button>
           ))}
         </div>
@@ -120,8 +120,7 @@ CheckoutCashSection.propTypes = {
   change: PropTypes.number,
   fullPayment: PropTypes.bool,
   total: PropTypes.number,
-  quickAmounts: PropTypes.array.isRequired,
-  formatPrice: PropTypes.func.isRequired
+  quickAmounts: PropTypes.array.isRequired
 };
 
 export default CheckoutCashSection;

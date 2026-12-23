@@ -29,6 +29,7 @@ import AbortController from "@/components/organism/abort-controller";
 import StoreFilter from "@/components/ui/StoreFilter";
 import { useLocations } from "@/queries/useLocations";
 import i18next from "i18next";
+import { formatRupiah } from "@/lib/format";
 
 const statusConfig = {
   pending: {
@@ -76,7 +77,7 @@ const timeAgo = (date) => {
 
 const formatIDR = (num) => {
   if (!num && num !== 0) return "-";
-  return "Rp " + Number(num).toLocaleString("id-ID");
+  return formatRupiah(num);
 };
 
 const paymentStatusCfg = {

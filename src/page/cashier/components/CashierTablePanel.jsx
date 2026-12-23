@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { getCashierTables, releaseCashierTable } from "@/services/table";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
+import { formatRupiah } from "@/lib/format";
 
 const P = "page.cashier.tables";
 
@@ -21,8 +22,6 @@ const STATUS_STYLE = {
 };
 
 const QUICK_REASONS = ["reasonGuestsLeft", "reasonWrongTable", "reasonReservationCancelled"];
-
-const formatRupiah = (n) => `Rp${Number(n || 0).toLocaleString("id-ID")}`;
 
 // Cashier table panel (client request, BA C-16 amended 2026-10-20): put a
 // table back to "available" — guests left, a table picked or reserved by

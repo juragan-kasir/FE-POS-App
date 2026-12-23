@@ -24,6 +24,7 @@ import { getDocumentSpecForGoodsReceipt } from "@/components/document/documentMa
 import AbortController from "@/components/organism/abort-controller";
 import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
+import { formatUnitCost } from "@/lib/format";
 
 const DetailGoodsReceipt = () => {
   const { t } = useTranslation();
@@ -222,7 +223,7 @@ const DetailGoodsReceipt = () => {
                         {t("page.goodsReceipt.add.form.shippingCost")}
                       </span>
                       <span className="font-medium">
-                        {shippingCost > 0 ? "Rp " + shippingCost.toLocaleString("id-ID") : "-"}
+                        {shippingCost > 0 ? formatUnitCost(shippingCost) : "-"}
                       </span>
                     </div>
                   </div>
@@ -321,14 +322,12 @@ const DetailGoodsReceipt = () => {
                                 {t("page.goodsReceipt.detail.costPrice")}
                               </span>
                               <span className="font-semibold">
-                                {Number(item.costPrice) > 0
-                                  ? "Rp " + Number(item.costPrice).toLocaleString("id-ID")
-                                  : "-"}
+                                {Number(item.costPrice) > 0 ? formatUnitCost(item.costPrice) : "-"}
                               </span>
                               {Number(item.landedCost) > 0 && (
                                 <p className="text-xs text-emerald-600 mt-0.5">
-                                  {t("page.goodsReceipt.detail.landed")}: +Rp{" "}
-                                  {Number(item.landedCost).toLocaleString("id-ID")}
+                                  {t("page.goodsReceipt.detail.landed")}: +
+                                  {formatUnitCost(item.landedCost)}
                                 </p>
                               )}
                             </div>
@@ -516,9 +515,7 @@ const DetailGoodsReceipt = () => {
                         <span className="text-muted-foreground">
                           {t("page.goodsReceipt.add.form.shippingCost")}
                         </span>
-                        <span className="font-semibold">
-                          Rp {shippingCost.toLocaleString("id-ID")}
-                        </span>
+                        <span className="font-semibold">{formatUnitCost(shippingCost)}</span>
                       </div>
                     )}
                   </div>

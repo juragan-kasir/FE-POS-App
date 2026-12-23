@@ -20,6 +20,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { cn, parseSalary } from "@/lib/utils";
+import { formatRupiah } from "@/lib/format";
 
 const StaticCheck = ({ checked }) => (
   <span
@@ -33,7 +34,7 @@ const StaticCheck = ({ checked }) => (
 
 const fmtRp = (val) => {
   const n = parseSalary(val);
-  return n > 0 ? `Rp ${n.toLocaleString("id-ID")}` : "-";
+  return n > 0 ? formatRupiah(n) : "-";
 };
 
 const EmployeeMultiSelect = ({

@@ -23,6 +23,7 @@ import { canAccess } from "@/utils/permission";
 import AbortController from "@/components/organism/abort-controller";
 import { useLocations } from "@/queries/useLocations";
 import { dateLocale } from "@/lib/locale";
+import { formatQty } from "@/lib/format";
 
 const MemberTier = () => {
   const { t } = useTranslation();
@@ -136,16 +137,14 @@ const MemberTier = () => {
     {
       header: t("page.memberTier.table.minPoints"),
       render: (tier) => (
-        <span className="font-mono text-sm text-foreground">
-          {tier.minPoints?.toLocaleString?.() || tier.minPoints || 0}
-        </span>
+        <span className="font-mono text-sm text-foreground">{formatQty(tier.minPoints)}</span>
       )
     },
     {
       header: t("page.memberTier.table.maxPoints"),
       render: (tier) => (
         <span className="font-mono text-sm text-foreground">
-          {tier.maxPoints?.toLocaleString?.() || tier.maxPoints || "-"}
+          {tier.maxPoints ? formatQty(tier.maxPoints) : "-"}
         </span>
       )
     },
