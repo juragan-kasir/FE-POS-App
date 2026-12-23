@@ -156,7 +156,6 @@ const AddLocation = () => {
   const [cancelModal, setCancelModal] = useState(false);
   const [draftModal, setDraftModal] = useState(false);
   const [previewImage, setPreviewImage] = useState(null);
-  const [validationErrors, setValidationErrors] = useState({});
   const [imageFile, setImageFile] = useState(null);
   const [isIdGenerating, setIsIdGenerating] = useState(!isEdit);
   const fileInputRef = useRef(null);
@@ -177,8 +176,7 @@ const AddLocation = () => {
       city: t("page.location.form.cityLabel"),
       district: t("page.location.form.districtLabel"),
       village: t("page.location.form.villageLabel"),
-      postalCode: t("page.location.form.postalCodeLabel"),
-      photo: t("page.location.form.storePhoto")
+      postalCode: t("page.location.form.postalCodeLabel")
     }),
     [t]
   );
@@ -348,8 +346,8 @@ const AddLocation = () => {
     {
       value: "informasi",
       title: t("page.location.form.tabInformasi"),
-      mandatory: ["name", "storeId", "phoneNumber", "email", "photo"],
-      group: ["name", "storeId", "phoneNumber", "email", "photo"]
+      mandatory: ["name", "storeId", "phoneNumber", "email"],
+      group: ["name", "storeId", "phoneNumber", "email"]
     },
     {
       value: "alamat",
@@ -379,10 +377,7 @@ const AddLocation = () => {
   const getLocationTabStatus = (tab) => {
     const mandatory = tab.mandatory;
     if (mandatory.length === 0) return "complete";
-    const empties = mandatory.filter((f) => {
-      if (f === "photo") return !imageFile;
-      return isEmptyLocationValue(watchedLocationValues[f]);
-    });
+    const empties = mandatory.filter((f) => isEmptyLocationValue(watchedLocationValues[f]));
     if (empties.length === 0) return "complete";
     if (empties.length === mandatory.length) return "untouched";
     return "incomplete";
@@ -395,7 +390,7 @@ const AddLocation = () => {
     return "bg-muted-foreground/40";
   };
 
-  const buildMissingByTab = (values, extraErrors = []) => {
+  const buildMissingByTab = (values) => {
     const result = saveSchema.safeParse(values);
     const missingNames = [];
     if (!result.success) {
@@ -408,9 +403,6 @@ const AddLocation = () => {
         }
       });
     }
-    extraErrors.forEach(({ name }) => {
-      if (!missingNames.includes(name)) missingNames.push(name);
-    });
     return locationTabs
       .map((tab) => ({
         stepNum: locationTabs.findIndex((x) => x.value === tab.value) + 1,
@@ -531,9 +523,6 @@ const AddLocation = () => {
   });
 
   const submitData = (values, saveAsDraft = false) => {
-    if (!saveAsDraft) {
-      setValidationErrors({});
-    }
     setIsSubmitting(true);
     const openingHoursFormatted = (values.openingHours || []).map((h) => ({
       day: h.day,
@@ -587,8 +576,7 @@ const AddLocation = () => {
   };
 
   const onSubmit = (values) => {
-    const extraErrors = !imageFile ? [{ name: "photo" }] : [];
-    const missing = getMissingFields(values, saveSchema, locationFieldLabels, extraErrors);
+    const missing = getMissingFields(values, saveSchema, locationFieldLabels);
 
     const result = saveSchema.safeParse(values);
     if (!result.success) {
@@ -596,7 +584,6 @@ const AddLocation = () => {
         form.setError(err.path[0], { message: err.message });
       });
     }
-    setValidationErrors(!imageFile ? { photo: "Foto Toko harus diupload" } : {});
 
     // A platform actor creating an active store must name its tenant.
     if (canManageTenants && !isEdit && values.isActive && !tenantId) {
@@ -607,7 +594,7 @@ const AddLocation = () => {
 
     if (missing.length > 0) {
       setMissingFields(missing);
-      setMissingFieldsByTab(buildMissingByTab(values, extraErrors));
+      setMissingFieldsByTab(buildMissingByTab(values));
       setMissingFieldsModal(true);
       return;
     }
@@ -627,13 +614,6 @@ const AddLocation = () => {
     const file = e.target.files?.[0];
     if (file) {
       setImageFile(file);
-      if (validationErrors.photo) {
-        setValidationErrors((prev) => {
-          const next = { ...prev };
-          delete next.photo;
-          return next;
-        });
-      }
       const reader = new FileReader();
       reader.onload = (event) => setPreviewImage(event.target.result);
       reader.readAsDataURL(file);
@@ -904,17 +884,14 @@ const AddLocation = () => {
                       <Building2 className="text-primary" size={20} />
                       <h3 className="text-base font-semibold text-foreground">
                         {t("page.location.form.storePhoto")}{" "}
-                        <span className="text-destructive">*</span>
+                        <span className="text-sm font-normal text-muted-foreground">
+                          {t("page.location.form.photoOptional")}
+                        </span>
                       </h3>
                     </div>
                     <p className="text-sm text-muted-foreground">
                       {t("page.location.form.photoFormat")}
                     </p>
-                    {validationErrors.photo && (
-                      <p className="text-sm font-medium text-destructive">
-                        {validationErrors.photo}
-                      </p>
-                    )}
                     <input
                       ref={fileInputRef}
                       type="file"
