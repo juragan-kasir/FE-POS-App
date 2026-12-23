@@ -151,6 +151,11 @@ const AddLocation = () => {
   const [createdRecordId, setCreatedRecordId] = useState(null);
   const [firstOutletMade, setFirstOutletMade] = useState(false);
   const [cookie, setCookie] = useCookies(["user"]);
+  // FL-04: null = not answered, the outlet follows the general PPN. A first
+  // outlet starts at "not PKP" so a small business never charges PPN by surprise.
+  const [isPkp, setIsPkp] = useState(() =>
+    cookie?.user?.roleType === "admin" && !cookie.user.store ? false : null
+  );
   const [errorModal, setErrorModal] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
   const [cancelModal, setCancelModal] = useState(false);
@@ -550,7 +555,8 @@ const AddLocation = () => {
       }),
       openingHours: openingHoursFormatted,
       socialMedia: socialLinks.filter((s) => s.platform && s.account),
-      ...(tenantId ? { tenantId: Number(tenantId) } : {})
+      ...(tenantId ? { tenantId: Number(tenantId) } : {}),
+      ...(!isEdit && isPkp !== null ? { isPkp } : {})
     };
 
     if (isEdit) {
@@ -877,6 +883,41 @@ const AddLocation = () => {
                       />
                     </div>
                   </div>
+
+                  {!isEdit && (
+                    <fieldset className="space-y-3" aria-describedby="outlet-pkp-hint">
+                      <legend className="text-base font-semibold text-foreground">
+                        {t("page.location.form.pkp")}
+                      </legend>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {[false, true].map((value) => (
+                          <label
+                            key={String(value)}
+                            className={`flex cursor-pointer items-center gap-3 rounded-lg border p-4 text-sm transition-colors ${
+                              isPkp === value
+                                ? "border-primary bg-primary/5"
+                                : "border-border hover:border-primary"
+                            }`}>
+                            <input
+                              type="radio"
+                              name="isPkp"
+                              className="accent-primary"
+                              checked={isPkp === value}
+                              onChange={() => setIsPkp(value)}
+                            />
+                            {t(value ? "page.location.form.pkpYes" : "page.location.form.pkpNo")}
+                          </label>
+                        ))}
+                      </div>
+                      <p id="outlet-pkp-hint" className="text-sm text-muted-foreground">
+                        {t(
+                          isPkp === null
+                            ? "page.location.form.pkpHintUnset"
+                            : "page.location.form.pkpHint"
+                        )}
+                      </p>
+                    </fieldset>
+                  )}
 
                   {/* Foto Toko Card */}
                   <div className="bg-card rounded-xl border border-border p-5 space-y-4">
