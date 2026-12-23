@@ -19,7 +19,8 @@ const ProfitPerProduct = () => {
   // The table and the export use the same params; the cards add up the
   // same rows (every field is there even when its column is hidden).
   const reportParams = { startDate, endDate };
-  const { data: report, isLoading } = useReportData("profitPerProduct", reportParams);
+  const { data: report, isLoading, isError } = useReportData("profitPerProduct", reportParams);
+  const failed = isError && !report;
   const items = report?.rows || [];
   const sum = (field) => items.reduce((s, i) => s + Number(i[field] || 0), 0);
   const totalSales = sum("totalSales");
@@ -74,8 +75,10 @@ const ProfitPerProduct = () => {
             {isLoading ? (
               <Skeleton className="mt-2 h-7 w-32" />
             ) : (
-              <p className={`mt-1 text-xl font-bold tabular-nums ${card.tone}`}>
-                {formatCurrency(card.value)}
+              // A failed load is not a Rp 0 profit; the table below offers the retry.
+              <p
+                className={`mt-1 text-xl font-bold tabular-nums ${failed ? "text-muted-foreground" : card.tone}`}>
+                {failed ? "—" : formatCurrency(card.value)}
               </p>
             )}
           </Card>

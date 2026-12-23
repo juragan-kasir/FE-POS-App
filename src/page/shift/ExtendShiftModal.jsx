@@ -67,11 +67,14 @@ const ExtendShiftModal = ({ open, onOpenChange, shift, locationName, onSave, isS
 
   const isMingguan = tipeShift === "mingguan";
 
-  const { data: empData, isLoading: empLoading } = useQuery(
-    ["employees-shift-lookup", shift?.id],
-    () => getAllEmployee({ limit: 100 }),
-    { enabled: !!open }
-  );
+  const {
+    data: empData,
+    isLoading: empLoading,
+    isError: empError,
+    refetch: refetchEmployees
+  } = useQuery(["employees-shift-lookup", shift?.id], () => getAllEmployee({ limit: 100 }), {
+    enabled: !!open
+  });
 
   const allEmps = useMemo(() => empData?.data || empData?.employees || [], [empData]);
 
@@ -302,6 +305,13 @@ const ExtendShiftModal = ({ open, onOpenChange, shift, locationName, onSave, isS
                   </div>
                 </div>
               ))}
+            </div>
+          ) : empError && !empData ? (
+            <div role="alert" className="p-6 text-center space-y-3">
+              <p className="text-xs text-destructive">{t("common.loadErrorPartial")}</p>
+              <Button type="button" variant="outline" size="sm" onClick={() => refetchEmployees()}>
+                {t("common.retry")}
+              </Button>
             </div>
           ) : matching.length === 0 ? (
             <div className="p-6 text-center">
