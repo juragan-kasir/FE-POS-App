@@ -52,6 +52,7 @@ const EXEMPT_PATHS = Object.freeze([
   LOGIN_PATH,
   "/register",
   "/reset-password",
+  "/set-password",
   "/customer-display",
   "/customer-display-board"
 ]);

@@ -11,6 +11,7 @@ const Support = () => {
     "/",
     "/register",
     "/reset-password",
+    "/set-password",
     "/login",
     "/forgot-password",
     "/home",
