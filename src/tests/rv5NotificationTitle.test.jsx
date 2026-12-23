@@ -11,6 +11,7 @@ class ResizeObserverStub {
 }
 if (!globalThis.ResizeObserver) globalThis.ResizeObserver = ResizeObserverStub;
 
+jest.mock("@/components/dashboard/QuickExpense", () => () => null);
 jest.mock("react-i18next", () => {
   const i18n = jest.requireActual("i18next");
   return {

@@ -23,6 +23,7 @@ import { formatCurrencyRupiah } from "@/utils/formatter-currency";
 import { buildDashboardQueryParams } from "@/lib/dashboard-query";
 import { useLocations } from "@/queries/useLocations";
 import PageHeader from "@/components/ui/PageHeader";
+import QuickExpense from "@/components/dashboard/QuickExpense";
 import PrinterDialogButton from "@/components/organism/PrinterDialogButton";
 import PosWelcomeModal from "@/components/organism/PosWelcomeModal";
 import { usePosWelcome } from "@/hooks/usePosWelcome";
@@ -207,6 +208,8 @@ const DashboardSuperAdmin = () => {
           </Button>
         </div>
       </PageHeader>
+
+      <QuickExpense />
 
       {upcomingCount > 0 && (
         <div className="flex flex-col sm:flex-row sm:items-start gap-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl p-4">

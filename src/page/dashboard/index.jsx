@@ -42,6 +42,7 @@ import DashboardAlerts from "@/components/dashboard/DashboardAlerts";
 import BackupStatusCard from "@/components/dashboard/BackupStatusCard";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import PageHeader from "@/components/ui/PageHeader";
+import QuickExpense from "@/components/dashboard/QuickExpense";
 import PrinterDialogButton from "@/components/organism/PrinterDialogButton";
 import { Button } from "@/components/ui/button";
 import i18next from "i18next";
@@ -450,6 +451,8 @@ const Dashboard = () => {
           {t("page.dashboard.refresh")}
         </Button>
       </PageHeader>
+
+      <QuickExpense />
 
       {isLoading ? (
         <>

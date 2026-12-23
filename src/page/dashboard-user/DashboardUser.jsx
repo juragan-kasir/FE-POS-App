@@ -42,6 +42,7 @@ import { Button } from "@/components/ui/button";
 import StatCard from "@/components/ui/StatCard";
 import NoStore from "@/components/ui/NoStore";
 import AttendanceModal from "@/components/organism/AttendanceModal";
+import QuickExpense from "@/components/dashboard/QuickExpense";
 import PrinterDialogButton from "@/components/organism/PrinterDialogButton";
 import SwapShiftModal from "@/page/shift/SwapShiftModal";
 import CancelSwapDialog from "@/page/shift/CancelSwapDialog";
@@ -798,6 +799,8 @@ const DashboardUser = () => {
           </div>
         </div>
       )}
+
+      <QuickExpense />
 
       {/* Quick actions */}
       <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">

@@ -6,6 +6,14 @@ export const getExpenseCategories = async () => {
   return data;
 };
 
+// One outlet's active categories (the list above follows the active outlet).
+export const getStoreExpenseCategories = async (store) => {
+  const params = new URLSearchParams({ store, status: "active" });
+  const { data, status } = await axiosInstance.get(`/expense-category/get-all?${params}`);
+  if (status !== 200) throw Error(`${data.message}`);
+  return data;
+};
+
 export const addExpenseCategory = async (payload) => {
   const { data, status } = await axiosInstance.post("/expense-category/add", payload);
   if (status !== 200 && status !== 201) throw Error(`${data.message}`);
