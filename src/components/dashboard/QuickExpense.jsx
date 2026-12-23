@@ -17,7 +17,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStore } from "@/contexts/StoreContext";
 import { useUserSession } from "@/hooks/useUserSession";
-import { buildSingleExpensePayload } from "@/lib/expense-payload";
+import { buildSingleExpensePayload, newExpenseStatus } from "@/lib/expense-payload";
 import { formatRupiah } from "@/lib/format";
 import { isSalaryCategoryName } from "@/lib/salary-category";
 import { useLocations } from "@/queries/useLocations";
@@ -107,12 +107,12 @@ const QuickExpenseForm = ({ user, stores, initialStore, onDone, onFullForm }) =>
         await queryClient.invalidateQueries(["expense-categories"]);
         setChoice(categoryId);
       }
-      await addExpense(
+      const res = await addExpense(
         buildSingleExpensePayload({
           base: {
             store: Number(store),
             date: today(),
-            status: "pending",
+            status: newExpenseStatus(user),
             frequency: "once",
             paymentMethod: "cash"
           },
@@ -122,7 +122,10 @@ const QuickExpenseForm = ({ user, stores, initialStore, onDone, onFullForm }) =>
       queryClient.invalidateQueries(["expenses"]);
       queryClient.invalidateQueries(["dashboard-super-admin"]);
       toast.success(t("page.expense.quick.saved"), {
-        description: `${picked.name} · ${formatRupiah(amount)}`
+        description:
+          res?.data?.status === "pending"
+            ? t("page.expense.quick.waiting")
+            : `${picked.name} · ${formatRupiah(amount)}`
       });
       onDone();
     } catch (err) {

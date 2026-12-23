@@ -46,7 +46,8 @@ import ExpenseDetailFields, { SectionHeader } from "./ExpenseDetailFields";
 import {
   buildSalaryExpensePayloads,
   buildSingleExpensePayload,
-  createExpenses
+  createExpenses,
+  newExpenseStatus
 } from "@/lib/expense-payload";
 import { normalizePayload } from "@/lib/payload-normalizer";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
@@ -313,7 +314,7 @@ const AddExpense = () => {
     const base = {
       store: storeValue ? Number(storeValue) : null,
       date: values.date ? format(values.date, "yyyy-MM-dd") : "",
-      status: saveAsDraft ? "draft" : "pending",
+      status: saveAsDraft ? "draft" : newExpenseStatus(user),
       frequency: values.frequency || "once",
       paymentMethod: values.paymentMethod || "cash",
       recurringEndDate: values.recurringEndDate ? format(values.recurringEndDate, "yyyy-MM-dd") : ""

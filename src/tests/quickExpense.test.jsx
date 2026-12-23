@@ -109,7 +109,7 @@ describe("quick expense on the dashboard", () => {
     expect(body).toMatchObject({
       store: 7,
       date: TODAY,
-      status: "pending",
+      status: "approved",
       paymentMethod: "cash",
       description: "Gas"
     });
@@ -117,6 +117,21 @@ describe("quick expense on the dashboard", () => {
     expect(Number(body.categoryId)).toBe(3);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(getAllExpenses).toHaveBeenCalledTimes(2);
+  });
+
+  test("a cashier's expense still waits for the owner", async () => {
+    mockUser = {
+      roleType: "kasir",
+      accessMenuScoped: true,
+      accessMenu: [{ menu: "/expense", view: true, add: true, edit: true }]
+    };
+    renderBar();
+    openForm();
+    typeAmount("25.000");
+    fireEvent.click(await screen.findByRole("button", { name: "Gas" }));
+    press(`${K}.save`);
+    await waitFor(() => expect(addExpense).toHaveBeenCalledTimes(1));
+    expect(addExpense.mock.calls[0][0].status).toBe("pending");
   });
 
   test("nothing is sent without an amount or a category", async () => {

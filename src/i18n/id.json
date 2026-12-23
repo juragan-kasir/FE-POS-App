@@ -432,6 +432,7 @@
   "page.expense.quick.save": "Simpan",
   "page.expense.quick.saving": "Menyimpan…",
   "page.expense.quick.saved": "Pengeluaran tercatat",
+  "page.expense.quick.waiting": "Tercatat, menunggu persetujuan pemilik",
   "page.expense.quick.full": "Gaji, tanggal lain, atau isi lebih lengkap",
   "page.expense.quick.needAmount": "Isi dulu nominalnya",
   "page.expense.quick.needCategory": "Pilih dulu buat apa",

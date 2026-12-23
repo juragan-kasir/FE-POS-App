@@ -432,6 +432,7 @@
   "page.expense.quick.save": "Save",
   "page.expense.quick.saving": "Saving…",
   "page.expense.quick.saved": "Expense recorded",
+  "page.expense.quick.waiting": "Recorded, waiting for the owner to approve",
   "page.expense.quick.full": "Salary, another date, or more details",
   "page.expense.quick.needAmount": "Enter the amount first",
   "page.expense.quick.needCategory": "Choose what it was for",
