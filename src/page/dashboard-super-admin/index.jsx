@@ -23,6 +23,7 @@ import { formatCurrencyRupiah } from "@/utils/formatter-currency";
 import { buildDashboardQueryParams } from "@/lib/dashboard-query";
 import { useLocations } from "@/queries/useLocations";
 import PageHeader from "@/components/ui/PageHeader";
+import PrinterDialogButton from "@/components/organism/PrinterDialogButton";
 import PosWelcomeModal from "@/components/organism/PosWelcomeModal";
 import { usePosWelcome } from "@/hooks/usePosWelcome";
 import BackupStatusCard from "@/components/dashboard/BackupStatusCard";
@@ -173,6 +174,7 @@ const DashboardSuperAdmin = () => {
         title={t("page.dashboardSuperAdmin.title")}
         description={`${scopeLabel} · ${periodLabel}`}
         dynamicInfo={false}>
+        <PrinterDialogButton />
         <div className="flex w-full items-center gap-2 lg:w-auto">
           <div
             role="group"

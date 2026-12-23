@@ -42,6 +42,7 @@ import { Button } from "@/components/ui/button";
 import StatCard from "@/components/ui/StatCard";
 import NoStore from "@/components/ui/NoStore";
 import AttendanceModal from "@/components/organism/AttendanceModal";
+import PrinterDialogButton from "@/components/organism/PrinterDialogButton";
 import SwapShiftModal from "@/page/shift/SwapShiftModal";
 import CancelSwapDialog from "@/page/shift/CancelSwapDialog";
 import { safeGet } from "@/lib/safe-lookup";
@@ -311,6 +312,7 @@ const DashboardUser = () => {
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
+            <PrinterDialogButton />
             {canPos && (
               <Button size="sm" onClick={() => navigate("/home")}>
                 <Calculator size={15} className="mr-1.5" />
