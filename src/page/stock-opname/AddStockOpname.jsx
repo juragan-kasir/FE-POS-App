@@ -1,5 +1,5 @@
 import { safeGet } from "@/lib/safe-lookup";
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "react-query";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
@@ -175,6 +175,10 @@ const getAvailabilityStatus = (stock, t) => {
   };
 };
 
+// "25.0000" from the DECIMAL column reads as 25.
+const toQtyText = (value) =>
+  value === null || value === undefined || value === "" ? "" : String(Number(value));
+
 const defaultItemValues = {
   productId: "",
   kodeBarang: "",
@@ -247,25 +251,34 @@ const FieldError = ({ error }) => {
 
 const toFieldId = (value) => (value ? String(value) : "");
 
-const STOCK_FLOW_FIELDS = ["stokAwalJumlah", "barangMasukJumlah", "barangKeluarJumlah"];
+const STOCK_FLOW_FIELDS = [
+  { name: "stokAwalJumlah", label: "page.stockOpname.table.stokAwal" },
+  { name: "barangMasukJumlah", label: "page.stockOpname.table.barangMasuk" },
+  { name: "barangKeluarJumlah", label: "page.stockOpname.table.barangKeluar" }
+];
 const PHYSICAL_STOCK_FIELD = "stokFisikJumlah";
 
-const QuantityInput = ({ register, name, hasError }) => (
-  <input
-    type="text"
-    inputMode="decimal"
-    {...register(name, {
-      onChange: (e) => {
-        e.target.value = sanitizeDecimalInput(e.target.value);
-      }
-    })}
-    placeholder="0"
-    className={`w-full bg-transparent border-0 border-b text-sm text-right outline-none transition-colors px-0 py-1 tabular-nums ${
-      hasError
-        ? "border-destructive focus:border-solid"
-        : "border-dashed border-muted-foreground/20 focus:border-primary focus:border-solid"
-    }`}
-  />
+const QuantityInput = ({ register, name, label, error }) => (
+  <>
+    <input
+      aria-label={label}
+      aria-invalid={!!error}
+      type="text"
+      inputMode="decimal"
+      {...register(name, {
+        onChange: (e) => {
+          e.target.value = sanitizeDecimalInput(e.target.value);
+        }
+      })}
+      placeholder="0"
+      className={`w-full bg-transparent border-0 border-b text-sm text-right outline-none transition-colors px-0 py-1 tabular-nums ${
+        error
+          ? "border-destructive focus:border-solid"
+          : "border-dashed border-muted-foreground/20 focus:border-primary focus:border-solid"
+      }`}
+    />
+    <FieldError error={error} />
+  </>
 );
 
 const AddStockOpname = () => {
@@ -308,21 +321,18 @@ const AddStockOpname = () => {
       .array(
         z.object({
           productId: z.string().optional(),
-          kodeBarang: z.string().trim().min(1, t("page.stockOpname.validation.kodeBarangRequired")),
+          kodeBarang: z.string().optional(),
           namaBarang: z.string().trim().min(1, t("page.stockOpname.validation.namaBarangRequired")),
           satuan: z.string().min(1, t("page.stockOpname.validation.satuanRequired")),
           lokasiId: z.string().min(1, t("page.stockOpname.validation.lokasiRequired")),
           lokasiLabel: z.string().optional(),
           store: z.string().optional(),
           stokAwalJumlah: decimalQuantityField(t("page.stockOpname.validation.stokAwalRequired")),
-          barangMasukJumlah: decimalQuantityField(
-            t("page.stockOpname.validation.barangMasukRequired")
-          ),
-          barangKeluarJumlah: decimalQuantityField(
-            t("page.stockOpname.validation.barangKeluarRequired")
-          ),
+          // Left empty = nothing moved: the input shows 0 and saves 0.
+          barangMasukJumlah: z.literal("").or(decimalQuantityField("")),
+          barangKeluarJumlah: z.literal("").or(decimalQuantityField("")),
           stokFisikJumlah: decimalQuantityField(t("page.stockOpname.validation.stokFisikRequired")),
-          keterangan: z.string().trim().min(1, t("page.stockOpname.validation.keteranganRequired"))
+          keterangan: z.string().optional()
         })
       )
       .min(1, t("page.stockOpname.validation.minOneProduct"))
@@ -364,10 +374,8 @@ const AddStockOpname = () => {
   const { data: locationData, isLoading: locationLoading } = useLocations();
   const locations = locationData?.data || locationData?.locations || locationData || [];
 
-  const activeLocationId = useMemo(
-    () => watchedItems?.find((r) => r?.lokasiId)?.lokasiId || "",
-    [watchedItems]
-  );
+  // watch() returns the same array after typing, so useMemo on it goes stale.
+  const activeLocationId = watchedItems?.find((r) => r?.lokasiId)?.lokasiId || "";
 
   const { data: productsData } = useQuery(
     ["all-products-for-opname", activeLocationId],
@@ -381,9 +389,8 @@ const AddStockOpname = () => {
   );
   const allProducts = activeLocationId ? productsData?.data || [] : productsFallback?.data || [];
 
-  const selectedProductIds = useMemo(
-    () => new Set(watchedItems?.filter((r) => r?.productId).map((r) => r.productId)),
-    [watchedItems]
+  const selectedProductIds = new Set(
+    watchedItems?.filter((r) => r?.productId).map((r) => r.productId)
   );
 
   const unitOptions = [
@@ -424,17 +431,17 @@ const AddStockOpname = () => {
         items:
           opname.items && opname.items.length > 0
             ? opname.items.map((item) => ({
-                productId: toFieldId(item.productId),
+                productId: toFieldId(item.productId ?? item.product),
                 kodeBarang: item.kodeBarang || "",
                 namaBarang: item.namaBarang || "",
                 satuan: item.satuan || "",
                 lokasiId: toFieldId(item.lokasiId),
                 lokasiLabel: item.lokasi || "",
                 store: toFieldId(item.store),
-                stokAwalJumlah: String(item.stokAwalJumlah ?? ""),
-                barangMasukJumlah: String(item.barangMasukJumlah ?? ""),
-                barangKeluarJumlah: String(item.barangKeluarJumlah ?? ""),
-                stokFisikJumlah: String(item.stokFisikJumlah ?? ""),
+                stokAwalJumlah: toQtyText(item.stokAwalJumlah),
+                barangMasukJumlah: toQtyText(item.barangMasukJumlah),
+                barangKeluarJumlah: toQtyText(item.barangKeluarJumlah),
+                stokFisikJumlah: toQtyText(item.stokFisikJumlah),
                 keterangan: item.keterangan || ""
               }))
             : [defaultItemValues]
@@ -442,17 +449,9 @@ const AddStockOpname = () => {
     }
   }, [stockOpnameData, reset]);
 
-  const totals = useMemo(() => {
-    return (watchedItems || []).reduce(
-      (acc, row) => {
-        const selisih = calculateSelisih(row);
-        return {
-          selisihJumlah: roundTo4dp(acc.selisihJumlah + (selisih === null ? 0 : selisih))
-        };
-      },
-      { selisihJumlah: 0 }
-    );
-  }, [watchedItems]);
+  const totalSelisih = roundTo4dp(
+    (watchedItems || []).reduce((sum, row) => sum + (calculateSelisih(row) ?? 0), 0)
+  );
 
   const addRow = () => append(defaultItemValues);
   const removeRow = (index) => {
@@ -484,7 +483,7 @@ const AddStockOpname = () => {
       shouldValidate: true
     });
     setValue(`items.${index}.satuan`, product.unit || "pcs", { shouldValidate: true });
-    setValue(`items.${index}.stokAwalJumlah`, String(product.stock ?? ""), {
+    setValue(`items.${index}.stokAwalJumlah`, toQtyText(product.stock), {
       shouldValidate: true
     });
   };
@@ -579,7 +578,9 @@ const AddStockOpname = () => {
     e.preventDefault();
     const valid = await trigger();
     if (!valid) {
-      toast.error(t("common.error"), { description: t("apiError.invalid") });
+      toast.error(t("common.error"), {
+        description: t("page.stockOpname.validation.allFieldsRequired")
+      });
       return;
     }
     setIsSubmitting(true);
@@ -775,13 +776,8 @@ const AddStockOpname = () => {
                                 type="text"
                                 {...form.register(`items.${index}.kodeBarang`)}
                                 placeholder={t("page.stockOpname.form.kodePlaceholder")}
-                                className={rowInputClass(!!rowErrors?.kodeBarang)}
+                                className={rowInputClass(false)}
                               />
-                              {rowErrors?.kodeBarang && (
-                                <p className="text-destructive text-xs mt-0.5">
-                                  {rowErrors.kodeBarang.message}
-                                </p>
-                              )}
                             </td>
                             <td className="border-r border-muted/20 px-3 py-2 min-w-[140px]">
                               <div className="flex items-center gap-1">
@@ -927,12 +923,13 @@ const AddStockOpname = () => {
                                 </p>
                               )}
                             </td>
-                            {STOCK_FLOW_FIELDS.map((fieldName) => (
+                            {STOCK_FLOW_FIELDS.map(({ name: fieldName, label }) => (
                               <td key={fieldName} className="border-r border-muted/20 px-3 py-2">
                                 <QuantityInput
                                   register={form.register}
                                   name={`items.${index}.${fieldName}`}
-                                  hasError={Boolean(safeGet(rowErrors, fieldName))}
+                                  label={t(label)}
+                                  error={safeGet(rowErrors, fieldName)}
                                 />
                               </td>
                             ))}
@@ -943,7 +940,8 @@ const AddStockOpname = () => {
                               <QuantityInput
                                 register={form.register}
                                 name={`items.${index}.${PHYSICAL_STOCK_FIELD}`}
-                                hasError={Boolean(safeGet(rowErrors, PHYSICAL_STOCK_FIELD))}
+                                label={t("page.stockOpname.table.stockFisik")}
+                                error={safeGet(rowErrors, PHYSICAL_STOCK_FIELD)}
                               />
                             </td>
                             <td
@@ -961,13 +959,8 @@ const AddStockOpname = () => {
                                 type="text"
                                 {...form.register(`items.${index}.keterangan`)}
                                 placeholder={t("page.stockOpname.form.keteranganPlaceholder")}
-                                className={rowInputClass(!!rowErrors?.keterangan)}
+                                className={rowInputClass(false)}
                               />
-                              {rowErrors?.keterangan && (
-                                <p className="text-destructive text-xs mt-0.5">
-                                  {rowErrors.keterangan.message}
-                                </p>
-                              )}
                             </td>
                             <td className="px-3 py-2 text-center">
                               <button
@@ -1001,8 +994,8 @@ const AddStockOpname = () => {
                     {t("page.stockOpname.table.totalDifference")}
                   </div>
                   <div
-                    className={`font-bold text-lg tabular-nums ${getSelisihStyle(totals.selisihJumlah)}`}>
-                    {totals.selisihJumlah > 0 ? `+${totals.selisihJumlah}` : totals.selisihJumlah}
+                    className={`font-bold text-lg tabular-nums ${getSelisihStyle(totalSelisih)}`}>
+                    {totalSelisih > 0 ? `+${totalSelisih}` : totalSelisih}
                   </div>
                 </div>
               </div>

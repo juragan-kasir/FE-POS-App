@@ -491,7 +491,7 @@ const StockOpnameList = () => {
                       <label
                         htmlFor="stock-opname-list-all-status"
                         className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        {t("page.stockOpname.list.allStatus")}
+                        {t("common.status")}
                       </label>
                       <Combobox
                         id="stock-opname-list-all-status"

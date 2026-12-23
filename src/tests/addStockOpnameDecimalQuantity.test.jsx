@@ -176,7 +176,8 @@ describe("AddStockOpname decimal contract guards", () => {
     await saveDraft();
 
     await waitFor(() =>
-      expect(screen.getByText("page.stockOpname.validation.quantityTooLarge")).toBeInTheDocument()
+      // Under the field and in the dialog.
+      expect(screen.getAllByText("page.stockOpname.validation.quantityTooLarge")).toHaveLength(2)
     );
     expect(addStockOpname).not.toHaveBeenCalled();
   });
