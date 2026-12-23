@@ -7,6 +7,7 @@ import { z } from "zod";
 import { useCookies } from "react-cookie";
 import { useTranslation } from "react-i18next";
 import { X, Save } from "lucide-react";
+import { editedExpenseStatus } from "@/lib/expense-payload";
 import { normalizePayload } from "@/lib/payload-normalizer";
 import { parseSalary } from "@/lib/utils";
 import { getExpenseById, editExpense, getExpenseCategories } from "@/services/expense";
@@ -230,7 +231,7 @@ const EditExpense = () => {
       ...values,
       store: cookie?.user?.store || "",
       date: values.date ? format(values.date, "yyyy-MM-dd") : "",
-      status: saveAsDraft ? "draft" : "pending",
+      status: saveAsDraft ? "draft" : editedExpenseStatus(user, expenseItem?.status),
       frequency: values.frequency || "once",
       payee: values.payee || "",
       employeeId: selectedSalaryEmps[0]

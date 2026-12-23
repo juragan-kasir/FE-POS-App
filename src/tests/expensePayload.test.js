@@ -1,7 +1,9 @@
 import {
   buildSalaryExpensePayloads,
   buildSingleExpensePayload,
-  createExpenses
+  createExpenses,
+  editedExpenseStatus,
+  newExpenseStatus
 } from "@/lib/expense-payload";
 
 describe("buildSalaryExpensePayloads", () => {
@@ -159,5 +161,30 @@ describe("createExpenses (atomic bulk creation decision)", () => {
     expect(singleCreate).toHaveBeenCalledWith({ categoryId: "3" });
     expect(bulkCreate).not.toHaveBeenCalled();
     expect(result).toEqual({ data: { id: 1 } });
+  });
+});
+
+describe("expense status by who records it", () => {
+  const owner = { roleType: "super_admin", store: 3 };
+  const cashier = {
+    roleType: "kasir",
+    accessMenu: [{ menu: "/expense", view: true, add: true, edit: true }]
+  };
+  const viewer = {
+    roleType: "admin",
+    accessMenuScoped: true,
+    accessMenu: [{ menu: "/expense", view: true, add: true }]
+  };
+
+  test("an approver's own expense is approved, anyone else's waits", () => {
+    expect(newExpenseStatus(owner)).toBe("approved");
+    expect(newExpenseStatus(cashier)).toBe("pending");
+    expect(newExpenseStatus(viewer)).toBe("pending");
+  });
+
+  test("editing keeps approved, and never approves a pending expense", () => {
+    expect(editedExpenseStatus(owner, "approved")).toBe("approved");
+    expect(editedExpenseStatus(owner, "pending")).toBe("pending");
+    expect(editedExpenseStatus(cashier, "approved")).toBe("pending");
   });
 });
