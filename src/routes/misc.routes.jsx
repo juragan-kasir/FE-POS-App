@@ -4,7 +4,7 @@ import { Route } from "react-router-dom";
 import { RequireRole } from "@/components/ui/RequireRole";
 
 // Dashboard
-const Dashboard = React.lazy(() => import("@/page/dashboard"));
+const AdminHome = React.lazy(() => import("@/page/dashboard/AdminHome"));
 const DashboardSuperAdmin = React.lazy(() => import("@/page/dashboard-super-admin"));
 const DashboardUser = React.lazy(() => import("@/page/dashboard-user/DashboardUser"));
 
@@ -38,7 +38,7 @@ export const miscRoutes = (
       path="/dashboard-admin"
       element={
         <RequireRole roles={["super_admin", "admin"]}>
-          <Dashboard />
+          <AdminHome />
         </RequireRole>
       }
     />
