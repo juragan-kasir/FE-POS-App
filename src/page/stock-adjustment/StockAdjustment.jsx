@@ -99,6 +99,7 @@ const StockAdjustment = () => {
     control,
     formState: { errors },
     handleSubmit,
+    reset,
     watch,
     setValue
   } = form;
@@ -158,11 +159,8 @@ const StockAdjustment = () => {
       idempotencyKeyRef.current = null;
       toast.success(t("page.stockAdjustment.toast.success"));
       queryClient.invalidateQueries(["products-adjustment"]);
-      setValue("product", null);
-      setValue("sign", "+");
-      setValue("value", "");
-      setValue("reason", "");
-      form.trigger();
+      // A form that was just reset is not validated (UI standard §4.8).
+      reset({ store: data.store, product: null, sign: "+", value: "", reason: "" });
     } catch (err) {
       if (err?.response?.status === 409) {
         toast.error(t("page.stockAdjustment.toast.idempotencyConflict"));

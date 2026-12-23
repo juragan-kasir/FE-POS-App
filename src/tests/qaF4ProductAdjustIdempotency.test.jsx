@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { QueryClient, QueryClientProvider } from "react-query";
 import { MemoryRouter } from "react-router-dom";
@@ -131,5 +131,27 @@ describe("QA F-4 — product stock adjustment idempotency", () => {
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith("page.stockAdjustment.toast.idempotencyConflict")
     );
+  });
+});
+
+describe("UI-08 (E-7) — a saved adjustment leaves a clean form", () => {
+  test("no field is red after success, and the next empty submit still validates", async () => {
+    adjustStock.mockResolvedValueOnce({ data: { success: true } });
+    wrap();
+    fireEvent.click(await screen.findByText(/Kopi Susu/));
+    const qty = screen.getByLabelText(/page.stockAdjustment.form.qty/);
+    fireEvent.change(qty, { target: { value: "3" } });
+    submit();
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    await waitFor(() => expect(qty).toHaveValue(""));
+    await act(async () => {});
+    expect(screen.queryByText(/page.stockAdjustment.validation/)).toBeNull();
+
+    submit();
+    expect((await screen.findAllByText(/page.stockAdjustment.validation/)).length).toBeGreaterThan(
+      0
+    );
+    expect(adjustStock).toHaveBeenCalledTimes(1);
   });
 });
