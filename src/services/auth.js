@@ -25,6 +25,12 @@ export const resetPassword = async (payload) => {
   return data;
 };
 
+// CON-9A: redeem the one-time link the console sent to an owner.
+export const consumePasswordLink = async (payload) => {
+  const { data } = await axiosInstance.post("/auth/password-link/consume", payload);
+  return data;
+};
+
 export const logOut = async (payload, config) => {
   const { data, status } = await axiosInstance.post("/auth/logout", payload, config);
   if (status !== 200 && status !== 201) throw Error(data?.error);

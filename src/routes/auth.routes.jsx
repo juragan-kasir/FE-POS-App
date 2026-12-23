@@ -7,6 +7,7 @@ const LandingPage = React.lazy(() => import("@/page/landing"));
 const LoginPage = React.lazy(() => import("@/page/auth/login"));
 const Register = React.lazy(() => import("@/page/auth/register"));
 const ResetPassword = React.lazy(() => import("@/page/auth/reset-password"));
+const SetPassword = React.lazy(() => import("@/page/auth/set-password"));
 const PrivacyPage = React.lazy(() => import("@/page/privacy"));
 
 export const authRoutes = (
@@ -19,6 +20,7 @@ export const authRoutes = (
       element={isPublicRegistrationEnabled() ? <Register /> : <Navigate to={LOGIN_PATH} replace />}
     />
     <Route path="/reset-password" element={<ResetPassword />} />
+    <Route path="/set-password" element={<SetPassword />} />
     <Route path={PRIVACY_PATH} element={<PrivacyPage />} />
   </>
 );
