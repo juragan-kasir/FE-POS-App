@@ -78,6 +78,7 @@ const UploadExcelModal = ({ open, onOpenChange, onDataParsed, onUploadSuccess, a
   const [dragOver, setDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState(null);
+  const [rowErrors, setRowErrors] = useState([]);
   const [parseError, setParseError] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -85,6 +86,7 @@ const UploadExcelModal = ({ open, onOpenChange, onDataParsed, onUploadSuccess, a
     setFile(null);
     setUploading(false);
     setUploadStatus(null);
+    setRowErrors([]);
     setParseError(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
   }, []);
@@ -104,6 +106,7 @@ const UploadExcelModal = ({ open, onOpenChange, onDataParsed, onUploadSuccess, a
     }
     setFile(selectedFile);
     setUploadStatus(null);
+    setRowErrors([]);
     setParseError(false);
   }, []);
 
@@ -145,6 +148,7 @@ const UploadExcelModal = ({ open, onOpenChange, onDataParsed, onUploadSuccess, a
     if (!file) return;
     setUploading(true);
     setUploadStatus(null);
+    setRowErrors([]);
     try {
       await uploadStockOpnameExcel(file, auditDate);
       setUploadStatus("success");
@@ -154,6 +158,8 @@ const UploadExcelModal = ({ open, onOpenChange, onDataParsed, onUploadSuccess, a
       }, 1500);
     } catch (err) {
       setUploadStatus("error");
+      const errors = err?.response?.data?.errors;
+      setRowErrors(Array.isArray(errors) ? errors.map(String) : []);
     } finally {
       setUploading(false);
     }
@@ -265,9 +271,20 @@ const UploadExcelModal = ({ open, onOpenChange, onDataParsed, onUploadSuccess, a
                 </div>
               )}
               {uploadStatus === "error" && (
-                <div className="flex items-center gap-2 p-3 rounded-lg bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-300 text-sm animate-in slide-in-from-bottom-2 duration-200">
-                  <AlertCircle size={18} />
-                  {t("page.stockOpname.uploadExcel.uploadError")}
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 p-3 rounded-lg bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-300 text-sm animate-in slide-in-from-bottom-2 duration-200">
+                  <AlertCircle size={18} className="shrink-0" />
+                  <div className="min-w-0">
+                    {t("page.stockOpname.uploadExcel.uploadError")}
+                    {rowErrors.length > 0 && (
+                      <ul className="mt-1 max-h-32 overflow-y-auto list-disc pl-4 space-y-0.5">
+                        {rowErrors.map((message) => (
+                          <li key={message}>{message}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
                 </div>
               )}
 
