@@ -10233,5 +10233,13 @@
   "page.invoice.tab.address": "Alamat",
   "page.invoice.tab.customer": "Member & Sosmed",
   "page.invoice.tab.paper": "Kertas & Huruf",
-  "page.cashier.viewCart": "Lihat Keranjang"
+  "page.cashier.viewCart": "Lihat Keranjang",
+  "page.invoice.logoCard.desc": "Tampil di bagian paling atas struk.",
+  "page.invoice.logoCard.show": "Tampilkan logo di struk",
+  "page.invoice.logoCard.on": "Logo tampil di struk",
+  "page.invoice.logoCard.off": "Logo disembunyikan dari struk",
+  "page.invoice.logoCard.saveHint": "Perubahan logo berlaku setelah pengaturan disimpan.",
+  "page.invoice.logoCard.upload": "Unggah logo usaha",
+  "page.invoice.logoCard.hint": "Klik atau seret gambar ke sini. PNG atau JPG, maksimal 5 MB",
+  "page.invoice.logoCard.invalid": "Pakai gambar PNG atau JPG, maksimal 5 MB."
 }

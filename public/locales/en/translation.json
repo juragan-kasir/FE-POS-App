@@ -10433,5 +10433,13 @@
   "page.invoice.tab.address": "Address",
   "page.invoice.tab.customer": "Member & Social",
   "page.invoice.tab.paper": "Paper & Font",
-  "page.cashier.viewCart": "View cart"
+  "page.cashier.viewCart": "View cart",
+  "page.invoice.logoCard.desc": "Shown at the very top of the receipt.",
+  "page.invoice.logoCard.show": "Show the logo on receipts",
+  "page.invoice.logoCard.on": "The logo is shown on receipts",
+  "page.invoice.logoCard.off": "The logo is hidden from receipts",
+  "page.invoice.logoCard.saveHint": "Logo changes apply after you save the settings.",
+  "page.invoice.logoCard.upload": "Upload your business logo",
+  "page.invoice.logoCard.hint": "Click, or drag an image here. PNG or JPG, up to 5 MB",
+  "page.invoice.logoCard.invalid": "Use a PNG or JPG image, up to 5 MB."
 }
