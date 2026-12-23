@@ -32,9 +32,13 @@ import { canAccess } from "@/utils/permission";
 
 // POST /expense/add only accepts these account types.
 const EXPENSE_ROLES = ["super_admin", "admin", "kasir"];
-// Offered while the outlet has no category yet; created on the first save.
+// Offered while the outlet has few categories; each is created on first use.
 const STARTERS = ["ingredients", "gas", "utilities", "transport", "other"];
 
+const normalizeName = (name) =>
+  String(name || "")
+    .trim()
+    .toLowerCase();
 const today = () => format(new Date(), "yyyy-MM-dd");
 const errorText = (err) => err?.response?.data?.message || err?.message;
 
@@ -67,18 +71,18 @@ const QuickExpenseForm = ({ user, stores, initialStore, onDone, onFullForm }) =>
     { enabled: !!store }
   );
   // Salaries need the employee, so they stay in the full form.
-  const categories = (categoriesQuery.data?.data || []).filter(
-    (c) => c.status === "active" && !isSalaryCategoryName(c.name)
-  );
+  const existing = categoriesQuery.data?.data || [];
+  const categories = existing.filter((c) => c.status === "active" && !isSalaryCategoryName(c.name));
   const canAddCategory =
     ["super_admin", "admin"].includes(user?.roleType) &&
     canAccess(user, "/expense-category", "add");
+  const taken = new Set(existing.map((c) => normalizeName(c.name)));
   const starters =
-    categories.length === 0 && canAddCategory
+    categories.length < STARTERS.length && canAddCategory
       ? STARTERS.map((key) => ({
           key: `new:${key}`,
           name: t(`page.expense.quick.starter.${key}`)
-        }))
+        })).filter((s) => !taken.has(normalizeName(s.name)))
       : [];
   const options = [...categories.map((c) => ({ key: String(c.id), name: c.name })), ...starters];
 

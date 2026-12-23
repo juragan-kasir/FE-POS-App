@@ -150,6 +150,33 @@ describe("quick expense on the dashboard", () => {
     expect(Number(addExpense.mock.calls[1][0].categoryId)).toBe(11);
   });
 
+  test("starters stay on offer after the first one is used, without duplicates", async () => {
+    getStoreExpenseCategories.mockResolvedValue({
+      data: [
+        { id: 11, name: `${K}.starter.gas`.toUpperCase(), status: "active" },
+        { id: 12, name: `${K}.starter.transport`, status: "inactive" }
+      ]
+    });
+    renderBar();
+    openForm();
+    expect(
+      await screen.findByRole("button", { name: `${K}.starter.ingredients` })
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /starter\.gas/i })).toHaveLength(1);
+    // Switched off by the owner: not offered again.
+    expect(screen.queryByRole("button", { name: `${K}.starter.transport` })).toBeNull();
+  });
+
+  test("an outlet with enough categories of its own gets no starters", async () => {
+    getStoreExpenseCategories.mockResolvedValue({
+      data: ["A", "B", "C", "D", "E"].map((name, i) => ({ id: i + 1, name, status: "active" }))
+    });
+    renderBar();
+    openForm();
+    await screen.findByRole("button", { name: "A" });
+    expect(screen.queryByRole("button", { name: /starter/ })).toBeNull();
+  });
+
   test("a cashier without categories is told to ask the admin", async () => {
     mockUser = {
       roleType: "kasir",
