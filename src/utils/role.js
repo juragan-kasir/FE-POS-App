@@ -42,6 +42,9 @@ export const bypassesMenuPermissions = (user) =>
 
 export const isAdminRole = (user) => user?.roleType === "admin" || user?.roleType === "super_admin";
 
+// An owner before their first outlet signs in as this (BE utils/ownerAccounts).
+export const isAdminWithoutStore = (user) => user?.roleType === "admin" && isBlankStore(user.store);
+
 export const isCashierRole = (user) => user?.roleType === "kasir" || user?.roleType === "cashier";
 
 export const getRoleDashboard = (roleType) => {

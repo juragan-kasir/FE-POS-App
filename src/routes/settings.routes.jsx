@@ -2,6 +2,7 @@ import React from "react";
 import { Route } from "react-router-dom";
 
 import { RequireRole, RequireMenuAccess } from "@/components/ui/RequireRole";
+import { isAdminWithoutStore } from "@/utils/role";
 
 // Location
 const LocationList = React.lazy(() => import("@/page/location/LocationList"));
@@ -54,7 +55,7 @@ export const settingsRoutes = (
     <Route
       path="/add-location"
       element={
-        <RequireRole roles={["super_admin"]}>
+        <RequireRole roles={["super_admin"]} allow={isAdminWithoutStore}>
           <AddLocation />
         </RequireRole>
       }

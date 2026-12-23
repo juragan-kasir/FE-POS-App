@@ -65,6 +65,10 @@ import {
   SelectValue
 } from "@/components/ui/select";
 import { addLocation, editLocation, generateLocationId } from "@/services/location";
+import { sessionNavigation } from "@/services/session";
+import { adoptFirstOutlet } from "@/lib/first-outlet-session";
+import { getRoleDashboard } from "@/utils/role";
+import { useCookies } from "react-cookie";
 import { getAllEmployee } from "@/services/employee";
 import {
   getProvinces,
@@ -145,6 +149,8 @@ const AddLocation = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successModal, setSuccessModal] = useState(false);
   const [createdRecordId, setCreatedRecordId] = useState(null);
+  const [firstOutletMade, setFirstOutletMade] = useState(false);
+  const [cookie, setCookie] = useCookies(["user"]);
   const [errorModal, setErrorModal] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
   const [cancelModal, setCancelModal] = useState(false);
@@ -486,7 +492,15 @@ const AddLocation = () => {
   };
 
   const addMutation = useMutation(addLocation, {
-    onSuccess: (res) => {
+    onSuccess: (res, payload) => {
+      if (res?.data?.ownerBound) {
+        const storeName = payload instanceof FormData ? form.getValues("name") : payload.name;
+        adoptFirstOutlet({ user: cookie?.user, store: res.data.id, storeName, setCookie });
+        setFirstOutletMade(true);
+        setIsSubmitting(false);
+        setSuccessModal(true);
+        return;
+      }
       setCreatedRecordId(createdId(res));
       queryClient.invalidateQueries();
       setIsSubmitting(false);
@@ -1844,7 +1858,12 @@ const AddLocation = () => {
         title={
           isEdit ? t("page.location.add.successEditTitle") : t("page.location.add.successAddTitle")
         }
-        onConfirm={() => setTimeout(() => navigate("/location-list"), 150)}
+        onConfirm={() =>
+          // Full page load: menus, store and socket start again as the owner.
+          firstOutletMade
+            ? sessionNavigation.replace(getRoleDashboard("super_admin"))
+            : setTimeout(() => navigate("/location-list"), 150)
+        }
       />
       <Modal
         type="error"

@@ -61,16 +61,20 @@ export const AccessDenied = () => {
  * Usage:
  *   <Route path="/accounting" element={<RequireRole roles={["super_admin"]}><AccountingPage /></RequireRole>} />
  *
+ * `allow(user)` admits one more kind of user next to `roles`.
  * super_admin is always allowed through unless `excludeSuperAdmin` is set.
  * Users without access get an AccessDenied screen instead of silently redirecting.
  */
-export const RequireRole = ({ roles = [], children, excludeSuperAdmin = false }) => {
+export const RequireRole = ({ roles = [], allow, children, excludeSuperAdmin = false }) => {
   const [cookie] = useCookies();
   const user = cookie?.user;
   const role = user?.roleType;
 
   const allowed =
-    roles.length === 0 || (role === "super_admin" && !excludeSuperAdmin) || roles.includes(role);
+    roles.length === 0 ||
+    (role === "super_admin" && !excludeSuperAdmin) ||
+    roles.includes(role) ||
+    allow?.(user) === true;
 
   if (!allowed) {
     return <AccessDenied />;
