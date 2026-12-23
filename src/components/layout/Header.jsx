@@ -42,6 +42,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { storeIdsEqual } from "@/utils/storeId";
+import { isAdminWithoutStore } from "@/utils/role";
 import { useStore } from "@/contexts/StoreContext";
 import { useLocations } from "@/queries/useLocations";
 import FullscreenButton from "@/components/ui/FullscreenButton";
@@ -442,8 +443,11 @@ export const NotificationBell = () => {
   const { newNotification } = useSocket() || {};
   const queryClient = useQueryClient();
   const [localUnread, setLocalUnread] = useState(0);
+  const [cookie] = useCookies(["user"]);
 
   const { data: unreadData } = useQuery("unread-notifications", getUnreadCount, {
+    // Notifications belong to an outlet; before the first one the server refuses.
+    enabled: !isAdminWithoutStore(cookie?.user),
     // ponytail: BE membalut payload dalam data.unreadCount — bukan count
     onSuccess: (data) => {
       const count = data?.data?.unreadCount ?? 0;
