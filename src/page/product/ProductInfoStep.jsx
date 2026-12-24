@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import ConversionFactorField from "@/page/product/ConversionFactorField";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
+import { productUnitOptions } from "@/page/product/productUnits";
 
 // Step 1 of the product form (name, category, type, description, optional
 // details, units, tax), shared by Tambah and Edit Produk. The recipe card
@@ -31,27 +32,7 @@ const ProductInfoStep = ({
   const navigate = useNavigate();
   const tipeProduk = form.watch("tipeProduk");
   const setOptionalOpen = onOptionalOpenChange;
-  const unitOptions = [
-    { value: "pcs", label: t("page.product.form.unit.pcs") },
-    { value: "item", label: t("page.product.form.unit.item") },
-    { value: "unit", label: t("page.product.form.unit.unit") },
-    { value: "buah", label: t("page.product.form.unit.buah") },
-    { value: "pasang", label: t("page.product.form.unit.pasang") },
-    { value: "set", label: t("page.product.form.unit.set") },
-    { value: "lusin", label: t("page.product.form.unit.lusin") },
-    { value: "pack", label: t("page.product.form.unit.pack") },
-    { value: "box", label: t("page.product.form.unit.box") },
-    { value: "karton", label: t("page.product.form.unit.karton") },
-    { value: "kg", label: t("page.product.form.unit.kg") },
-    { value: "gram", label: t("page.product.form.unit.gram") },
-    { value: "liter", label: t("page.product.form.unit.liter") },
-    { value: "ml", label: t("page.product.form.unit.ml") },
-    { value: "meter", label: t("page.product.form.unit.meter") },
-    { value: "cm", label: t("page.product.form.unit.cm") },
-    { value: "cup", label: t("page.product.form.unit.cup") },
-    { value: "gelas", label: t("page.product.form.unit.gelas") },
-    { value: "porsi", label: t("page.product.form.unit.porsi") }
-  ];
+  const unitOptions = productUnitOptions(t);
 
   return (
     <div className="grid grid-cols-1 gap-6">

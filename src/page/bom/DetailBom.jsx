@@ -4,6 +4,7 @@ import { useQuery } from "react-query";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ClipboardList } from "lucide-react";
 import { getBomById } from "@/services/bom";
+import { recipeUnitLabel } from "@/lib/recipe-unit";
 import RecipeHppSummary from "@/components/organism/RecipeHppSummary";
 import AbortController from "@/components/organism/abort-controller";
 import { Button } from "@/components/ui/button";
@@ -104,9 +105,13 @@ const DetailBom = () => {
                       ],
                       [
                         t("page.bom.detail.yield"),
-                        t("page.bom.list.table.yield", {
-                          portions: Number(bom.totalQty) > 1 ? bom.totalQty : 1
-                        })
+                        `${formatQuantity(Number(bom.totalQty) > 1 ? bom.totalQty : 1)} ${recipeUnitLabel(
+                          bom.productData?.unit,
+                          t,
+                          {
+                            many: Number(bom.totalQty) > 1
+                          }
+                        )}`
                       ],
                       [t("page.bom.detail.notes"), bom.notes || "-"],
                       [
@@ -176,7 +181,13 @@ const DetailBom = () => {
                 <ClipboardList size={14} /> {bom.lines?.length || 0}{" "}
                 {t("page.bom.detail.ingredientCount")}
               </div>
-              <RecipeHppSummary costing={bom.costing} className="mt-5" compact />
+              <RecipeHppSummary
+                costing={bom.costing}
+                unit={bom.productData?.unit}
+                className="mt-5"
+                compact
+                showLines
+              />
             </div>
           </div>
         </div>

@@ -15,6 +15,8 @@ import VariantModal from "./VariantModal";
 import ProductDetailModal from "./ProductDetailModal";
 import DynamicIcon from "@/components/ui/DynamicIcon";
 import { isInventoryItemMode, usesProductStock } from "@/lib/inventory-mode";
+import { recipeUnitLabel } from "@/lib/recipe-unit";
+import { formatQuantity } from "@/utils/quantity";
 import { recipePortionsFor, remainingRecipePortions } from "@/lib/recipe-availability";
 import { createScanTracker, listenForScans } from "../scanner";
 import { matchesProductCode } from "@/lib/product-code";
@@ -41,7 +43,7 @@ const EMPTY_ARRAY = [];
 // Tiles get primitives (portions, limiting-ingredient names) so a cart change
 // only re-renders the tiles whose numbers actually moved (F7-02).
 const LOW_PORTIONS = 5;
-const RecipePortionsBadge = ({ portions, limitedBy, linkedItem = false }) => {
+const RecipePortionsBadge = ({ portions, limitedBy, linkedItem = false, unit = null }) => {
   const { t } = useTranslation();
   if (portions == null || portions < 1) return null;
   return (
@@ -54,7 +56,9 @@ const RecipePortionsBadge = ({ portions, limitedBy, linkedItem = false }) => {
       }
       className={`text-xs font-semibold ${portions <= LOW_PORTIONS ? "text-amber-500" : "text-muted-foreground"}`}>
       {t(linkedItem ? "page.cashier.product.itemStockLeft" : "page.cashier.product.portionsLeft", {
-        count: portions
+        count: portions,
+        qty: formatQuantity(portions),
+        unit: recipeUnitLabel(unit, t, { many: portions > 1 })
       })}
     </span>
   );
@@ -62,7 +66,8 @@ const RecipePortionsBadge = ({ portions, limitedBy, linkedItem = false }) => {
 RecipePortionsBadge.propTypes = {
   portions: PropTypes.number,
   limitedBy: PropTypes.string,
-  linkedItem: PropTypes.bool
+  linkedItem: PropTypes.bool,
+  unit: PropTypes.string
 };
 
 const outOfStockLabel = (recipePortions, linkedItem = false) =>
@@ -193,6 +198,7 @@ const ProductGridTile = React.memo(function ProductGridTile({
               )}
             <RecipePortionsBadge
               portions={recipePortions}
+              unit={product.unit}
               limitedBy={limitedBy}
               linkedItem={linkedItem}
             />
@@ -294,6 +300,7 @@ const ProductListTile = React.memo(function ProductListTile({
             {product.sku || ""}{" "}
             <RecipePortionsBadge
               portions={recipePortions}
+              unit={product.unit}
               limitedBy={limitedBy}
               linkedItem={linkedItem}
             />

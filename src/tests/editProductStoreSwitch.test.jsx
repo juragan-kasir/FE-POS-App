@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { QueryClient, QueryClientProvider } from "react-query";
 import EditProduct from "../page/product/EditProduct";
@@ -210,6 +210,30 @@ describe("EditProduct — category selection resets on store switch", () => {
         "data-field-value",
         ""
       )
+    );
+  });
+
+  // Found 2026-12-25: with a numeric store id and the category list answering
+  // before the product, the form opened with an empty category and "next" was
+  // refused.
+  test("the saved category survives when the category list loads first", async () => {
+    getAllCategoryActive.mockResolvedValue({ data: [{ id: 5, name: "Drinks" }] });
+    getProductById.mockImplementation(
+      () =>
+        new Promise((resolve) =>
+          setTimeout(
+            () => resolve({ data: { ...seededProduct, store: [{ id: 7, name: "Toko" }] } }),
+            60
+          )
+        )
+    );
+    renderPage();
+    await screen.findByDisplayValue("Kopi");
+    await waitFor(() => expect(getAllCategoryActive).toHaveBeenCalledWith({ location: 7 }));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(screen.getByTestId("page.product.form.categoryPlaceholder")).toHaveAttribute(
+      "data-field-value",
+      "5"
     );
   });
 });

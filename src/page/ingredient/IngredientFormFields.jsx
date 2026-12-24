@@ -84,6 +84,20 @@ const IngredientFormFields = ({
                   ? t("page.ingredient.form.convPack")
                   : t("page.ingredient.form.convNoAuto");
 
+  // Stock is counted in the base unit while the ingredient is bought in the
+  // purchase unit; "9" typed as 9 kg used to be saved as 9 gram unnoticed.
+  const stockFactor = Number(watchConversionFactor) || 1;
+  const stockUnitHint = (qty, { readOnly = false } = {}) =>
+    watchUnit && watchBaseUnit && watchUnit !== watchBaseUnit && stockFactor > 1
+      ? t(readOnly ? "page.ingredient.form.stockEquals" : "page.ingredient.form.stockUnitHint", {
+          qty: formatQuantity(qty),
+          base: watchBaseUnit,
+          converted: formatQuantity(Number(qty || 0) / stockFactor),
+          unit: watchUnit,
+          factor: formatQuantity(stockFactor)
+        })
+      : "";
+
   return (
     <>
       <TabsContent value="informasi" className="mt-0">
@@ -445,6 +459,11 @@ const IngredientFormFields = ({
                         {t("page.ingredient.stockState.unrecorded")}
                       </p>
                     )}
+                    {stockUnitHint(field.value, { readOnly: true }) && (
+                      <p className="text-xs font-medium text-foreground">
+                        {stockUnitHint(field.value, { readOnly: true })}
+                      </p>
+                    )}
                     <p className="text-xs text-muted-foreground">
                       {t("page.ingredient.form.stockReadOnlyDesc")}
                     </p>
@@ -470,6 +489,11 @@ const IngredientFormFields = ({
                         field.onChange(parseInt(e.target.value.replace(/[^0-9]/g, "")) || 0)
                       }
                     />
+                    {stockUnitHint(field.value) && (
+                      <p className="text-xs font-medium text-foreground">
+                        {stockUnitHint(field.value)}
+                      </p>
+                    )}
                     <p className="text-xs text-muted-foreground">
                       {t("page.ingredient.form.stockDesc")}
                     </p>
@@ -495,6 +519,11 @@ const IngredientFormFields = ({
                       field.onChange(parseInt(e.target.value.replace(/[^0-9]/g, "")) || 0)
                     }
                   />
+                  {stockUnitHint(field.value) && (
+                    <p className="text-xs font-medium text-foreground">
+                      {stockUnitHint(field.value)}
+                    </p>
+                  )}
                   <p className="text-xs text-muted-foreground">
                     {t("page.ingredient.form.minStockDesc")}
                   </p>

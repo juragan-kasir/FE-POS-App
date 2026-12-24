@@ -16,8 +16,15 @@ const P = "page.product.form.inventoryMode";
 // Product fulfillment strategy picker (see lib/inventory-mode). `savedMode`
 // is the product's stored mode: a retired mode (hybrid) is offered only to
 // the product that already has it, and so is a recipe mode while the Produksi
-// module (the BOM page) is off.
-const InventoryModeField = ({ value, onChange, productId, savedMode = null }) => {
+// module (the BOM page) is off. With `hasRecipe` the "needs a recipe" warning
+// is done with.
+const InventoryModeField = ({
+  value,
+  onChange,
+  productId,
+  savedMode = null,
+  hasRecipe = false
+}) => {
   const { t } = useTranslation();
   const mode = INVENTORY_MODES.includes(value) ? value : "stocked";
   const usesRecipe = usesRecipeMode(mode);
@@ -56,7 +63,7 @@ const InventoryModeField = ({ value, onChange, productId, savedMode = null }) =>
           {t(`${P}.hybridRetired`)}
         </p>
       )}
-      {usesRecipe && productionOn && (
+      {usesRecipe && productionOn && !hasRecipe && (
         <p className="text-xs text-amber-700 dark:text-amber-400" role="note">
           {t(`${P}.recipeRequired`)}{" "}
           {productId ? (
@@ -78,7 +85,8 @@ InventoryModeField.propTypes = {
   value: PropTypes.string,
   onChange: PropTypes.func.isRequired,
   productId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-  savedMode: PropTypes.string
+  savedMode: PropTypes.string,
+  hasRecipe: PropTypes.bool
 };
 
 export default InventoryModeField;

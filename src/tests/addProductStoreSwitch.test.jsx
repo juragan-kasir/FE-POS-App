@@ -23,6 +23,7 @@ jest.mock("@/services/ingredient", () => ({
   getAllIngredients: jest.fn(() => Promise.resolve({ data: [] })),
   addIngredient: jest.fn()
 }));
+jest.mock("@/services/bom", () => ({ addBom: jest.fn() }));
 jest.mock("@/services/product", () => ({
   addProduct: jest.fn(() => Promise.resolve({ data: { id: 1 } })),
   getIngredients: jest.fn(() => Promise.resolve({ data: [] }))
@@ -204,19 +205,19 @@ describe("AddProduct — category selection resets on store switch", () => {
 });
 
 // APP-3: the recipe hint points at a page the Produksi module closes.
-describe("AddProduct — recipe hint follows the Produksi module", () => {
+describe("AddProduct — recipe card follows the Produksi module", () => {
   beforeEach(() => getAllCategoryActive.mockResolvedValue({ data: [] }));
   afterEach(() => useModulesStore.setState({ modules: null }));
 
-  test("on: the hint is shown", async () => {
+  test("on: the recipe card is shown", async () => {
     renderPage();
-    expect(await screen.findByText("page.product.form.bomHintAddProduct")).toBeInTheDocument();
+    expect(await screen.findByText("page.product.form.composition")).toBeInTheDocument();
   });
 
-  test("off: no hint", async () => {
+  test("off: no recipe card", async () => {
     useModulesStore.setState({ modules: ["inventory"] });
     renderPage();
     await screen.findByText("pick-store-A");
-    expect(screen.queryByText("page.product.form.bomHintAddProduct")).not.toBeInTheDocument();
+    expect(screen.queryByText("page.product.form.composition")).not.toBeInTheDocument();
   });
 });

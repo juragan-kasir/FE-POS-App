@@ -27,7 +27,9 @@ import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import { useLocations } from "@/queries/useLocations";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import RecipeHppSummary from "@/components/organism/RecipeHppSummary";
+import RecipeYieldField from "@/components/organism/RecipeYieldField";
 import { recipeCosting } from "@/lib/recipe-costing";
+import { MAX_YIELD, isPortionUnit } from "@/lib/recipe-unit";
 import { useFormExit } from "@/hooks/useLeaveGuard";
 import { useFieldErrors } from "@/hooks/useFieldErrors";
 import { FieldError } from "@/components/ui/field-error";
@@ -73,7 +75,8 @@ const AddBom = () => {
   const [loadedEditId, setLoadedEditId] = useState(null);
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
-  // Portions the recipe makes (bom_header.totalQty); lines are for the whole yield.
+  // Sold units the recipe makes (bom_header.totalQty): portions, or ml for a
+  // product sold per ml. Lines are for the whole yield.
   const [yieldQty, setYieldQty] = useState("1");
   const [lines, setLines] = useState([emptyLine()]);
   const { errors: fieldErrors, showErrors } = useFieldErrors(
@@ -152,6 +155,7 @@ const AddBom = () => {
 
   // Live HPP preview — the same rule the server stores and snapshots.
   const selectedProduct = products.find((p) => String(p.id) === String(productId));
+  const soldUnit = selectedProduct?.unit || bomData?.data?.productData?.unit || null;
   const hppPreview = useMemo(() => {
     const validLines = lines.filter((l) => l.ingredientId && parseDecimalQuantity(l.qty) != null);
     return recipeCosting({
@@ -266,7 +270,7 @@ const AddBom = () => {
     if (e?.preventDefault) e.preventDefault();
     // Zero/blank/invalid quantities stay visible with an inline error instead
     // of being silently dropped from the payload.
-    if (lines.some(invalidQtyLine)) return;
+    if (lines.some(invalidQtyLine) || Number(yieldQty) > MAX_YIELD) return;
     setIsSubmitting(true);
     try {
       const body = {
@@ -430,18 +434,18 @@ const AddBom = () => {
                 maxLength={FIELD_LIMITS.BUSINESS_NAME}
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="bom-yield">{t("page.bom.add.form.yield")}</Label>
-              <Input
+            <div>
+              <RecipeYieldField
                 id="bom-yield"
-                type="number"
-                min="1"
-                step="1"
+                unit={soldUnit}
                 value={yieldQty}
-                onChange={(e) => setYieldQty(e.target.value.replace(/[^0-9]/g, ""))}
-                onBlur={() => setYieldQty(String(Math.max(parseInt(yieldQty) || 1, 1)))}
+                onChange={(next) => setYieldQty(String(next))}
               />
-              <p className="text-xs text-muted-foreground">{t("page.bom.add.form.yieldHint")}</p>
+              {selectedProduct && isPortionUnit(soldUnit) && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t("page.bom.add.form.yieldUnitTip")}
+                </p>
+              )}
             </div>
           </div>
 
@@ -576,6 +580,8 @@ const AddBom = () => {
                 {productId && (
                   <RecipeHppSummary
                     costing={hppPreview}
+                    unit={soldUnit}
+                    showLines
                     className="mt-4 p-4 rounded-lg border border-border bg-muted/10"
                   />
                 )}

@@ -35,6 +35,7 @@ jest.mock("@/services/ingredient", () => ({
   getAllIngredients: jest.fn(() => Promise.resolve({ data: [] })),
   addIngredient: jest.fn()
 }));
+jest.mock("@/services/bom", () => ({ addBom: jest.fn() }));
 jest.mock("@/services/product", () => ({
   addProduct: jest.fn(),
   getIngredients: jest.fn(() => Promise.resolve({ data: [] }))
