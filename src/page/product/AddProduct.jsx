@@ -27,6 +27,7 @@ import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import MissingFieldsModal from "@/components/organism/MissingFieldsModal";
 import { getMissingFields } from "@/lib/validation";
 import { normalizePayload } from "@/lib/payload-normalizer";
+import { useModuleOn } from "@/state/modules";
 import ProductPreview from "./ProductPreview";
 
 import ProductExtrasStep from "@/page/product/ProductExtrasStep";
@@ -72,6 +73,7 @@ const AddProduct = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [optionalOpen, setOptionalOpen] = useState(false);
 
+  const productionOn = useModuleOn("production");
   const [currentStep, setCurrentStep] = useState(1);
   const [noStockOpname, setNoStockOpname] = useState(false);
   const [missingFieldsModal, setMissingFieldsModal] = useState(false);
@@ -588,19 +590,21 @@ const AddProduct = () => {
                   optionalOpen={optionalOpen}
                   onOptionalOpenChange={setOptionalOpen}
                   recipeCard={
-                    <div className="bg-card rounded-xl shadow-sm border border-border p-6">
-                      <div className="flex items-center gap-2 pb-4 border-b border-border mb-5">
-                        <Package size={18} className="text-primary" />
-                        <h3 className="text-base font-semibold text-foreground">
-                          {t("page.product.form.composition")}
-                        </h3>
-                      </div>
-                      {/* BA finding #3: the recipe is owned by the BOM (single source);
+                    productionOn && (
+                      <div className="bg-card rounded-xl shadow-sm border border-border p-6">
+                        <div className="flex items-center gap-2 pb-4 border-b border-border mb-5">
+                          <Package size={18} className="text-primary" />
+                          <h3 className="text-base font-semibold text-foreground">
+                            {t("page.product.form.composition")}
+                          </h3>
+                        </div>
+                        {/* BA finding #3: the recipe is owned by the BOM (single source);
                         it is set up there once the product exists. */}
-                      <p className="text-sm text-muted-foreground">
-                        {t("page.product.form.bomHintAddProduct")}
-                      </p>
-                    </div>
+                        <p className="text-sm text-muted-foreground">
+                          {t("page.product.form.bomHintAddProduct")}
+                        </p>
+                      </div>
+                    )
                   }
                 />
               )}

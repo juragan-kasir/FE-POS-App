@@ -4,6 +4,7 @@ import "@testing-library/jest-dom";
 import { QueryClient, QueryClientProvider } from "react-query";
 import AddProduct from "../page/product/AddProduct";
 import { getAllCategoryActive } from "@/services/category";
+import { useModulesStore } from "@/state/modules";
 
 jest.mock("react-router-dom", () => ({
   useNavigate: () => jest.fn(),
@@ -199,5 +200,23 @@ describe("AddProduct — category selection resets on store switch", () => {
       "data-field-value",
       "5"
     );
+  });
+});
+
+// APP-3: the recipe hint points at a page the Produksi module closes.
+describe("AddProduct — recipe hint follows the Produksi module", () => {
+  beforeEach(() => getAllCategoryActive.mockResolvedValue({ data: [] }));
+  afterEach(() => useModulesStore.setState({ modules: null }));
+
+  test("on: the hint is shown", async () => {
+    renderPage();
+    expect(await screen.findByText("page.product.form.bomHintAddProduct")).toBeInTheDocument();
+  });
+
+  test("off: no hint", async () => {
+    useModulesStore.setState({ modules: ["inventory"] });
+    renderPage();
+    await screen.findByText("pick-store-A");
+    expect(screen.queryByText("page.product.form.bomHintAddProduct")).not.toBeInTheDocument();
   });
 });
