@@ -18,11 +18,11 @@ export const demoExpiredText = (t, iso, lang) => {
       ? t("error.demoExpiredDesc", {
           date,
           defaultValue:
-            "Masa demo usaha ini sudah berakhir pada {{date}}. Hubungi tim Juragan Kasir untuk lanjut berlangganan."
+            "Masa demo usaha ini sudah berakhir pada {{date}}. Data usaha tetap aman. Hubungi Juragan Kasir untuk lanjut berlangganan."
         })
       : t("error.demoExpiredDescNoDate", {
           defaultValue:
-            "Masa demo usaha ini sudah berakhir. Hubungi tim Juragan Kasir untuk lanjut berlangganan."
+            "Masa demo usaha ini sudah berakhir. Data usaha tetap aman. Hubungi Juragan Kasir untuk lanjut berlangganan."
         })
   };
 };

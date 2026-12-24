@@ -1,8 +1,8 @@
 /* eslint-disable no-undef */
 // Disabled-session 403 handling boundary (F1): the first qualifying
 // protected-request 403 runs one shared GET /auth/context probe. Probe 200
-// preserves the session and the original 403; probe 403 ends the session
-// through the existing boundary exactly once; probe failure preserves
+// preserves the session and the original 403; probe 403 shows the
+// suspended-business lock screen (CON-3); probe failure preserves
 // everything; the probe never triggers itself.
 
 jest.mock("@/utils/endpoints", () => ({
@@ -13,6 +13,7 @@ let axios;
 let axiosInstance;
 let session;
 let navigate;
+let tenantBlock;
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -23,6 +24,7 @@ beforeEach(() => {
   axios = require("axios");
   session = require("@/services/session");
   axiosInstance = require("@/services/index").axiosInstance;
+  tenantBlock = require("@/state/tenant-block").useTenantBlockStore;
   navigate = jest.spyOn(session.sessionNavigation, "replace").mockImplementation(() => {});
   sessionStorage.clear();
   visit("/dashboard");
@@ -90,8 +92,10 @@ describe("disabled-session probe: ordinary 403", () => {
   });
 });
 
-describe("disabled-session probe: dead account", () => {
-  test("protected 403 + probe 403 ends session once with one navigation and notice", async () => {
+// CON-3: the BE answers a suspended business with a plain 403 on every route.
+// A disabled account loses its sessions and arrives as 401 instead.
+describe("disabled-session probe: suspended business", () => {
+  test("protected 403 + probe 403 shows the lock screen and keeps the session", async () => {
     const calls = useAdapter({ appStatus: 403, probe: 403 });
 
     await expect(axiosInstance.get("/order/get-orders")).rejects.toMatchObject({
@@ -99,16 +103,15 @@ describe("disabled-session probe: dead account", () => {
     });
     await flush();
 
-    expect(navigate).toHaveBeenCalledTimes(1);
-    expect(navigate).toHaveBeenCalledWith("/login");
-    expect(sessionStorage.getItem(session.SESSION_NOTICE_KEY)).toBe("expired");
+    expect(tenantBlock.getState().block).toEqual({ code: "STALE_TENANT_CONTEXT", message: "" });
+    expect(navigate).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(session.SESSION_NOTICE_KEY)).toBeNull();
     expect(calls.filter((u) => u === "/auth/context")).toHaveLength(1);
-    expect(calls).not.toContain("/auth/logout");
   });
 });
 
 describe("disabled-session probe: concurrency", () => {
-  test("5 simultaneous 403s share one probe and one teardown", async () => {
+  test("5 simultaneous 403s share one probe", async () => {
     const calls = useAdapter({ appStatus: 403, probe: 403 });
 
     await Promise.allSettled([
@@ -121,7 +124,7 @@ describe("disabled-session probe: concurrency", () => {
     await flush();
 
     expect(calls.filter((u) => u === "/auth/context")).toHaveLength(1);
-    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
   });
 });
 
@@ -221,7 +224,7 @@ describe("disabled-session probe: no recursion", () => {
     await flush();
 
     expect(calls.filter((u) => u === "/auth/context")).toHaveLength(1);
-    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
   });
 });
 
@@ -262,13 +265,13 @@ describe("disabled-session probe: existing 401 regression", () => {
 });
 
 describe("disabled-session probe: socket teardown integration", () => {
-  test("probe-403 teardown runs registered socket disposal once", async () => {
-    useAdapter({ appStatus: 403, probe: 403 });
+  test("401 teardown runs registered socket disposal once", async () => {
+    useAdapter({ appStatus: 401 });
     const dispose = jest.fn();
     const unregister = session.registerSessionResource(dispose);
 
     await expect(axiosInstance.get("/order/get-orders")).rejects.toMatchObject({
-      response: { status: 403 }
+      response: { status: 401 }
     });
     await flush();
 

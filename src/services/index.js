@@ -1,6 +1,5 @@
 import axios, { AxiosError, CanceledError } from "axios";
 import {
-  isTenantBlockError,
   tenantBlockFromError,
   isDemoExpiredError,
   useTenantBlockStore
@@ -116,12 +115,11 @@ const PUBLIC_AUTH_URLS = [
 
 // A 401 from a protected request means the session is gone: end it once
 // (session.js ignores every later call). A 403 is an authorization denial and
-// stays with the page that made the request — EXCEPT that a disabled/deleted
-// account also surfaces as 403 (backend P1-4 generic denial), which no page
+// stays with the page that made the request — EXCEPT that a suspended business
+// also surfaces as a plain 403 on every route (backend G-15), which no page
 // can distinguish alone. The first qualifying 403 therefore runs one shared
-// session-state probe (GET /auth/context: 200 for every valid caller,
-// 403 when the P1-4 account gate fires). Probe 403 ends the session via the
-// existing boundary; probe 200 or probe failure preserves everything.
+// session-state probe (GET /auth/context: 200 for every valid caller). Probe
+// 403 shows the lock screen; probe 200 or probe failure preserves everything.
 let sessionProbePromise = null;
 // A probe 200 is remembered briefly so several denied widgets on one page
 // share it instead of each re-probing. A later-disabled account is still
@@ -144,11 +142,13 @@ const probeSessionState = () => {
       (probeErr) => {
         if (probeErr?.response?.status === 403) {
           // Tenant/outlet ditangguhkan: token masih sah, jangan akhiri sesi.
-          if (isTenantBlockError(probeErr)) {
-            useTenantBlockStore.getState().setBlock(tenantBlockFromError(probeErr));
-            return;
-          }
-          endSession({ reason: SESSION_END_REASON.EXPIRED });
+          // Usaha nonaktif dijawab 403 polos tanpa kode (BE G-15). Akun yang
+          // dinonaktifkan sesinya dicabut, jadi datang sebagai 401.
+          useTenantBlockStore
+            .getState()
+            .setBlock(
+              tenantBlockFromError(probeErr) ?? { code: "STALE_TENANT_CONTEXT", message: "" }
+            );
         }
       }
     )

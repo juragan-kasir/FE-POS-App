@@ -89,9 +89,12 @@
   },
   "jest": {
     "testEnvironment": "jsdom",
-    "setupFiles": ["<rootDir>/jest.setup.cjs"],
+    "setupFiles": [
+      "<rootDir>/jest.setup.cjs"
+    ],
     "moduleNameMapper": {
       "\\.avif$": "<rootDir>/src/tests/__mocks__/avifStub.cjs",
+      "^@/lib/support-number$": "<rootDir>/src/tests/__mocks__/supportNumberStub.cjs",
       "^@/(.*)$": "<rootDir>/src/$1"
     },
     "modulePathIgnorePatterns": [

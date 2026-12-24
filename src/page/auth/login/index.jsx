@@ -22,6 +22,7 @@ import { useCookies } from "react-cookie";
 import { toast } from "sonner";
 import { isDemoExpiredError } from "@/state/tenant-block";
 import { demoExpiredText } from "@/lib/demo-expired";
+import SupportButton from "@/components/ui/SupportButton";
 
 import { Form, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -314,7 +315,8 @@ const LoginPage = () => {
                   data-testid="login-demo-expired"
                   className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-left text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
                   <p className="font-semibold">{demoExpired.title}</p>
-                  <p className="mt-1 leading-relaxed">{demoExpired.description}</p>
+                  <p className="mb-3 mt-1 leading-relaxed">{demoExpired.description}</p>
+                  <SupportButton topic={demoExpired.title} size="sm" />
                 </div>
               )}
               <form

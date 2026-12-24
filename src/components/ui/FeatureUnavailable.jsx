@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, PackageX } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import SupportButton from "@/components/ui/SupportButton";
 
 // DR-34: halaman milik modul yang dimatikan untuk usaha ini (bukan soal izin
 // role, itu AccessDenied).
@@ -18,9 +19,12 @@ const FeatureUnavailable = () => {
       <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
         {t("error.moduleDisabledDesc")}
       </p>
-      <Button variant="outline" size="sm" className="mt-2" onClick={() => navigate(-1)}>
-        <ArrowLeft size={15} className="mr-1.5" /> {t("common.back")}
-      </Button>
+      <div className="mt-2 flex flex-wrap justify-center gap-2">
+        <SupportButton topic={t("error.moduleDisabledTitle")} size="sm" />
+        <Button variant="outline" size="sm" onClick={() => navigate(-1)}>
+          <ArrowLeft size={15} className="mr-1.5" /> {t("common.back")}
+        </Button>
+      </div>
     </div>
   );
 };
