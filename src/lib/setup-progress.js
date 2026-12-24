@@ -46,7 +46,7 @@ export const SETUP_STEPS = [
   },
   {
     id: "sale",
-    to: "/cashier",
+    to: "/home",
     title: "Transaksi pertama",
     hint: "Buka kas, lalu jual satu pesanan"
   }
