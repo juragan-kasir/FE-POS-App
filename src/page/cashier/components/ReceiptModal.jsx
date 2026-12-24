@@ -304,6 +304,17 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
     splitSummary.totalSplits > 0 &&
     (!splitOutstandingKnown || Number(splitSummary.outstanding) === 0);
 
+  const refreshAfterSplitConflict = () => {
+    refetchSplits();
+    queryClient.invalidateQueries(["receipt-ledger", orderId]);
+    queryClient.invalidateQueries(["split-bill", orderId]);
+    queryClient.invalidateQueries(["order-detail", orderId]);
+    ["pending", "confirmed", "preparing", "ready", "served"].forEach((status) =>
+      queryClient.invalidateQueries(["cashier-orders-" + status, storeId])
+    );
+  };
+  const isSplitConflict = (err) => err?.response?.status === 409;
+
   const splitPaymentMethods = useStorePaymentOptions(storeId, {
     enabled: showSplit && canManageSplits
   });
@@ -388,6 +399,7 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
     onError: (err) => {
       // No open register: the app-wide RegisterRequiredDialog handles it.
       if (isRegisterRequiredError(err)) return;
+      if (isSplitConflict(err)) refreshAfterSplitConflict();
       const code = err?.response?.data?.code;
       if (code === "DUPLICATE_REFERENCE") {
         toast.error(t("page.cashier.collectPayment.reference.duplicate"));
@@ -413,6 +425,10 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
       refetchSplits();
     },
     onError: (err) => {
+      if (isSplitConflict(err)) {
+        setConfirmCancelId(null);
+        refreshAfterSplitConflict();
+      }
       toast.error(
         err?.response?.data?.message ||
           err?.message ||
@@ -429,6 +445,10 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
       refetchSplits();
     },
     onError: (err) => {
+      if (isSplitConflict(err)) {
+        setSelectedMergeIds([]);
+        refreshAfterSplitConflict();
+      }
       toast.error(
         err?.response?.data?.message ||
           err?.message ||
