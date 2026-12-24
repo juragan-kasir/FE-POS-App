@@ -31,6 +31,12 @@ export const consumePasswordLink = async (payload) => {
   return data;
 };
 
+export const changePassword = async (payload) => {
+  const { data, status } = await axiosInstance.post("/auth/change-password", payload);
+  if (status !== 200 && status !== 201) throw Error(data?.message || data?.error);
+  return data;
+};
+
 export const logOut = async (payload, config) => {
   const { data, status } = await axiosInstance.post("/auth/logout", payload, config);
   if (status !== 200 && status !== 201) throw Error(data?.error);

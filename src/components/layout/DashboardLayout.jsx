@@ -30,6 +30,7 @@ import { PageLoader } from "@/components/ui/page-loader";
 import { canOpenPage, moduleOfPage } from "@/utils/pageAccess";
 import { isModuleOn } from "@/lib/modules";
 import { useModules } from "@/hooks/useModules";
+import { RequirePasswordChanged } from "@/components/ui/RequirePasswordChanged";
 
 const tipsKeys = {
   "/product-list": ["tips.product", "tips.product2", "tips.product3"],
@@ -245,7 +246,7 @@ const tipsKeys = {
   "/my-shift": ["tips.myShift", "tips.myShift2"]
 };
 
-const DashboardLayout = () => {
+const DashboardLayoutContent = () => {
   const { t } = useTranslation();
   // ponytail: dua fase untuk animasi buka/tutup drawer —
   // mounted = render di DOM, open = trigger transisi transform/opacity
@@ -426,5 +427,11 @@ const DashboardLayout = () => {
     </div>
   );
 };
+
+const DashboardLayout = () => (
+  <RequirePasswordChanged>
+    <DashboardLayoutContent />
+  </RequirePasswordChanged>
+);
 
 export default DashboardLayout;
