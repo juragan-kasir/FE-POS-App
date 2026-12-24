@@ -24,6 +24,7 @@ import { getAllTaxConfig } from "@/services/tax-config";
 import UserGuide from "@/components/organism/UserGuide";
 import StoreSelectCard from "@/components/organism/StoreSelectCard";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
+import { markSaved } from "@/lib/unsaved-changes-store";
 import MissingFieldsModal from "@/components/organism/MissingFieldsModal";
 import { getMissingFields } from "@/lib/validation";
 import { normalizePayload } from "@/lib/payload-normalizer";
@@ -266,6 +267,7 @@ const AddProduct = () => {
   // product, so it says what is left to do and where.
   const saveRecipeDraft = async (productId, status) => {
     if (!draftsRecipe || !productId) return;
+    markSaved();
     try {
       await addBom(
         recipeDraftPayload({
