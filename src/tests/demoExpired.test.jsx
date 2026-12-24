@@ -90,4 +90,28 @@ describe("overlay", () => {
     expect(screen.getByText(/sudah berakhir pada 20 Desember 2026/)).toBeInTheDocument();
     expect(screen.queryByText(/ditangguhkan/)).not.toBeInTheDocument();
   });
+
+  // CON-3: what happened, the data is safe, and one way to reach us.
+  test("a suspended business: own text instead of the server's, with a contact link", () => {
+    render(<TenantBlockedOverlay />);
+    act(() =>
+      useTenantBlockStore
+        .getState()
+        .setBlock({ code: "STALE_TENANT_CONTEXT", message: "Akses Ditolak" })
+    );
+    expect(screen.getByText("error.tenantBlockedTitle")).toBeInTheDocument();
+    expect(screen.queryByText("Akses Ditolak")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "support.contact" }).getAttribute("href")).toMatch(
+      /^(mailto:support@juragankasir\.com|https:\/\/wa\.me\/)/
+    );
+  });
+
+  test("an unavailable outlet is the business admin's to fix: no contact link", () => {
+    render(<TenantBlockedOverlay />);
+    act(() =>
+      useTenantBlockStore.getState().setBlock({ code: "STALE_STORE_CONTEXT", message: "" })
+    );
+    expect(screen.getByText("error.staleStoreTitle")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "support.contact" })).not.toBeInTheDocument();
+  });
 });
