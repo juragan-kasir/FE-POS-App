@@ -9,17 +9,22 @@ import {
   selectableInventoryModes,
   usesRecipeMode
 } from "@/lib/inventory-mode";
+import { useModuleOn } from "@/state/modules";
 
 const P = "page.product.form.inventoryMode";
 
 // Product fulfillment strategy picker (see lib/inventory-mode). `savedMode`
 // is the product's stored mode: a retired mode (hybrid) is offered only to
-// the product that already has it.
+// the product that already has it, and so is a recipe mode while the Produksi
+// module (the BOM page) is off.
 const InventoryModeField = ({ value, onChange, productId, savedMode = null }) => {
   const { t } = useTranslation();
   const mode = INVENTORY_MODES.includes(value) ? value : "stocked";
   const usesRecipe = usesRecipeMode(mode);
-  const options = selectableInventoryModes(savedMode);
+  const productionOn = useModuleOn("production");
+  const options = selectableInventoryModes(savedMode).filter(
+    (option) => productionOn || !usesRecipeMode(option) || option === savedMode
+  );
 
   return (
     <fieldset className="space-y-2">
@@ -51,7 +56,7 @@ const InventoryModeField = ({ value, onChange, productId, savedMode = null }) =>
           {t(`${P}.hybridRetired`)}
         </p>
       )}
-      {usesRecipe && (
+      {usesRecipe && productionOn && (
         <p className="text-xs text-amber-700 dark:text-amber-400" role="note">
           {t(`${P}.recipeRequired`)}{" "}
           {productId ? (

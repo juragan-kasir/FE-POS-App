@@ -32,6 +32,7 @@ import { normalizePayload } from "@/lib/payload-normalizer";
 import { getAllCategoryActive } from "@/services/category";
 import { getAllTaxConfig } from "@/services/tax-config";
 import { getBomByProduct, getBomCosting } from "@/services/bom";
+import { useModuleOn } from "@/state/modules";
 
 import { getProductPriceByStore, updateProductPriceByStore } from "@/services/price-store";
 import { checkStockOpnameExists } from "@/services/stock";
@@ -91,6 +92,8 @@ const EditProduct = () => {
   const [modalMessage, setModalMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // APP-3: without the Produksi module the BOM pages are closed.
+  const productionOn = useModuleOn("production");
   const [currentStep, setCurrentStep] = useState(1);
   const [storePrices, setStorePrices] = useState([]);
   const [savedStorePriceMap, setSavedStorePriceMap] = useState({});
@@ -124,9 +127,10 @@ const EditProduct = () => {
   const { data: bomData } = useQuery(
     ["bom-for-product", product.id],
     () => getBomByProduct(product.id),
-    { enabled: !!product.id }
+    { enabled: !!product.id && productionOn }
   );
   const existingBom = bomData?.data || null;
+  const showRecipe = composition.length > 0 && (existingBom || !productionOn);
 
   // Live recipe HPP per outlet (BRD Harga Modal/HPP): the margin and food
   // cost on this form use the same HPP the sale snapshots.
@@ -864,58 +868,64 @@ const EditProduct = () => {
                   optionalOpen={optionalOpen}
                   onOptionalOpenChange={setOptionalOpen}
                   recipeCard={
-                    <div className="bg-card rounded-xl shadow-sm border border-border p-6">
-                      <div className="flex items-center justify-between gap-2 pb-4 border-b border-border mb-5">
-                        <div className="flex items-center gap-2">
-                          <Package size={18} className="text-primary" />
-                          <h3 className="text-base font-semibold text-foreground">
-                            {t("page.product.form.composition")}
-                          </h3>
+                    (productionOn || showRecipe) && (
+                      <div className="bg-card rounded-xl shadow-sm border border-border p-6">
+                        <div className="flex items-center justify-between gap-2 pb-4 border-b border-border mb-5">
+                          <div className="flex items-center gap-2">
+                            <Package size={18} className="text-primary" />
+                            <h3 className="text-base font-semibold text-foreground">
+                              {t("page.product.form.composition")}
+                            </h3>
+                          </div>
+                          {productionOn && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="gap-1.5 shrink-0"
+                              onClick={() =>
+                                navigate(
+                                  existingBom
+                                    ? `/bom/detail?id=${existingBom.id}`
+                                    : `/bom/add?productId=${product.id}`
+                                )
+                              }>
+                              <Layers size={14} />
+                              {existingBom
+                                ? t("page.product.form.manageBom")
+                                : t("page.product.form.createBom")}
+                            </Button>
+                          )}
                         </div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="gap-1.5 shrink-0"
-                          onClick={() =>
-                            navigate(
-                              existingBom
-                                ? `/bom/detail?id=${existingBom.id}`
-                                : `/bom/add?productId=${product.id}`
-                            )
-                          }>
-                          <Layers size={14} />
-                          {existingBom
-                            ? t("page.product.form.manageBom")
-                            : t("page.product.form.createBom")}
-                        </Button>
-                      </div>
-                      {/* BA finding #3: the recipe is owned by the BOM (single source)
+                        {/* BA finding #3: the recipe is owned by the BOM (single source)
                         and shown here read-only; it is changed on the BOM page. */}
-                      {existingBom && composition.length > 0 ? (
-                        <>
-                          <p className="text-xs text-muted-foreground -mt-2 mb-3">
-                            {t("page.product.form.recipeFromBom")}
+                        {showRecipe ? (
+                          <>
+                            {productionOn && (
+                              <p className="text-xs text-muted-foreground -mt-2 mb-3">
+                                {t("page.product.form.recipeFromBom")}
+                              </p>
+                            )}
+                            <ul className="divide-y divide-border rounded-lg border border-border">
+                              {composition.map((c, i) => (
+                                <li
+                                  key={c.ingredientId ?? c.id ?? i}
+                                  className="flex items-center justify-between px-4 py-2.5 text-sm">
+                                  <span className="text-foreground">{c.name}</span>
+                                  <span className="font-mono text-muted-foreground">
+                                    {formatQty(c.qty, c.unit)}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </>
+                        ) : (
+                          <p className="text-sm text-muted-foreground">
+                            {t("page.product.form.noBomYet")}
                           </p>
-                          <ul className="divide-y divide-border rounded-lg border border-border">
-                            {composition.map((c, i) => (
-                              <li
-                                key={c.ingredientId ?? c.id ?? i}
-                                className="flex items-center justify-between px-4 py-2.5 text-sm">
-                                <span className="text-foreground">{c.name}</span>
-                                <span className="font-mono text-muted-foreground">
-                                  {formatQty(c.qty, c.unit)}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        </>
-                      ) : (
-                        <p className="text-sm text-muted-foreground">
-                          {t("page.product.form.noBomYet")}
-                        </p>
-                      )}
-                    </div>
+                        )}
+                      </div>
+                    )
                   }
                 />
               )}

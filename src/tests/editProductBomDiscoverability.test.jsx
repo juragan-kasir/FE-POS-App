@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "react-query";
 import EditProduct from "../page/product/EditProduct";
 import { getProductById } from "../services/product";
 import { getBomByProduct } from "../services/bom";
+import { useModulesStore } from "../state/modules";
 
 class ResizeObserverStub {
   observe() {}
@@ -198,5 +199,40 @@ describe("EditProduct — BOM discoverability from the Komposisi section", () =>
     expect(screen.getByText("5 butir")).toBeInTheDocument();
     expect(screen.getByText("1 porsi")).toBeInTheDocument();
     expect(screen.getByText("page.product.form.recipeFromBom")).toBeInTheDocument();
+  });
+});
+
+// APP-3: the BOM page is closed while the Produksi module is off.
+describe("EditProduct — Produksi module off", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    useModulesStore.setState({ modules: ["inventory"] });
+    getBomByProduct.mockResolvedValue(null);
+  });
+  afterEach(() => useModulesStore.setState({ modules: null }));
+
+  test("no recipe: no recipe card and no BOM button", async () => {
+    getProductById.mockResolvedValue({ data: seededProduct });
+    renderPage();
+
+    await screen.findByDisplayValue("Kopi");
+    expect(getBomByProduct).not.toHaveBeenCalled();
+    expect(screen.queryByText("page.product.form.composition")).not.toBeInTheDocument();
+    expect(screen.queryByText("page.product.form.createBom")).not.toBeInTheDocument();
+  });
+
+  test("a saved recipe stays readable, without the BOM button", async () => {
+    getProductById.mockResolvedValue({
+      data: {
+        ...seededProduct,
+        composition: [{ ingredientId: 7, name: "Bakso Halus", qty: 5, unit: "butir" }]
+      }
+    });
+    renderPage();
+
+    expect(await screen.findByText("Bakso Halus")).toBeInTheDocument();
+    expect(screen.queryByText("page.product.form.manageBom")).not.toBeInTheDocument();
+    expect(screen.queryByText("page.product.form.createBom")).not.toBeInTheDocument();
+    expect(screen.queryByText("page.product.form.recipeFromBom")).not.toBeInTheDocument();
   });
 });

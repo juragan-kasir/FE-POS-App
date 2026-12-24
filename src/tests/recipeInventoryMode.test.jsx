@@ -8,6 +8,7 @@ import ProductDetailModal from "../page/cashier/components/ProductDetailModal";
 import InventoryModeField from "../page/product/InventoryModeField";
 import { INVENTORY_MODES, usesProductStock } from "../lib/inventory-mode";
 import { orderList } from "../state/order-list";
+import { useModulesStore } from "../state/modules";
 
 // Per-recipe stock (e.g. bakso: stock kept per ingredient type, every sale
 // deducts what the menu's recipe uses). A make_to_order menu is limited by its
@@ -154,5 +155,28 @@ describe("InventoryModeField", () => {
     const hybrid = screen.getAllByRole("radio").find((r) => r.getAttribute("value") === "hybrid");
     expect(hybrid).toBeChecked();
     expect(screen.getByText("page.product.form.inventoryMode.hybridRetired")).toBeInTheDocument();
+  });
+
+  // APP-3: the BOM page is closed while the Produksi module is off.
+  describe("Produksi module off", () => {
+    beforeEach(() => useModulesStore.setState({ modules: ["inventory"] }));
+    afterEach(() => useModulesStore.setState({ modules: null }));
+    const values = () => screen.getAllByRole("radio").map((r) => r.getAttribute("value"));
+
+    test("the recipe mode is not offered", () => {
+      renderField({ value: "stocked" });
+      expect(values()).toEqual(["stocked", "inventory_item"]);
+    });
+
+    test("a product that already uses it keeps its mode, without a link to the BOM page", () => {
+      renderField({ value: "make_to_order", savedMode: "make_to_order", productId: 12 });
+      expect(values()).toEqual(["stocked", "make_to_order", "inventory_item"]);
+      expect(
+        screen.getAllByRole("radio").find((r) => r.getAttribute("value") === "make_to_order")
+      ).toBeChecked();
+      expect(
+        screen.queryByText("page.product.form.inventoryMode.recipeLink")
+      ).not.toBeInTheDocument();
+    });
   });
 });
