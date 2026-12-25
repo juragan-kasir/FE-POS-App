@@ -1,11 +1,13 @@
 import { create } from "zustand";
 import { MODULE_MENUS, isModuleOn } from "@/lib/modules";
 import { readRememberedUser } from "@/lib/remembered-session";
+import { restoreTabSession } from "@/lib/tab-session";
 
 // Modul usaha yang menyala (DR-34). Awalnya dari jawaban login supaya layar
 // pertama langsung benar, lalu disegarkan dari /auth/context (useModules).
 const fromLogin = () => {
   try {
+    restoreTabSession();
     const user = JSON.parse(sessionStorage.getItem("user")) || readRememberedUser();
     return Array.isArray(user?.modules) ? user.modules : null;
   } catch {

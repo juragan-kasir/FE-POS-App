@@ -1,6 +1,7 @@
 import { getToken } from "@/utils/cookies";
 import { isRememberMeEnabled, readRememberedUser, rememberSession } from "@/lib/remembered-session";
 import { sessionCookieOptions } from "@/lib/session-cookie";
+import { shareTabSession } from "@/lib/tab-session";
 
 const readSessionUser = () => {
   try {
@@ -21,7 +22,10 @@ export const adoptFirstOutlet = ({ user, store, storeName, setCookie }) => {
   setCookie("activeStoreName", storeName, options);
 
   const session = readSessionUser();
-  if (session) sessionStorage.setItem("user", JSON.stringify({ ...session, ...patch }));
+  if (session) {
+    sessionStorage.setItem("user", JSON.stringify({ ...session, ...patch }));
+    shareTabSession({ ...session, ...patch });
+  }
   const remembered = readRememberedUser();
   if (remembered) rememberSession({ ...remembered, ...patch });
 };
