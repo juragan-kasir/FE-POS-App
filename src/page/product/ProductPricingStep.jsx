@@ -25,6 +25,8 @@ const ProductPricingStep = ({
   inventoryLinkNote,
   costing,
   costingStore,
+  draftCosting,
+  editRecipe,
   children
 }) => {
   const { t } = useTranslation();
@@ -43,6 +45,7 @@ const ProductPricingStep = ({
           <InventoryModeField
             productId={productId}
             savedMode={savedMode}
+            hasRecipe={!!draftCosting || (costing?.recipes || []).length > 0}
             value={form.watch("inventoryMode")}
             onChange={(mode) => form.setValue("inventoryMode", mode, { shouldDirty: true })}
           />
@@ -67,6 +70,8 @@ const ProductPricingStep = ({
             costing={costing}
             storeId={costingStore}
             linkedCost={linkedCost}
+            draftCosting={draftCosting}
+            editRecipe={editRecipe}
           />
           {!linksItem && (
             <>
@@ -199,6 +204,8 @@ ProductPricingStep.propTypes = {
   inventoryLinkNote: PropTypes.node,
   costing: PropTypes.any,
   costingStore: PropTypes.any,
+  draftCosting: PropTypes.object,
+  editRecipe: PropTypes.node,
   children: PropTypes.node
 };
 

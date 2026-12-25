@@ -21,6 +21,7 @@ import NoStore from "@/components/ui/NoStore";
 import { formatQuantity } from "@/utils/quantity";
 import PageHeader from "@/components/ui/PageHeader";
 import { useLocations } from "@/queries/useLocations";
+import { recipeUnitLabel } from "@/lib/recipe-unit";
 import { HppStatusBadge } from "@/components/organism/RecipeHppSummary";
 import { formatUnitCost } from "@/lib/format";
 
@@ -148,12 +149,17 @@ const BomList = () => {
       render: (item) => (
         <div className="space-y-1">
           <span className="font-mono text-sm block">
-            {item.costing?.hppPerPortion == null ? "-" : formatUnitCost(item.costing.hppPerPortion)}
+            {item.costing?.hppPerPortion == null
+              ? "-"
+              : `${formatUnitCost(item.costing.hppPerPortion)} / ${recipeUnitLabel(item.productData?.unit, t)}`}
           </span>
           <HppStatusBadge status={item.costing?.status} />
           {Number(item.totalQty) > 1 && (
             <span className="text-xs text-muted-foreground block">
-              {t("page.bom.list.table.yield", { portions: item.totalQty })}
+              {t("page.bom.list.table.yield", {
+                portions: formatQuantity(item.totalQty),
+                unit: recipeUnitLabel(item.productData?.unit, t, { many: true })
+              })}
             </span>
           )}
         </div>

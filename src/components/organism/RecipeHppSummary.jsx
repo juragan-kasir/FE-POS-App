@@ -2,6 +2,8 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle } from "lucide-react";
 import { formatUnitCost } from "@/lib/format";
+import { largerUnit, recipeUnitLabel } from "@/lib/recipe-unit";
+import { formatQuantity } from "@/utils/quantity";
 
 const formatRp = (value) => (value == null ? "-" : formatUnitCost(value));
 const formatPercent = (value) =>
@@ -31,8 +33,17 @@ export const HppStatusBadge = ({ status }) => {
 // HPP of one outlet recipe (GET /bom/costing row, or the AddBom preview):
 // status, HPP per portion, food cost, margin and gross profit — all from the
 // same HPP — plus what is missing for the HPP to be computed automatically.
-// `compact` keeps the figures 2 × 2 for a narrow column.
-const RecipeHppSummary = ({ costing, storeName, className = "", compact = false }) => {
+// `compact` keeps the figures 2 × 2 for a narrow column. `unit` is what the
+// product is sold in (HPP / ml); `showLines` lists the ingredients with what
+// each one costs in the recipe.
+const RecipeHppSummary = ({
+  costing,
+  storeName,
+  className = "",
+  compact = false,
+  unit = null,
+  showLines = false
+}) => {
   const { t } = useTranslation();
   if (!costing) return null;
   const {
@@ -45,6 +56,10 @@ const RecipeHppSummary = ({ costing, storeName, className = "", compact = false 
     grossProfit
   } = costing;
   const missing = costing.missingCost || [];
+  const lines = showLines ? costing.lines || [] : [];
+  const soldUnit = recipeUnitLabel(unit, t);
+  // Rp 2,5 per ml says little; the same HPP per liter does.
+  const larger = hppPerPortion == null ? null : largerUnit(unit);
   const cells = [
     { key: "hppPerPortion", value: formatRp(hppPerPortion) },
     { key: "foodCost", value: formatPercent(foodCostPercent) },
@@ -62,18 +77,61 @@ const RecipeHppSummary = ({ costing, storeName, className = "", compact = false 
       <div className={`grid grid-cols-2 gap-2 ${compact ? "" : "sm:grid-cols-4"}`}>
         {cells.map((cell) => (
           <div key={cell.key} className="p-3 rounded-lg bg-muted/20 border border-border/40">
-            <p className="text-xs text-muted-foreground">{t(`page.recipeHpp.${cell.key}`)}</p>
+            <p className="text-xs text-muted-foreground">
+              {t(`page.recipeHpp.${cell.key}`, { unit: soldUnit })}
+            </p>
             <p className="font-semibold text-sm mt-0.5" data-testid={`recipe-hpp-${cell.key}`}>
               {cell.value}
             </p>
           </div>
         ))}
       </div>
+      {larger && (
+        <p className="text-sm text-foreground" data-testid="recipe-hpp-larger-unit">
+          {t(
+            grossProfit == null ? "page.recipeHpp.perLargerUnit" : "page.recipeHpp.perLargerProfit",
+            {
+              unit: larger.unit,
+              hpp: formatRp(hppPerPortion * larger.factor),
+              profit: formatRp((grossProfit || 0) * larger.factor)
+            }
+          )}
+        </p>
+      )}
+      {lines.length > 0 && (
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold text-muted-foreground">
+            {t("page.recipeHpp.ingredients")}
+          </p>
+          <ul
+            className="divide-y divide-border rounded-lg border border-border bg-card"
+            data-testid="recipe-cost-lines">
+            {lines.map((line, i) => (
+              <li
+                key={`${line.ingredientId}-${i}`}
+                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 px-3 py-2 text-sm">
+                <span className="text-foreground">
+                  {line.name || `#${line.ingredientId}`}
+                  <span className="ml-2 text-xs text-muted-foreground">
+                    {formatQuantity(line.qty)} {line.unit}
+                    {line.unitCost != null && ` × ${formatRp(line.unitCost)} / ${line.unit}`}
+                  </span>
+                </span>
+                <span
+                  className={line.cost == null ? "text-xs text-amber-700 dark:text-amber-400" : ""}>
+                  {line.cost == null ? t("page.recipeHpp.noPrice") : formatRp(line.cost)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {recipeTotalCost != null && (
         <p className="text-xs text-muted-foreground">
           {t("page.recipeHpp.recipeTotal", {
             total: formatRp(recipeTotalCost),
-            portions: yieldQty || 1
+            portions: formatQuantity(yieldQty || 1),
+            unit: recipeUnitLabel(unit, t, { many: Number(yieldQty) > 1 })
           })}
         </p>
       )}

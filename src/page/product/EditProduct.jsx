@@ -311,6 +311,9 @@ const EditProduct = () => {
     if (hydratedRef.current) storesTouchedRef.current = true;
   };
   const prevStoreRef = useRef("");
+  // Set while the store of the loaded product is not in state yet: that
+  // change is the load, not the user picking another store.
+  const storeHydratingRef = useRef(false);
   const appliedInitialCategoryRef = useRef(false);
 
   useEffect(() => {
@@ -382,6 +385,7 @@ const EditProduct = () => {
         }
       }
       prevStoreRef.current = String(hydratedFirstStore);
+      storeHydratingRef.current = String(productStore) !== String(hydratedFirstStore);
       hydratedRef.current = true;
       appliedInitialCategoryRef.current = false;
     }
@@ -406,10 +410,14 @@ const EditProduct = () => {
 
   useEffect(() => {
     if (!hydratedRef.current) return;
-    if (prevStoreRef.current !== productStore) {
-      form.setValue("category", "");
-      prevStoreRef.current = productStore;
+    const current = String(productStore);
+    if (prevStoreRef.current === current) {
+      storeHydratingRef.current = false;
+      return;
     }
+    if (storeHydratingRef.current) return;
+    form.setValue("category", "");
+    prevStoreRef.current = current;
   }, [productStore, form]);
 
   useEffect(() => {
@@ -959,7 +967,19 @@ const EditProduct = () => {
                     )
                   }
                   costing={bomCosting}
-                  costingStore={costingStore}>
+                  costingStore={costingStore}
+                  editRecipe={
+                    productionOn && existingBom ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5"
+                        onClick={() => navigate(`/bom/add?id=${existingBom.id}`)}>
+                        <Layers size={14} /> {t("page.recipeHpp.editRecipe")}
+                      </Button>
+                    ) : null
+                  }>
                   {/* Harga per Toko */}
                   {isSuperAdmin && (
                     <div className="bg-card rounded-xl shadow-sm border border-border p-6">

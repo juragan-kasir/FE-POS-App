@@ -4,6 +4,7 @@ import { FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/for
 import { Input } from "@/components/ui/input";
 import RecipeHppSummary from "@/components/organism/RecipeHppSummary";
 import { costRatios, effectiveHpp, pickRecipeCosting } from "@/lib/recipe-costing";
+import { isPortionUnit } from "@/lib/recipe-unit";
 import { isInventoryItemMode } from "@/lib/inventory-mode";
 
 const rupiahInputProps = (field) => ({
@@ -39,7 +40,16 @@ const Chip = ({ className, children }) => (
 // product not saved yet); `storeId` picks the outlet recipe to show.
 // A finished good linked to an inventory item (BRD FR-02) has no cost of its
 // own: `linkedCost` is the item's cost of one sold unit, shown read-only.
-const ProductPriceCostFields = ({ form, costing = null, storeId = null, linkedCost = null }) => {
+// `draftCosting` is the live HPP of the recipe typed on Tambah Produk;
+// `editRecipe` opens the saved one.
+const ProductPriceCostFields = ({
+  form,
+  costing = null,
+  storeId = null,
+  linkedCost = null,
+  draftCosting = null,
+  editRecipe = null
+}) => {
   const { t } = useTranslation();
   const inventoryMode = form.watch("inventoryMode") || "stocked";
   const linked = isInventoryItemMode(inventoryMode);
@@ -47,7 +57,8 @@ const ProductPriceCostFields = ({ form, costing = null, storeId = null, linkedCo
   const price = form.watch("price");
   const costPrice = form.watch("costPrice");
   const recipes = costing?.recipes || [];
-  const recipe = pickRecipeCosting(costing, storeId);
+  const unit = form.watch("unit");
+  const recipe = pickRecipeCosting(costing, storeId) || draftCosting;
   const { hpp, status } = linked
     ? { hpp: linkedCost, status: linkedCost != null ? "auto" : "unavailable" }
     : effectiveHpp({ inventoryMode, costPrice, recipe });
@@ -56,7 +67,11 @@ const ProductPriceCostFields = ({ form, costing = null, storeId = null, linkedCo
   // The live summary for the recipe shown, re-derived from the form's
   // current price and estimate so it moves with what is being typed.
   const liveRecipe = (row) => {
-    const rowHpp = effectiveHpp({ inventoryMode, costPrice, recipe: row });
+    const rowHpp = effectiveHpp({
+      inventoryMode: usesRecipe ? inventoryMode : "make_to_order",
+      costPrice: usesRecipe ? costPrice : null,
+      recipe: row
+    });
     return {
       ...row,
       status: rowHpp.status,
@@ -73,7 +88,8 @@ const ProductPriceCostFields = ({ form, costing = null, storeId = null, linkedCo
         render={({ field }) => (
           <FormItem>
             <FormLabel>
-              {t("page.product.form.price")} <span className="text-destructive">*</span>
+              {t("page.product.form.price")}
+              {!isPortionUnit(unit) && ` / ${unit}`} <span className="text-destructive">*</span>
             </FormLabel>
             <div className="relative">
               <RupiahPrefix />
@@ -160,25 +176,33 @@ const ProductPriceCostFields = ({ form, costing = null, storeId = null, linkedCo
           )}
         />
       )}
-      {usesRecipe && (
+      {/* The recipe stays visible in "Stok produk jadi" too: its HPP is what the
+          Harga Modal above can be checked against. */}
+      {!linked && (usesRecipe || recipe || recipes.length > 0) && (
         <div className="md:col-span-2 p-4 rounded-lg border border-border bg-muted/10 space-y-4">
-          {!costing && (
+          {!costing && !recipe && (
             <p className="text-sm text-muted-foreground">{t("page.recipeHpp.afterSave")}</p>
           )}
           {costing && recipes.length === 0 && (
             <p className="text-sm text-muted-foreground">{t("page.recipeHpp.noRecipe")}</p>
           )}
           {recipe ? (
-            <RecipeHppSummary costing={liveRecipe(recipe)} />
+            <RecipeHppSummary costing={liveRecipe(recipe)} unit={unit} showLines />
           ) : (
             recipes.map((row) => (
               <RecipeHppSummary
                 key={row.bomId}
                 costing={liveRecipe(row)}
                 storeName={row.storeName}
+                unit={unit}
+                showLines
               />
             ))
           )}
+          {!usesRecipe && recipe && (
+            <p className="text-xs text-muted-foreground">{t("page.recipeHpp.stockedNote")}</p>
+          )}
+          {editRecipe}
         </div>
       )}
     </>

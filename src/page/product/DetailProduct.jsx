@@ -819,6 +819,7 @@ const DetailProduct = () => {
                       key={row.bomId}
                       className="mt-4"
                       costing={row}
+                      unit={product?.unit}
                       storeName={recipes.length > 1 ? row.storeName : null}
                     />
                   ))}

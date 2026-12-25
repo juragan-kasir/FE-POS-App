@@ -37,6 +37,23 @@ export const costRatios = (hpp, price) => {
   };
 };
 
+// Each ingredient of a recipe with what it costs in it (mirrors BE
+// recipeCostLines); a line without a purchase price has a null cost.
+export const recipeCostLines = (lines, ingredientById) =>
+  lines.map((line) => {
+    const ingredient = ingredientById.get(Number(line.ingredientId));
+    const baseCost = ingredientBaseUnitCost(ingredient);
+    const known = baseCost > 0;
+    return {
+      ingredientId: Number(line.ingredientId),
+      name: ingredient?.name ?? null,
+      qty: Number(line.qty),
+      unit: ingredient?.baseUnit || ingredient?.unit || "pcs",
+      unitCost: known ? roundCost(baseCost) : null,
+      cost: known ? roundCost(baseCost * Number(line.qty)) : null
+    };
+  });
+
 export const recipeCosting = ({
   lines = [],
   ingredientById = new Map(),
@@ -73,7 +90,8 @@ export const recipeCosting = ({
     recipeTotalCost: missingCost.length === 0 && lines.length > 0 ? roundCost(recipeCost) : null,
     hppPerPortion,
     ...costRatios(hppPerPortion, price),
-    missingCost
+    missingCost,
+    lines: recipeCostLines(lines, ingredientById)
   };
 };
 
