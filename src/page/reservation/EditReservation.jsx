@@ -11,6 +11,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import UserGuide from "@/components/organism/UserGuide";
 import { useTranslation } from "react-i18next";
 import { getReservations, updateReservation, getAvailableTables } from "@/services/reservation";
+import { getTablesByStore } from "@/services/table";
 import { getLocationDetail } from "@/services/location";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,24 +37,12 @@ import {
 import { Card } from "@/components/ui/card";
 import { Loading } from "@/components/ui/loading";
 import Modal from "@/components/organism/modal";
+import { useReservationTimes } from "./useReservationTimes";
 import MissingFieldsModal from "@/components/organism/MissingFieldsModal";
 import { getMissingFields } from "@/lib/validation";
 import AbortController from "@/components/organism/abort-controller";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { useFormExit } from "@/hooks/useLeaveGuard";
-
-const DAY_NAMES = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-
-function generateTimeSlots(open, close) {
-  const [oh, om] = open.split(":").map(Number);
-  const [ch, cm] = close.split(":").map(Number);
-  const start = oh * 60 + om,
-    end = ch * 60 + cm;
-  const slots = [];
-  for (let m = start; m <= end; m += 30)
-    slots.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
-  return slots;
-}
 
 const EditReservation = () => {
   const { t } = useTranslation();
@@ -159,51 +148,35 @@ const EditReservation = () => {
     }
   }, [reservation]);
 
-  const reservationDateWatch = form.watch("reservationDate");
-  const startTimeWatch = form.watch("startTime");
-  const endTimeWatch = form.watch("endTime");
-
   const openingHours = locationDetail?.openingHours || [];
-  const offDays = openingHours
-    .filter((oh) => !oh.open && !oh.close)
-    .map((oh) => DAY_NAMES.indexOf(oh.day));
-  const isOffDay = reservationDateWatch ? offDays.includes(reservationDateWatch.getDay()) : false;
-  const dayName = reservationDateWatch ? DAY_NAMES[reservationDateWatch.getDay()] : null;
-  const dayHours = openingHours.find((oh) => oh.day === dayName);
-  const timeSlots = isOffDay
-    ? []
-    : dayHours?.open && dayHours?.close
-      ? generateTimeSlots(dayHours.open, dayHours.close)
-      : null;
+  const { offDays, startSlots, endSlots, isNextDay } = useReservationTimes(form, openingHours);
   const detailLoading = !!reservation?.store && !locationDetail;
-
-  useEffect(() => {
-    if (isOffDay && (startTimeWatch || endTimeWatch)) {
-      form.setValue("startTime", "");
-      form.setValue("endTime", "");
-    }
-  }, [isOffDay]);
-
-  useEffect(() => {
-    if (reservationDateWatch && dayHours?.open && dayHours?.close) {
-      const valid = generateTimeSlots(dayHours.open, dayHours.close);
-      if (startTimeWatch && !valid.includes(startTimeWatch)) form.setValue("startTime", "");
-      if (endTimeWatch && !valid.includes(endTimeWatch)) form.setValue("endTime", "");
-    }
-  }, [locationDetail, reservationDateWatch]);
 
   const loadAvailableTables = async () => {
     try {
       const res = await getAvailableTables({
-        date: form.getValues("reservationDate"),
+        date: format(form.getValues("reservationDate"), "yyyy-MM-dd"),
         startTime: form.getValues("startTime"),
-        store: locationDetail?.id || undefined
+        endTime: form.getValues("endTime"),
+        store: reservation.store
       });
       setAvailableTables(res.data || []);
     } catch (e) {
       setAvailableTables([]);
     }
   };
+
+  // The search lists free tables only, so the table this reservation already
+  // holds is added: without it the field looked empty.
+  const { data: storeTables } = useQuery(
+    ["reservation-tables", reservation?.store],
+    () => getTablesByStore({ location: reservation.store }),
+    { enabled: !!reservation?.tableId }
+  );
+  const ownTable = (storeTables?.data || []).find((table) => table.id === reservation?.tableId);
+  const tableOptions = ownTable
+    ? [ownTable, ...availableTables.filter((table) => table.id !== ownTable.id)]
+    : availableTables;
 
   const updateMutation = useMutation(updateReservation, {
     onSuccess: () => {
@@ -220,14 +193,14 @@ const EditReservation = () => {
     updateMutation.mutate({
       id,
       customerName: values.customerName,
-      customerPhone: values.customerPhone || null,
-      customerEmail: values.customerEmail || null,
+      customerPhone: values.customerPhone || "",
+      customerEmail: values.customerEmail || "",
       guestCount: Number(values.guestCount),
       reservationDate: values.reservationDate ? format(values.reservationDate, "yyyy-MM-dd") : "",
       startTime: values.startTime,
       endTime: values.endTime || null,
       tableId: values.tableId && values.tableId !== "none" ? Number(values.tableId) : null,
-      notes: values.notes || null,
+      notes: values.notes || "",
       status: values.status || "pending"
     });
   };
@@ -314,7 +287,7 @@ const EditReservation = () => {
                     </FormLabel>
                     <TimePicker
                       {...field}
-                      slots={timeSlots}
+                      slots={startSlots}
                       disabled={detailLoading}
                       placeholder={t("page.reservation.edit.form.startTimePlaceholder")}
                     />
@@ -330,10 +303,15 @@ const EditReservation = () => {
                     <FormLabel>{t("page.reservation.edit.form.endTime")}</FormLabel>
                     <TimePicker
                       {...field}
-                      slots={timeSlots}
+                      slots={endSlots}
                       disabled={detailLoading}
                       placeholder={t("page.reservation.edit.form.endTimePlaceholder")}
                     />
+                    {isNextDay && (
+                      <p className="text-xs text-muted-foreground">
+                        {t("page.reservation.endsNextDay")}
+                      </p>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
@@ -451,7 +429,7 @@ const EditReservation = () => {
                         <SelectItem value="none">
                           {t("page.reservation.edit.form.noTable")}
                         </SelectItem>
-                        {availableTables.map((table) => (
+                        {tableOptions.map((table) => (
                           <SelectItem key={table.id} value={String(table.id)}>
                             {table.name} {t("page.reservation.ui.cap")} {table.capacity})
                           </SelectItem>
