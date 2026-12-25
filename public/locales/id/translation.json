@@ -10560,5 +10560,7 @@
   "page.product.form.recipeDraft.failed": "Produk tersimpan, tapi resepnya belum",
   "page.ingredient.form.stockUnitHint": "{{qty}} {{base}} = {{converted}} {{unit}}. Isi dalam {{base}} (1 {{unit}} = {{factor}} {{base}}).",
   "page.bom.add.form.yieldHintStart": "Total hasil jadi dari bahan di bawah. Contoh: 1 kg jahe jadi 10 liter.",
-  "page.ingredient.form.stockEquals": "{{qty}} {{base}} = {{converted}} {{unit}}"
+  "page.ingredient.form.stockEquals": "{{qty}} {{base}} = {{converted}} {{unit}}",
+  "page.purchaseOrder.add.conversionResult": "{{qty}} {{unit}} = {{total}} {{base}} masuk stok",
+  "page.purchaseOrder.add.conversionAsk": "Bahan ini dihitung per {{base}}. Isi: 1 {{unit}} = berapa {{base}}?"
 }

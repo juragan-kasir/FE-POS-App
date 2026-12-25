@@ -13,6 +13,34 @@ export const EMPTY_ITEM = {
   conversionToBase: 1
 };
 
+const sameText = (a, b) =>
+  String(a || "")
+    .trim()
+    .toLowerCase() ===
+  String(b || "")
+    .trim()
+    .toLowerCase();
+
+export const findIngredient = (ingredients, item) =>
+  item?.product
+    ? undefined
+    : (ingredients || []).find(
+        (ing) =>
+          (item?.ingredient && Number(ing.id) === Number(item.ingredient)) ||
+          (item?.name && sameText(ing.name, item.name))
+      );
+
+export const stockUnitOf = (ingredient) => ingredient?.baseUnit || ingredient?.unit || "pcs";
+
+// How many stock units one purchase unit holds, as set on the ingredient
+// (1 pack of bread = 10 slices). Null when the ingredient does not know the unit.
+export const unitConversion = (ingredient, unit) => {
+  if (!ingredient) return null;
+  if (sameText(unit, ingredient.unit)) return Number(ingredient.conversionFactor) || 1;
+  if (sameText(unit, stockUnitOf(ingredient))) return 1;
+  return null;
+};
+
 export const emptyGroup = () => ({ supplier: null, items: [{ ...EMPTY_ITEM }] });
 
 export const UNIT_OPTIONS = [
