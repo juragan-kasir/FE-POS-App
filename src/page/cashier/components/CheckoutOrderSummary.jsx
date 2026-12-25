@@ -73,10 +73,20 @@ const CheckoutOrderSummary = ({
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">
             {t("page.cashier.tax")}
-            {quote ? ` (${Math.round(Number(quote.taxRate) || 0)}%)` : ""}
+            {quote ? ` (${formatQuantity(quote.taxRate)}%)` : ""}
           </span>
           <span className="font-medium tabular-nums">{quote ? formatRupiah(taxAmount) : "…"}</span>
         </div>
+        {Number(quote?.serviceChargeAmount) > 0 && (
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">
+              {t("page.cashier.serviceCharge")} ({formatQuantity(quote.serviceChargeRate)}%)
+            </span>
+            <span className="font-medium tabular-nums">
+              {formatRupiah(quote.serviceChargeAmount)}
+            </span>
+          </div>
+        )}
         {orderDiscount > 0 && (
           <div className="flex items-center justify-between text-sm">
             <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">

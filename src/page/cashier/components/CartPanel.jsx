@@ -327,6 +327,8 @@ const CartPanel = ({
   subtotal,
   taxRate,
   taxAmount,
+  serviceChargeRate = 0,
+  serviceChargeAmount = 0,
   taxUnavailable = false,
   onRetryTax,
   onIncrement,
@@ -512,9 +514,19 @@ const CartPanel = ({
                 {taxRate > 0 && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">
-                      {t("page.cashier.tax")} ({Math.round(taxRate * 100)}%)
+                      {t("page.cashier.tax")} ({formatQuantity(taxRate * 100)}%)
                     </span>
                     <span className="font-medium text-foreground">{formatRupiah(taxAmount)}</span>
+                  </div>
+                )}
+                {serviceChargeAmount > 0 && (
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">
+                      {t("page.cashier.serviceCharge")} ({formatQuantity(serviceChargeRate)}%)
+                    </span>
+                    <span className="font-medium text-foreground">
+                      {formatRupiah(serviceChargeAmount)}
+                    </span>
                   </div>
                 )}
                 {taxUnavailable && (
@@ -536,7 +548,9 @@ const CartPanel = ({
                     {t("page.cashier.total")}
                   </span>
                   <span className="font-bold text-foreground text-lg">
-                    {taxUnavailable ? "—" : formatRupiah(subtotal + (taxAmount || 0))}
+                    {taxUnavailable
+                      ? "—"
+                      : formatRupiah(subtotal + (taxAmount || 0) + serviceChargeAmount)}
                   </span>
                 </div>
               </div>
@@ -620,6 +634,8 @@ CartPanel.propTypes = {
   items: PropTypes.array,
   subtotal: PropTypes.number,
   taxRate: PropTypes.number,
+  serviceChargeRate: PropTypes.number,
+  serviceChargeAmount: PropTypes.number,
   taxAmount: PropTypes.number,
   taxUnavailable: PropTypes.bool,
   onRetryTax: PropTypes.func,

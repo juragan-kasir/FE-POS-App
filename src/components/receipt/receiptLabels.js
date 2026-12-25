@@ -13,6 +13,7 @@ export const receiptLabels = (t) => ({
   subtotal: t("page.invoice.subtotal"),
   discount: t("page.cashier.discount"),
   tax: t("page.cashier.tax"),
+  serviceCharge: t("page.cashier.serviceCharge"),
   redeemPoints: (points) => t("page.cashier.receipt.redeemPoints", { points }),
   totalBeforeRedeem: t("page.cashier.receipt.totalBeforeRedeem"),
   total: t("page.invoice.total"),

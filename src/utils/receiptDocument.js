@@ -1,6 +1,7 @@
 import { dateLocale } from "@/lib/locale";
 import { paymentMethodLabel, receiptPaymentLabel } from "@/utils/payment";
 import { formatQty } from "@/lib/format";
+import { isMeasuredUnit } from "@/utils/quantityPrice";
 
 // The ONE receipt design. The invoice-settings preview, the cashier's
 // on-screen receipt and the browser print all render the element built
@@ -26,6 +27,7 @@ export const DEFAULT_RECEIPT_LABELS = {
   subtotal: "Subtotal",
   discount: "Diskon",
   tax: "Pajak",
+  serviceCharge: "Service charge",
   redeemPoints: (points) => `Redeem Poin (${points} Poin)`,
   totalBeforeRedeem: "Total sebelum redeem",
   total: "TOTAL",
@@ -192,6 +194,7 @@ export const buildReceiptModel = (data = {}) => {
         .map((mod) => (typeof mod === "string" ? mod : mod?.name))
         .filter(Boolean),
       qty,
+      unit: isMeasuredUnit(item.unit) ? item.unit : "",
       price,
       total: Number(item.total ?? item.totalPrice ?? qty * price)
     };
@@ -226,13 +229,17 @@ export const buildReceiptModel = (data = {}) => {
       [labels.subtotal, formatRupiah(data.subtotal)],
       Number(data.discount) > 0 && [labels.discount, `-${formatRupiah(data.discount)}`],
       Number(data.tax) > 0 && [data.taxLabel || labels.tax, formatRupiah(data.tax)],
+      Number(data.serviceCharge) > 0 && [
+        data.serviceChargeLabel || labels.serviceCharge,
+        formatRupiah(data.serviceCharge)
+      ],
+      redeemed > 0 && [labels.totalBeforeRedeem, formatRupiah(total + redeemed)],
       redeemed > 0 && [
         typeof labels.redeemPoints === "function"
           ? labels.redeemPoints(redeemed.toLocaleString("id-ID"))
           : labels.redeemPoints,
         `-${formatRupiah(redeemed)}`
-      ],
-      redeemed > 0 && [labels.totalBeforeRedeem, formatRupiah(total + redeemed)]
+      ]
     ].filter(Boolean),
     grandTotal: [labels.total, formatRupiah(total)],
     // Only while money is still owed (partly paid / split order).
@@ -362,7 +369,10 @@ export const renderReceiptElement = (data, doc = document) => {
       block.append(el("div", `font-size:${size.small}px;`, `+ ${name}`))
     );
     block.append(
-      row(`${formatQty(item.qty)} x ${formatRupiah(item.price)}`, formatRupiah(item.total))
+      row(
+        `${formatQty(item.qty, item.unit)} x ${formatRupiah(item.price)}`,
+        formatRupiah(item.total)
+      )
     );
     items.append(block);
   });

@@ -60,7 +60,7 @@ import { getOrderById } from "@/services/order";
 import { isRegisterRequiredError } from "@/state/registerRequired";
 import { receiptPaymentLabel, findPaymentOption, paymentTypeIdPayload } from "@/utils/payment";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
-import { formatRupiah } from "@/lib/format";
+import { formatQty, formatRupiah } from "@/lib/format";
 
 const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
   const { t } = useTranslation();
@@ -226,7 +226,7 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
       return tax > 0 ? Math.round((tax / Math.max(subtotal || 1, 1)) * 100) : 0;
     }
     const r = Number(data.taxRate);
-    return r > 1 ? Math.round(r) : Math.round(r * 100);
+    return r >= 1 ? r : r * 100;
   })();
   const discount = Number(data?.discountAmount) || Number(data?.discount) || 0;
   const total = data?.total || data?.grandTotal || 0;
@@ -540,15 +540,22 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
       items: items.map((i) => ({
         name: i.nameProduct || i.name || "-",
         qty: i.count || i.qty || 0,
+        unit: i.unit,
         price: i.price || 0,
         total: i.totalPrice || i.price * (i.count || 1) || 0,
         options: i.options || (i.variantName ? [{ name: i.variantName }] : []),
         modifiers: i.modifiers || i.selectedModifiers || []
       })),
       subtotal,
-      discount,
+      // discountAmount already holds the redeemed points, which have their own
+      // row: subtract them here or the rows no longer add up to the total.
+      discount: Math.max(0, discount - Number(redeemedPoints || 0)),
       tax,
-      taxLabel: `${t("page.cashier.tax")} (${taxRatePercent}%)`,
+      taxLabel: `${t("page.cashier.tax")} (${formatQty(taxRatePercent)}%)`,
+      serviceCharge: Number(data?.serviceChargeAmount) || 0,
+      serviceChargeLabel: `${t("page.cashier.serviceCharge")}${
+        Number(data?.serviceChargeRate) > 0 ? ` (${formatQty(data.serviceChargeRate)}%)` : ""
+      }`,
       redeemedPoints,
       total,
       // A receipt recovered from an already-recorded order carries no

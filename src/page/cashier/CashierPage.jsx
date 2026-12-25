@@ -410,6 +410,10 @@ const CashierPage = () => {
   const taxRate = taxRateResolved ? Number(rawTaxRate) / 100 : null;
   const taxAmount = taxRate != null ? Math.round(subtotal * taxRate) : null;
   const taxUnavailable = !taxLoading && !taxRateResolved;
+  // Counter sales also carry the outlet's service charge; without it the cart
+  // (and the customer display) quoted less than checkout collects.
+  const serviceChargeRate = Number(customerTaxRateData?.data?.serviceChargeRate) || 0;
+  const serviceChargeAmount = Math.round((subtotal * serviceChargeRate) / 100);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -421,7 +425,9 @@ const CashierPage = () => {
           taxRate,
           taxAmount,
           taxUnavailable,
-          total: taxUnavailable ? null : subtotal + (taxAmount || 0),
+          serviceChargeRate,
+          serviceChargeAmount,
+          total: taxUnavailable ? null : subtotal + (taxAmount || 0) + serviceChargeAmount,
           tableName: selectedTable?.name || "",
           items: cartOrder.map((item) => ({
             cartKey: item.cartKey || item.id,
@@ -437,7 +443,17 @@ const CashierPage = () => {
       );
     }, 150);
     return () => clearTimeout(timer);
-  }, [cartOrder, totalItems, subtotal, taxRate, taxAmount, taxUnavailable, selectedTable]);
+  }, [
+    cartOrder,
+    totalItems,
+    subtotal,
+    taxRate,
+    taxAmount,
+    taxUnavailable,
+    serviceChargeRate,
+    serviceChargeAmount,
+    selectedTable
+  ]);
 
   const queryClient = useQueryClient();
 
@@ -942,6 +958,8 @@ const CashierPage = () => {
                   subtotal={subtotal}
                   taxRate={taxRate}
                   taxAmount={taxAmount}
+                  serviceChargeRate={serviceChargeRate}
+                  serviceChargeAmount={serviceChargeAmount}
                   taxUnavailable={taxUnavailable}
                   onRetryTax={refetchTaxRate}
                   onIncrement={orderList.getState().incrementOrder}
@@ -986,6 +1004,8 @@ const CashierPage = () => {
                 subtotal={subtotal}
                 taxRate={taxRate}
                 taxAmount={taxAmount}
+                serviceChargeRate={serviceChargeRate}
+                serviceChargeAmount={serviceChargeAmount}
                 taxUnavailable={taxUnavailable}
                 onRetryTax={refetchTaxRate}
                 onIncrement={orderList.getState().incrementOrder}

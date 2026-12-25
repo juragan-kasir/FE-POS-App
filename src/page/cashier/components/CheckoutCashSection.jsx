@@ -4,6 +4,15 @@ import { useTranslation } from "react-i18next";
 import { AlertCircle, RotateCcw } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
 
+// Highlighted only when it is the amount in the field: "Uang Pas" used to
+// look chosen while the field was still empty.
+const quickButtonClass = (selected) =>
+  `rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
+    selected
+      ? "border-primary/30 bg-primary/10 text-primary hover:bg-primary/15"
+      : "border-border/50 bg-accent/50 hover:border-border hover:bg-accent"
+  }`;
+
 const CheckoutCashSection = ({
   cashInputRef,
   cashAmount,
@@ -82,7 +91,8 @@ const CheckoutCashSection = ({
                 setCashAmount(String(total));
                 setFullPayment(false);
               }}
-              className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-primary/10 text-primary border border-primary/30 hover:bg-primary/15 transition-all">
+              aria-pressed={cashAmountNum === total}
+              className={quickButtonClass(cashAmountNum === total)}>
               {t("page.cashier.exactCash")}
             </button>
           )}
@@ -94,7 +104,8 @@ const CheckoutCashSection = ({
                 setCashAmount(String(amt));
                 setFullPayment(false);
               }}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg bg-accent/50 border border-border/50 hover:bg-accent hover:border-border transition-all">
+              aria-pressed={cashAmountNum === amt}
+              className={quickButtonClass(cashAmountNum === amt)}>
               {formatRupiah(amt)}
             </button>
           ))}
