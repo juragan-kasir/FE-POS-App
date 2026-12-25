@@ -644,7 +644,17 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
             <ReceiptText size={18} className="shrink-0 text-primary" aria-hidden="true" />
             <span className="truncate">{t("page.cashier.receipt.title")}</span>
           </DialogTitle>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 px-2.5 text-xs"
+              aria-label={t("printer.open")}
+              title={t("printer.open")}
+              onClick={() => setShowPrinter(true)}>
+              <Printer size={14} aria-hidden="true" />
+              <span className="ml-1.5 hidden sm:inline">{t("printer.open")}</span>
+            </Button>
             <div
               role="radiogroup"
               aria-label={t("page.cashier.receipt.paperSize")}
@@ -739,14 +749,6 @@ const ReceiptModal = ({ data, onClose, onNewTransaction }) => {
                 </>
               )}
             </dl>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="mt-3 w-full justify-start px-2 text-muted-foreground"
-              onClick={() => setShowPrinter(true)}>
-              <Printer size={14} aria-hidden="true" />
-              {t("printer.open")}
-            </Button>
           </section>
 
           {/* The receipt exactly as printed, zoomed to fit the column. */}

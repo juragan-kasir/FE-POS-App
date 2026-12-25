@@ -172,8 +172,8 @@ describe("CashRegisterDetail reconciliation (Batch B)", () => {
       await screen.findByText("page.cashRegister.detail.salesBreakdown", { exact: false })
     ).toBeInTheDocument();
     expect(screen.getByText("page.cashRegister.detail.salesExcluded")).toBeInTheDocument();
-    expect(screen.getByText("cash · 1x")).toBeInTheDocument();
-    expect(screen.getByText("qris · 1x")).toBeInTheDocument();
+    expect(screen.getByText("Tunai · 1x")).toBeInTheDocument();
+    expect(screen.getByText("QRIS · 1x")).toBeInTheDocument();
     expect(screen.getByText("page.cashRegister.detail.reason.UNPAID · 1x")).toBeInTheDocument();
   });
 
