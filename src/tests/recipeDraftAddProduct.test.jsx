@@ -115,7 +115,14 @@ const renderPage = () => {
 const pick = (testId, label) =>
   fireEvent.click(within(screen.getByTestId(testId)).getByText(label));
 
+// Step 2, "Dibuat sesuai pesanan (resep)": the recipe card opens under it.
+const openRecipe = async () => {
+  await fillProduct();
+  fireEvent.click(screen.getByText("page.product.form.next"));
+  fireEvent.click(await screen.findByRole("radio", { name: /inventoryMode\.make_to_order/ }));
+};
 const fillRecipe = async ({ qty = "1000", liters = "10" } = {}) => {
+  await openRecipe();
   await screen.findByTestId("recipe-draft");
   pick(`${D}.soldPer`, "page.product.form.unit.ml");
   await waitFor(() =>
@@ -160,20 +167,67 @@ describe("Tambah Produk with its recipe", () => {
     expect(within(draft).getByText("= 1 kg")).toBeInTheDocument();
   });
 
-  test("the price step lists the ingredients with their cost", async () => {
+  test("the recipe card appears only after choosing to sell by recipe", async () => {
+    renderPage();
+    await fillProduct();
+    expect(screen.queryByTestId("product-recipe-card")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("page.product.form.next"));
+    const byRecipe = await screen.findByRole("radio", { name: /inventoryMode\.make_to_order/ });
+    expect(screen.queryByTestId("product-recipe-card")).not.toBeInTheDocument();
+    fireEvent.click(byRecipe);
+    const card = screen.getByTestId("product-recipe-card");
+    // Under the choice, above the price.
+    expect(byRecipe.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      card.compareDocumentPosition(screen.getByText("page.product.form.priceSection")) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    // Its own stock is not asked for.
+    expect(screen.queryByText("page.product.form.stock")).not.toBeInTheDocument();
+  });
+
+  test("the HPP fills in by itself from the recipe, no estimate is asked", async () => {
+    renderPage();
+    await openRecipe();
+    expect(screen.getByTestId("recipe-auto-hpp")).toHaveValue("");
+    expect(screen.getByText("page.recipeHpp.waitingRecipe")).toBeInTheDocument();
+    pick(`${D}.soldPer`, "page.product.form.unit.ml");
+    await waitFor(() =>
+      expect(
+        within(screen.getByTestId("page.bom.add.form.selectIngredient")).getByText("Jahe")
+      ).toBeInTheDocument()
+    );
+    pick("page.bom.add.form.selectIngredient", "Jahe");
+    // Amount still empty: the recipe is unfinished, not without a price.
+    expect(screen.queryByText("page.recipeHpp.estimateLabel")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("page.bom.add.table.qty"), {
+      target: { value: "1000" }
+    });
+    fireEvent.change(screen.getByLabelText("page.bom.add.form.yield"), { target: { value: "10" } });
+    expect(screen.getByTestId("recipe-auto-hpp")).toHaveValue("2,5");
+    expect(screen.getByTestId("recipe-auto-hpp")).toHaveAttribute("readonly");
+    expect(screen.queryByText("page.recipeHpp.estimateLabel")).not.toBeInTheDocument();
+  });
+
+  test("an ingredient without a purchase price asks for an estimate", async () => {
+    getAllIngredients.mockResolvedValue({ data: [{ ...ginger, costPrice: 0 }] });
     renderPage();
     await fillRecipe();
-    await fillProduct();
-    fireEvent.click(screen.getByText("page.product.form.next"));
-    const lines = await screen.findByTestId("recipe-cost-lines");
-    expect(lines).toHaveTextContent("Jahe");
-    expect(lines).toHaveTextContent("1.000 gram");
-    expect(lines).toHaveTextContent("25.000");
+    expect(screen.getByText("page.recipeHpp.estimateLabel")).toBeInTheDocument();
+    expect(screen.queryByTestId("recipe-auto-hpp")).not.toBeInTheDocument();
+  });
+
+  test("going back to own stock does not save the recipe typed before", async () => {
+    renderPage();
+    await fillRecipe();
+    fireEvent.click(screen.getByRole("radio", { name: /inventoryMode\.stocked/ }));
+    await saveAll();
+    await waitFor(() => expect(addProduct).toHaveBeenCalledTimes(1));
+    expect(addProduct.mock.calls[0][0].get("inventoryMode")).toBe("stocked");
+    expect(addBom).not.toHaveBeenCalled();
   });
 
   const saveAll = async () => {
-    await fillProduct();
-    fireEvent.click(screen.getByText("page.product.form.next"));
     await saveFromStep2();
     fireEvent.click(await screen.findByText("page.product.form.save"));
     fireEvent.click(await screen.findByText("page.product.form.saveConfirm"));
@@ -216,6 +270,7 @@ describe("Tambah Produk with its recipe", () => {
 
   test("an amount without an ingredient stops the save too", async () => {
     renderPage();
+    await openRecipe();
     await screen.findByTestId("recipe-draft");
     fireEvent.change(screen.getByLabelText("page.bom.add.table.qty"), { target: { value: "5" } });
     await saveAll();
@@ -231,17 +286,20 @@ describe("Tambah Produk with its recipe", () => {
       ]
     });
     renderPage();
+    await openRecipe();
     expect(await screen.findByText(`${D}.pickOneStore`)).toBeInTheDocument();
     fireEvent.click(screen.getByText("pick-store-7"));
     expect(await screen.findByTestId("recipe-draft")).toBeInTheDocument();
   });
 
-  test("no recipe typed: only the product is saved", async () => {
+  test("no recipe typed: warns it cannot be sold yet, and saves only the product", async () => {
     renderPage();
-    await screen.findByTestId("recipe-draft");
-    await saveAll();
+    await openRecipe();
+    await saveFromStep2();
+    fireEvent.click(await screen.findByText("page.product.form.save"));
+    expect(await screen.findByText("page.product.form.saveNoRecipe")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("page.product.form.saveConfirm"));
     await waitFor(() => expect(addProduct).toHaveBeenCalledTimes(1));
-    expect(addProduct.mock.calls[0][0].get("inventoryMode")).toBe("stocked");
     expect(addBom).not.toHaveBeenCalled();
   });
 });

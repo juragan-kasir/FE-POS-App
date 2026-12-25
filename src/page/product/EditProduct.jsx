@@ -6,17 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import {
-  Save,
-  X,
-  Package,
-  Layers,
-  Info,
-  Store,
-  ChevronLeft,
-  ChevronRight,
-  Eye
-} from "lucide-react";
+import { Save, X, Layers, Info, Store, ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { useCookies } from "react-cookie";
 import PageHeader from "@/components/ui/PageHeader";
 
@@ -50,9 +40,15 @@ import ProductPreview from "./ProductPreview";
 import ProductExtrasStep from "@/page/product/ProductExtrasStep";
 import ProductPricingStep from "@/page/product/ProductPricingStep";
 import ProductInfoStep from "@/page/product/ProductInfoStep";
+import ProductRecipeCard from "@/page/product/ProductRecipeCard";
+import ProductRecipeCosting from "@/page/product/ProductRecipeCosting";
+import RecipeDraftEditor from "@/page/product/RecipeDraftEditor";
+import { useProductRecipeDraft } from "@/page/product/useProductRecipeDraft";
+import { pickRecipeCosting } from "@/lib/recipe-costing";
+import { canAccess } from "@/utils/permission";
 import { isSkuTaken, showSkuTaken } from "@/page/product/skuTaken";
 import { useProductExtras } from "@/page/product/useProductExtras";
-import { INVENTORY_MODES, isInventoryItemMode } from "@/lib/inventory-mode";
+import { INVENTORY_MODES, isInventoryItemMode, usesRecipeMode } from "@/lib/inventory-mode";
 import { useLinkItems } from "@/page/product/InventoryLinkField";
 import {
   linkUnitCost,
@@ -66,6 +62,9 @@ import { useFormExit } from "@/hooks/useLeaveGuard";
 import { storesForSave } from "@/lib/product-stores";
 import { formatQty } from "@/lib/format";
 import { toQuantity } from "@/utils/quantity";
+
+const isDraftPayload = (payload) =>
+  (payload instanceof FormData ? payload.get("status") : payload?.status) === "draft";
 
 const EditProduct = () => {
   const { t } = useTranslation();
@@ -124,7 +123,7 @@ const EditProduct = () => {
   // F21 Batch 3 (P2): lets the "Komposisi" section point the merchant at
   // the actual mechanism that drives ingredient stock deduction (BOM) —
   // Komposisi itself stays a display/reference-only field, unchanged.
-  const { data: bomData } = useQuery(
+  const { data: bomData, isSuccess: bomLoaded } = useQuery(
     ["bom-for-product", product.id],
     () => getBomByProduct(product.id),
     { enabled: !!product.id && productionOn }
@@ -134,7 +133,7 @@ const EditProduct = () => {
 
   // Live recipe HPP per outlet (BRD Harga Modal/HPP): the margin and food
   // cost on this form use the same HPP the sale snapshots.
-  const { data: bomCosting } = useQuery(
+  const { data: bomCosting, isSuccess: costingLoaded } = useQuery(
     ["bom-costing", product.id],
     () => getBomCosting(product.id),
     { enabled: !!product.id }
@@ -270,6 +269,25 @@ const EditProduct = () => {
   );
 
   const linksItem = isInventoryItemMode(form.watch("inventoryMode"));
+  const usesRecipe = usesRecipeMode(form.watch("inventoryMode"));
+  const hasCosting = costingStore
+    ? !!pickRecipeCosting(bomCosting, costingStore)
+    : (bomCosting?.recipes || []).length > 0;
+  // Only once the server said there is no recipe: a failed load must not
+  // invite a second one.
+  const recipeDraft = useProductRecipeDraft({
+    form,
+    store: costingStore,
+    enabled:
+      productionOn &&
+      usesRecipe &&
+      bomLoaded &&
+      costingLoaded &&
+      !existingBom &&
+      !hasCosting &&
+      canAccess(user, "/bom", "add"),
+    userId: user?.id
+  });
   const storeNames = new Map(
     (Array.isArray(product.store) ? product.store : []).map((s) => [String(s?.id), s?.name])
   );
@@ -465,7 +483,8 @@ const EditProduct = () => {
   }, [product]);
 
   const editMutation = useMutation(editProduct, {
-    onSuccess: () => {
+    onSuccess: async (_res, payload) => {
+      await recipeDraft.save(product.id, isDraftPayload(payload) ? "draft" : "active");
       queryClient.invalidateQueries(["products"]);
       queryClient.invalidateQueries(["product-detail"]);
       queryClient.invalidateQueries(["product-edit", productId]);
@@ -582,6 +601,11 @@ const EditProduct = () => {
       }
     }
     setLinkError("");
+    if (recipeDraft.invalid) {
+      setCurrentStep(2);
+      toast.error(t("page.product.form.recipeDraft.invalid"));
+      return;
+    }
     if (values.tipeProduk === "bahan_baku" && !saveAsDraft) {
       try {
         const storeId = selectedStores[0] || null;
@@ -738,6 +762,18 @@ const EditProduct = () => {
     );
   }
 
+  const editRecipeButton =
+    productionOn && existingBom ? (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="gap-1.5"
+        onClick={() => navigate(`/bom/add?id=${existingBom.id}`)}>
+        <Layers size={14} /> {t("page.recipeHpp.editRecipe")}
+      </Button>
+    ) : null;
+
   const previewValues = form.getValues();
   const selectedCategory = categories.find((c) => String(c.id) === String(previewValues.category));
   const storeName =
@@ -875,66 +911,6 @@ const EditProduct = () => {
                   noStockOpname={noStockOpname}
                   optionalOpen={optionalOpen}
                   onOptionalOpenChange={setOptionalOpen}
-                  recipeCard={
-                    (productionOn || showRecipe) && (
-                      <div className="bg-card rounded-xl shadow-sm border border-border p-6">
-                        <div className="flex items-center justify-between gap-2 pb-4 border-b border-border mb-5">
-                          <div className="flex items-center gap-2">
-                            <Package size={18} className="text-primary" />
-                            <h3 className="text-base font-semibold text-foreground">
-                              {t("page.product.form.composition")}
-                            </h3>
-                          </div>
-                          {productionOn && (
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              className="gap-1.5 shrink-0"
-                              onClick={() =>
-                                navigate(
-                                  existingBom
-                                    ? `/bom/detail?id=${existingBom.id}`
-                                    : `/bom/add?productId=${product.id}`
-                                )
-                              }>
-                              <Layers size={14} />
-                              {existingBom
-                                ? t("page.product.form.manageBom")
-                                : t("page.product.form.createBom")}
-                            </Button>
-                          )}
-                        </div>
-                        {/* BA finding #3: the recipe is owned by the BOM (single source)
-                        and shown here read-only; it is changed on the BOM page. */}
-                        {showRecipe ? (
-                          <>
-                            {productionOn && (
-                              <p className="text-xs text-muted-foreground -mt-2 mb-3">
-                                {t("page.product.form.recipeFromBom")}
-                              </p>
-                            )}
-                            <ul className="divide-y divide-border rounded-lg border border-border">
-                              {composition.map((c, i) => (
-                                <li
-                                  key={c.ingredientId ?? c.id ?? i}
-                                  className="flex items-center justify-between px-4 py-2.5 text-sm">
-                                  <span className="text-foreground">{c.name}</span>
-                                  <span className="font-mono text-muted-foreground">
-                                    {formatQty(c.qty, c.unit)}
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-                          </>
-                        ) : (
-                          <p className="text-sm text-muted-foreground">
-                            {t("page.product.form.noBomYet")}
-                          </p>
-                        )}
-                      </div>
-                    )
-                  }
                 />
               )}
               {currentStep === 2 && (
@@ -968,18 +944,66 @@ const EditProduct = () => {
                   }
                   costing={bomCosting}
                   costingStore={costingStore}
-                  editRecipe={
-                    productionOn && existingBom ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="gap-1.5"
-                        onClick={() => navigate(`/bom/add?id=${existingBom.id}`)}>
-                        <Layers size={14} /> {t("page.recipeHpp.editRecipe")}
-                      </Button>
-                    ) : null
-                  }>
+                  draftCosting={recipeDraft.costing}
+                  recipeCard={
+                    (usesRecipe || (!productionOn && showRecipe)) && (
+                      <ProductRecipeCard
+                        action={
+                          editRecipeButton ||
+                          (productionOn && !recipeDraft.active && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="gap-1.5 shrink-0"
+                              onClick={() => navigate(`/bom/add?productId=${product.id}`)}>
+                              <Layers size={14} />
+                              {t("page.product.form.createBom")}
+                            </Button>
+                          ))
+                        }>
+                        {/* BA finding #3: a saved recipe is owned by the BOM (single
+                        source), read-only here and changed on the BOM page. The
+                        first one can be typed here, like on Tambah Produk. */}
+                        {recipeDraft.active ? (
+                          <RecipeDraftEditor {...recipeDraft.editorProps} />
+                        ) : hasCosting || showRecipe ? (
+                          <div className="space-y-4">
+                            {productionOn && (
+                              <p className="text-xs text-muted-foreground -mt-2">
+                                {t("page.product.form.recipeFromBom")}
+                              </p>
+                            )}
+                            {hasCosting ? (
+                              <ProductRecipeCosting
+                                form={form}
+                                costing={bomCosting}
+                                storeId={costingStore}
+                              />
+                            ) : (
+                              <ul className="divide-y divide-border rounded-lg border border-border">
+                                {composition.map((c, i) => (
+                                  <li
+                                    key={c.ingredientId ?? c.id ?? i}
+                                    className="flex items-center justify-between px-4 py-2.5 text-sm">
+                                    <span className="text-foreground">{c.name}</span>
+                                    <span className="font-mono text-muted-foreground">
+                                      {formatQty(c.qty, c.unit)}
+                                    </span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-sm text-muted-foreground">
+                            {t("page.product.form.noBomYet")}
+                          </p>
+                        )}
+                      </ProductRecipeCard>
+                    )
+                  }
+                  editRecipe={editRecipeButton}>
                   {/* Harga per Toko */}
                   {isSuperAdmin && (
                     <div className="bg-card rounded-xl shadow-sm border border-border p-6">

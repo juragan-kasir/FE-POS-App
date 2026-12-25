@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { QueryClient, QueryClientProvider } from "react-query";
 import { Form } from "@/components/ui/form";
 import ProductPriceCostFields from "../page/product/ProductPriceCostFields";
+import ProductRecipeCosting from "../page/product/ProductRecipeCosting";
 import AddBom from "../page/bom/AddBom";
 import { addBom } from "../services/bom";
 import { getAllIngredients } from "../services/ingredient";
@@ -150,6 +151,9 @@ const PriceCostHarness = ({ defaults, costing, storeId }) => {
   return (
     <Form {...form}>
       <ProductPriceCostFields form={form} costing={costing} storeId={storeId} />
+      {defaults.inventoryMode !== "stocked" && (
+        <ProductRecipeCosting form={form} costing={costing} storeId={storeId} />
+      )}
     </Form>
   );
 };
@@ -180,8 +184,12 @@ describe("ProductPriceCostFields — one HPP behind margin and food cost", () =>
     expect(screen.getByTestId("price-margin-chip")).toHaveTextContent(
       "page.recipeHpp.marginChip:50"
     );
-    expect(screen.getByText("page.recipeHpp.estimateLabel")).toBeInTheDocument();
-    expect(screen.queryByTestId("cost-food-cost-chip")).not.toBeInTheDocument();
+    // The HPP is filled in; the old manual figure is not asked for.
+    expect(screen.queryByText("page.recipeHpp.estimateLabel")).not.toBeInTheDocument();
+    expect(screen.getByTestId("recipe-auto-hpp")).toHaveValue("7.500");
+    expect(screen.getByTestId("cost-food-cost-chip")).toHaveTextContent(
+      "page.recipeHpp.foodCostChip:50"
+    );
     const summary = screen.getByTestId("recipe-hpp-summary");
     expect(within(summary).getByTestId("hpp-status")).toHaveAttribute("data-status", "auto");
     expect(within(summary).getByTestId("recipe-hpp-hppPerPortion")).toHaveTextContent("7.500");
@@ -208,6 +216,7 @@ describe("ProductPriceCostFields — one HPP behind margin and food cost", () =>
     expect(screen.getByTestId("price-margin-chip")).toHaveTextContent(
       "page.recipeHpp.marginChipEstimated:60"
     );
+    expect(screen.getByText("page.recipeHpp.estimateLabel")).toBeInTheDocument();
     expect(screen.getByTestId("hpp-status")).toHaveAttribute("data-status", "provisional");
     expect(screen.getByText("page.recipeHpp.missingCost")).toBeInTheDocument();
   });
@@ -232,7 +241,7 @@ describe("ProductPriceCostFields — one HPP behind margin and food cost", () =>
         defaults={{ price: 15000, costPrice: "", inventoryMode: "make_to_order" }}
       />
     );
-    expect(screen.getByText("page.recipeHpp.afterSave")).toBeInTheDocument();
+    expect(screen.getByText("page.recipeHpp.waitingRecipe")).toBeInTheDocument();
     expect(screen.queryByTestId("price-margin-chip")).not.toBeInTheDocument();
   });
 });
