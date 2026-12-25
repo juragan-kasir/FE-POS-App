@@ -7,7 +7,10 @@ const listeners = new Set();
 // way back to the list.
 let justSaved = false;
 
-const notify = () => listeners.forEach((listener) => listener());
+// Told after the current event, never inside it: the marks are set by native
+// listeners that run before React's onChange, and a render in between puts a
+// controlled input back to its old value, which ate the first typed letter.
+const notify = () => setTimeout(() => listeners.forEach((listener) => listener()));
 
 export const getDirty = () => dirtyIds.size > 0 && !justSaved;
 

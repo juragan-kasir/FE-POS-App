@@ -55,7 +55,9 @@ const IngredientFormFields = ({
     { value: "pack", label: t("page.ingredient.form.unitPack") },
     { value: "box", label: t("page.ingredient.form.unitBox") },
     { value: "karton", label: t("page.ingredient.form.unitKarton") },
-    { value: "krat", label: t("page.ingredient.form.unitKrat") }
+    { value: "krat", label: t("page.ingredient.form.unitKrat") },
+    { value: "butir", label: t("page.ingredient.form.unitButir") },
+    { value: "potong", label: t("page.ingredient.form.unitPotong") }
   ];
 
   const baseUnitOptions = [
@@ -64,7 +66,9 @@ const IngredientFormFields = ({
     { value: "ml", label: t("page.ingredient.form.unitMl") },
     { value: "cm", label: t("page.ingredient.form.unitCm") },
     { value: "buah", label: t("page.ingredient.form.unitBuah") },
-    { value: "lembar", label: t("page.ingredient.form.unitLembar") }
+    { value: "lembar", label: t("page.ingredient.form.unitLembar") },
+    { value: "butir", label: t("page.ingredient.form.unitButir") },
+    { value: "potong", label: t("page.ingredient.form.unitPotong") }
   ];
 
   const convLabel =
