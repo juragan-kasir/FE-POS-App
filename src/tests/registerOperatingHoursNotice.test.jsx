@@ -329,6 +329,19 @@ describe("Phase 39 Batch 6F — operating-hours informational banners", () => {
       expect(closeBtn.closest("button")).not.toBeDisabled();
     });
 
+    test("a store that closes at midnight is not overtime in the evening", async () => {
+      getTodayScheduleMinutes.mockReturnValue({
+        nowMinutes: 22 * 60 + 52,
+        openMinutes: 8 * 60,
+        closeMinutes: 0
+      });
+      renderWithQuery(<CashRegisterCurrent />);
+      await screen.findByText("page.cashRegister.current.closingBalance");
+      expect(
+        screen.queryByText(/page\.cashRegister\.current\.overtimeNotice/)
+      ).not.toBeInTheDocument();
+    });
+
     test("Test 9 — closed day (open/close both null): shows closed-today notice, not overtime, Close Register enabled (Batch 6E)", async () => {
       getTodayScheduleMinutes.mockReturnValue({
         nowMinutes: NOON,

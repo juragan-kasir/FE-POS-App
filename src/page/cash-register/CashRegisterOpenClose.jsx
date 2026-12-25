@@ -14,7 +14,11 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/ui/PageHeader";
 import Modal from "@/components/organism/modal";
-import { getTodayScheduleMinutes, formatMinutesAsTime } from "@/utils/storeTimezone";
+import {
+  getTodayScheduleMinutes,
+  formatMinutesAsTime,
+  isBeforeOpening
+} from "@/utils/storeTimezone";
 import {
   MONEY_DECIMAL_ERROR_KEY,
   formatMoneyInput,
@@ -96,8 +100,7 @@ const CashRegisterOpenClose = () => {
     openLocationDetail?.openingHours,
     openLocationDetail?.timezone
   );
-  const isEarlyOpening =
-    openSchedule?.openMinutes != null && openSchedule.nowMinutes < openSchedule.openMinutes;
+  const isEarlyOpening = isBeforeOpening(openSchedule);
   const scheduledOpenTime = formatMinutesAsTime(openSchedule?.openMinutes);
   // Phase 39 Batch 6E: supersedes 6F's original "stay silent on a closed
   // day" decision. A non-null openSchedule with both minutes null means the
