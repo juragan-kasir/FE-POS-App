@@ -231,6 +231,7 @@ const CheckoutModal = ({
         price: Number(item.price) || 0,
         variantName: item.variantName || null,
         count: item.count || item.qty || 0,
+        unit: item.unit || "",
         image: item.image || item.imageProduct || null,
         discount: Number(item.discountItem) || 0,
         totalPrice: Number(item.totalPrice) || 0,

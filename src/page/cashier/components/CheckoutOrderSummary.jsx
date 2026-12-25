@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { Percent, ShoppingBag } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
+import { formatQuantity, isMeasuredUnit } from "@/utils/quantityPrice";
 
 const CheckoutOrderSummary = ({
   items,
@@ -50,7 +51,10 @@ const CheckoutOrderSummary = ({
                     <p className="text-sm font-medium tabular-nums text-foreground">
                       {formatRupiah(lineTotal)}
                     </p>
-                    <p className="text-xs text-muted-foreground">×{item.count}</p>
+                    <p className="text-xs text-muted-foreground">
+                      ×{formatQuantity(item.count)}
+                      {isMeasuredUnit(item.unit) ? ` ${item.unit}` : ""}
+                    </p>
                   </div>
                 </li>
               );
