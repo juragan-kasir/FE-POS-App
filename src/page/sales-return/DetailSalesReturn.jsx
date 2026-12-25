@@ -193,10 +193,7 @@ const DetailSalesReturn = () => {
                       ],
                       [
                         t("page.salesReturn.detail.field.returnedBy"),
-                        ret.returnedByData?.name ||
-                          ret.returnedByData?.userName ||
-                          ret.returnedBy ||
-                          "-"
+                        ret.returnedByData?.fullName || ret.returnedBy || "-"
                       ],
                       [
                         t("page.salesReturn.detail.field.date"),

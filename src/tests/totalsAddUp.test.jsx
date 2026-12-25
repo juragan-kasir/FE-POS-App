@@ -5,17 +5,19 @@ import fs from "fs";
 import { QueryClient, QueryClientProvider } from "react-query";
 import CartPanel from "../page/cashier/components/CartPanel";
 import CreateSalesReturn from "../page/sales-return/CreateSalesReturn";
+import DetailSalesReturn from "../page/sales-return/DetailSalesReturn";
 import { buildReceiptModel } from "@/utils/receiptDocument";
 import { generateESCPOS } from "@/utils/thermalPrint";
 import * as refund from "@/utils/salesReturnRefund";
 import { getOrderById } from "@/services/order";
-import { getAllSalesReturn } from "@/services/sales-return";
+import { getAllSalesReturn, getSalesReturnById } from "@/services/sales-return";
 
 // What the cashier, the customer and the paper show must add up to the
 // rupiah that is collected or paid back.
 
 jest.mock("react-router-dom", () => ({
-  useSearchParams: () => [new URLSearchParams("orderId=1"), jest.fn()],
+  Link: ({ children }) => <a href="/">{children}</a>,
+  useSearchParams: () => [new URLSearchParams("orderId=1&id=7"), jest.fn()],
   useNavigate: () => jest.fn()
 }));
 jest.mock("react-i18next", () => ({
@@ -28,7 +30,8 @@ jest.mock("@/services/order", () => ({
 }));
 jest.mock("@/services/sales-return", () => ({
   returnOrder: jest.fn(),
-  getAllSalesReturn: jest.fn()
+  getAllSalesReturn: jest.fn(),
+  getSalesReturnById: jest.fn()
 }));
 jest.mock("@/services/type-payment", () => ({
   getAllTypePayment: jest.fn(() => Promise.resolve({ data: [] }))
@@ -163,6 +166,29 @@ describe("return", () => {
     expect(input).toHaveValue("150");
     fireEvent.click(screen.getByText("page.salesReturn.create.returnAll"));
     expect(input).toHaveValue("200");
+  });
+
+  test("the detail names the person and the sold unit", async () => {
+    getOrderById.mockResolvedValue({ data: order });
+    getSalesReturnById.mockResolvedValue({
+      data: {
+        id: 7,
+        order: 1,
+        status: "approved",
+        refundAmount: 3866,
+        returnedBy: 11,
+        returnedByData: { id: 11, fullName: "Kasir Satu" },
+        items: [{ id: 1, orderItem: 9, qty: 100, price: 33, unit: "pcs" }]
+      }
+    });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <DetailSalesReturn />
+      </QueryClientProvider>
+    );
+    expect(await screen.findByText("Kasir Satu")).toBeInTheDocument();
+    expect(await screen.findByText("ml")).toBeInTheDocument();
+    expect(screen.getAllByText("Rp 3.866").length).toBe(2);
   });
 });
 
