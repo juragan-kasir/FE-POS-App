@@ -3,6 +3,7 @@ import { checkout } from "@/state/checkout";
 import { invoice } from "@/state/invoice";
 import { categorySelect } from "@/state/category";
 import { REMEMBERED_SESSION_KEYS } from "@/lib/remembered-session";
+import { TAB_SESSION_KEY } from "@/lib/tab-session";
 import { LANDING_PATH, LOGIN_PATH } from "@/constants/routes";
 
 // Session boundary — the single owner of "this tab's authenticated session
@@ -41,6 +42,7 @@ export const SESSION_LOCAL_STORAGE_KEYS = Object.freeze([
   "globalStoreFilter",
   "customer-display-cart",
   "customer-display-event",
+  TAB_SESSION_KEY,
   ...REMEMBERED_SESSION_KEYS
 ]);
 

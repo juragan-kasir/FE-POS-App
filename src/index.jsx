@@ -17,6 +17,10 @@ import { SocketProvider } from "@/services/socket";
 import { StoreProvider } from "@/contexts/StoreContext";
 import { shouldRetryQuery } from "@/lib/query-retry";
 import { markSaved } from "@/lib/unsaved-changes-store";
+import { restoreTabSession } from "@/lib/tab-session";
+
+// A new tab gets the menu permissions of the login before anything renders.
+restoreTabSession();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

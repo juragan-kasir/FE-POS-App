@@ -44,6 +44,7 @@ import { useThemeStore } from "@/state/theme";
 import { useActiveSessionRedirect } from "@/hooks/useActiveSessionRedirect";
 import { useThemeEffect } from "@/hooks/useThemeEffect";
 import { forgetRememberedSession, rememberSession } from "@/lib/remembered-session";
+import { shareTabSession } from "@/lib/tab-session";
 import { sessionCookieOptions } from "@/lib/session-cookie";
 import { getRoleDashboard } from "@/utils/role";
 import AuthGuideModal from "@/components/organism/AuthGuideModal";
@@ -172,6 +173,7 @@ const LoginPage = () => {
       try {
         sessionStorage.setItem("user", JSON.stringify(user));
       } catch (e) {}
+      shareTabSession(user, success.token);
       if (cookieOptions.expires) rememberSession(user);
       else forgetRememberedSession();
       // ponytail: strip accessMenu to fit 4KB cookie limit, canAccess falls back to sessionStorage
