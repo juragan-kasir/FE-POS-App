@@ -9,7 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Modal from "@/components/organism/modal";
-import { getTodayScheduleMinutes, formatMinutesAsTime } from "@/utils/storeTimezone";
+import {
+  getTodayScheduleMinutes,
+  formatMinutesAsTime,
+  isAfterClosing
+} from "@/utils/storeTimezone";
 import { isCashierRole } from "@/utils/role";
 import {
   MONEY_DECIMAL_ERROR_KEY,
@@ -44,8 +48,7 @@ const CloseRegisterForm = ({ data, register, user, storeId, onClosed }) => {
     register?.storeData?.openingHours,
     register?.storeData?.timezone
   );
-  const isOvertimeClosing =
-    closeSchedule?.closeMinutes != null && closeSchedule.nowMinutes > closeSchedule.closeMinutes;
+  const isOvertimeClosing = isAfterClosing(closeSchedule);
   const scheduledCloseTime = formatMinutesAsTime(closeSchedule?.closeMinutes);
   // The day is listed and says closed; no entry at all stays silent.
   const isClosedToday =

@@ -158,3 +158,24 @@ export const getTodayScheduleMinutes = (openingHours, timezone, now = new Date()
     return null;
   }
 };
+
+// A close time at or before the open time belongs to the next day: 18:00-02:00,
+// or 08:00-00:00 for a store that closes at midnight.
+const closesNextDay = ({ openMinutes, closeMinutes }) =>
+  openMinutes != null && closeMinutes != null && closeMinutes <= openMinutes;
+
+// Both take the getTodayScheduleMinutes result and stay false without one.
+export const isBeforeOpening = (schedule) => {
+  if (schedule?.openMinutes == null) return false;
+  const { nowMinutes, openMinutes, closeMinutes } = schedule;
+  if (nowMinutes >= openMinutes) return false;
+  // 01:00 at an 18:00-02:00 store is still last night's opening.
+  return !(closesNextDay(schedule) && nowMinutes < closeMinutes);
+};
+
+export const isAfterClosing = (schedule) => {
+  if (schedule?.closeMinutes == null) return false;
+  const { nowMinutes, openMinutes, closeMinutes } = schedule;
+  if (nowMinutes <= closeMinutes) return false;
+  return !closesNextDay(schedule) || nowMinutes < openMinutes;
+};
