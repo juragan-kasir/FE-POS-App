@@ -1,13 +1,13 @@
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useMutation, useQueryClient } from "react-query";
+import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { X, Save } from "lucide-react";
-import { createReservation } from "@/services/reservation";
+import { createReservation, getAvailableTables } from "@/services/reservation";
 import { getLocationDetail } from "@/services/location";
 import { useLocations } from "@/queries/useLocations";
 import { getTablesByStore } from "@/services/table";
@@ -137,6 +137,31 @@ const AddReservation = () => {
   const { offDays, startSlots, endSlots, isNextDay } = useReservationTimes(form, openingHours);
   const detailLoading = !!selectedStore && !locationDetail;
 
+  // Tables that are free at the chosen time. Until a time is chosen, only a
+  // table under maintenance is ruled out: the other statuses are about now.
+  const [reservationDate, startTime, endTime, tableId] = form.watch([
+    "reservationDate",
+    "startTime",
+    "endTime",
+    "tableId"
+  ]);
+  const slot = {
+    store: selectedStore,
+    date: reservationDate ? format(reservationDate, "yyyy-MM-dd") : "",
+    startTime,
+    endTime
+  };
+  const { data: freeTables } = useQuery(
+    ["reservation-free-tables", slot],
+    () => getAvailableTables(slot),
+    { enabled: Boolean(slot.store && slot.date && slot.startTime), cacheTime: 0 }
+  );
+  const isUnavailable = (table) =>
+    table.status === "maintenance" ||
+    Boolean(freeTables?.data && !freeTables.data.some((free) => free.id === table.id));
+  const pickedTable = availableTables.find((table) => String(table.id) === tableId);
+  const pickedTaken = Boolean(pickedTable && isUnavailable(pickedTable));
+
   const loadTablesByStore = async () => {
     setLoadingTables(true);
     try {
@@ -165,6 +190,8 @@ const AddReservation = () => {
       navigate("/reservation");
     },
     onError: (err) => {
+      // Someone may have taken the table while the form was open.
+      queryClient.invalidateQueries(["reservation-free-tables"]);
       setModalMessage(err?.response?.data?.message || err.message || "Gagal membuat reservasi");
       setErrorModal(true);
     }
@@ -397,7 +424,7 @@ const AddReservation = () => {
                           {t("page.reservation.edit.form.noTable")}
                         </SelectItem>
                         {availableTables.map((table) => {
-                          const unavailable = table.status !== "available";
+                          const unavailable = isUnavailable(table);
                           return (
                             <SelectItem
                               key={table.id}
@@ -415,6 +442,11 @@ const AddReservation = () => {
                         })}
                       </SelectContent>
                     </Select>
+                    {pickedTaken && (
+                      <p className="text-xs text-destructive mt-1" role="alert">
+                        {t("page.reservation.tableTaken")}
+                      </p>
+                    )}
                     {!selectedStore ? (
                       <p className="text-xs text-muted-foreground mt-1">
                         {t("page.bom.add.form.selectStoreFirst")}
@@ -470,7 +502,7 @@ const AddReservation = () => {
                   }
                   setConfirmSaveModal(true);
                 }}
-                disabled={createMutation.isLoading}
+                disabled={createMutation.isLoading || pickedTaken}
                 className="gap-2 w-full sm:w-auto justify-center">
                 <Save size={18} />
                 {createMutation.isLoading ? t("common.ui.savingEllipsis") : t("common.save")}

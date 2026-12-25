@@ -6473,6 +6473,7 @@
   "page.register.toast.success": "Success",
   "page.register.toast.successDescription": "Registration successful",
   "page.report.sales": "Sales",
+  "page.reservation.tableTaken": "This table is already reserved at that time. Choose another table or time.",
   "page.reservation.endsNextDay": "Ends the next day",
   "page.reservation.addButton": "Add Reservation",
   "page.reservation.columns.actions": "Actions",
