@@ -173,10 +173,17 @@ const OvertimeApproval = () => {
     {
       onSuccess: (res) => {
         toast.success(t("common.success"), {
-          description: `${res?.data?.posted || 0} lembur diposting, total ${formatRupiah(
-            res?.data?.totalAmount
-          )}.`
+          description: t("page.overtime.ui.postPayrollDone", {
+            count: res?.data?.posted || 0,
+            total: formatRupiah(res?.data?.totalAmount)
+          })
         });
+        const missing = res?.data?.missingRate || [];
+        if (missing.length > 0) {
+          toast.warning(
+            t("page.overtime.ui.postPayrollMissingRate", { names: missing.join(", ") })
+          );
+        }
       },
       onError: (err) => {
         toast.error(t("common.error"), {

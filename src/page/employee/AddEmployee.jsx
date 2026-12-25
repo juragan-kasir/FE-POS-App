@@ -64,6 +64,7 @@ import {
 import PageHeader from "@/components/ui/PageHeader";
 import UserGuide from "@/components/organism/UserGuide";
 import MissingFieldsModal from "@/components/organism/MissingFieldsModal";
+import OvertimeRateField from "@/components/organism/OvertimeRateField";
 import { getMissingFields } from "@/lib/validation";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useLocations } from "@/queries/useLocations";
@@ -100,7 +101,8 @@ const AddEmployee = () => {
     gender: "Jenis Kelamin",
     dateOfBirth: "Tanggal Lahir",
     employeeId: "ID Employee",
-    monthlySalary: "Gaji Pokok"
+    monthlySalary: "Gaji Pokok",
+    overtimeRate: "Tarif Lembur"
   };
 
   const [missingFieldsModal, setMissingFieldsModal] = useState(false);
@@ -137,7 +139,8 @@ const AddEmployee = () => {
       isActive: z.boolean().default(true),
       roleId: z.string().optional().or(z.literal("")),
       accessMenu: z.string().optional().or(z.literal("")),
-      monthlySalary: z.coerce.number().min(1, t("page.employee.form.salaryRequired"))
+      monthlySalary: z.coerce.number().min(1, t("page.employee.form.salaryRequired")),
+      overtimeRate: z.string().optional().or(z.literal(""))
     });
   }, [t]);
 
@@ -166,7 +169,8 @@ const AddEmployee = () => {
       isActive: true,
       roleId: "",
       accessMenu: "",
-      monthlySalary: ""
+      monthlySalary: "",
+      overtimeRate: ""
     }
   });
   const { request: requestLeave, leave } = useFormExit(
@@ -1294,6 +1298,7 @@ const AddEmployee = () => {
                                   {t("page.employee.add.dailySalaryHint", { days: daysInMonth })}
                                 </p>
                               </FormItem>
+                              <OvertimeRateField control={form.control} dailySalary={dailySalary} />
                             </div>
                           </div>
                         </TabsContent>
