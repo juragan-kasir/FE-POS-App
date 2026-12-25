@@ -5,10 +5,11 @@ import { TrendingUp, TrendingDown, AlertTriangle, Users } from "lucide-react";
 const DashboardStats = ({ summaryCards }) => {
   const navigate = useNavigate();
 
-  const handleClick = (card) => {
-    if (card.onClick) return card.onClick();
-    if (card.icon === AlertTriangle) return navigate("/low-stock-all");
-    if (card.icon === Users) return navigate("/member-list");
+  // The action of a card, not its result: this runs while rendering.
+  const actionOf = (card) => {
+    if (card.onClick) return card.onClick;
+    if (card.icon === AlertTriangle) return () => navigate("/low-stock-all");
+    if (card.icon === Users) return () => navigate("/member-list");
     return undefined;
   };
 
@@ -16,15 +17,15 @@ const DashboardStats = ({ summaryCards }) => {
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       {summaryCards.map((card) => {
         const Icon = card.icon;
-        const clicked = handleClick(card);
+        const onClick = actionOf(card);
         const trendUp = card.growth !== undefined ? card.growth >= 0 : !!card.trendUp;
         return (
           <div
             key={card.id || card.label}
-            onClick={clicked || undefined}
+            onClick={onClick}
             className={`bg-card rounded-xl border border-border p-4 shadow-sm transition-all ${
               card.bg || ""
-            } ${clicked ? "cursor-pointer hover:shadow-md hover:ring-2 hover:ring-primary/30" : ""}`}>
+            } ${onClick ? "cursor-pointer hover:shadow-md hover:ring-2 hover:ring-primary/30" : ""}`}>
             <div className="flex items-start justify-between mb-2">
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider truncate">
