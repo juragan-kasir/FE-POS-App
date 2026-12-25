@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Save, X, Package, ChevronLeft, ChevronRight, Eye } from "lucide-react";
+import { Save, X, ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { useCookies } from "react-cookie";
 import { useTranslation } from "react-i18next";
 
@@ -24,7 +24,6 @@ import { getAllTaxConfig } from "@/services/tax-config";
 import UserGuide from "@/components/organism/UserGuide";
 import StoreSelectCard from "@/components/organism/StoreSelectCard";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
-import { markSaved } from "@/lib/unsaved-changes-store";
 import MissingFieldsModal from "@/components/organism/MissingFieldsModal";
 import { getMissingFields } from "@/lib/validation";
 import { normalizePayload } from "@/lib/payload-normalizer";
@@ -37,22 +36,19 @@ import ProductInfoStep from "@/page/product/ProductInfoStep";
 import { isSkuTaken, showSkuTaken } from "@/page/product/skuTaken";
 import { useProductExtras } from "@/page/product/useProductExtras";
 import { useLinkItems } from "@/page/product/InventoryLinkField";
-import { INVENTORY_MODES, initialStockNeedsStore, isInventoryItemMode } from "@/lib/inventory-mode";
+import {
+  INVENTORY_MODES,
+  initialStockNeedsStore,
+  isInventoryItemMode,
+  usesRecipeMode
+} from "@/lib/inventory-mode";
 import { linkUnitCost, linksPayload, missingLinkStores } from "@/lib/inventory-link";
 import { useLocations } from "@/queries/useLocations";
 import { useSingleStore } from "@/hooks/useSingleStore";
 import { canAccess } from "@/utils/permission";
-import { addBom } from "@/services/bom";
 import RecipeDraftEditor from "@/page/product/RecipeDraftEditor";
-import {
-  emptyRecipeDraft,
-  hasRecipeDraft,
-  isRecipeDraftInvalid,
-  recipeDraftLines,
-  recipeDraftPayload
-} from "@/lib/recipe-draft";
-import { recipeCosting } from "@/lib/recipe-costing";
-import { largerUnit } from "@/lib/recipe-unit";
+import ProductRecipeCard from "@/page/product/ProductRecipeCard";
+import { useProductRecipeDraft } from "@/page/product/useProductRecipeDraft";
 
 import { useFormExit } from "@/hooks/useLeaveGuard";
 import { createdId } from "@/utils/createdRecord";
@@ -220,77 +216,14 @@ const AddProduct = () => {
     : selectedStores.length === 1
       ? String(selectedStores[0])
       : "";
-  const canDraftRecipe = productionOn && !linksItem && canAccess(user, "/bom", "add");
-  const [recipeDraft, setRecipeDraft] = useState(emptyRecipeDraft);
-  const { items: recipeIngredients, isLoading: recipeIngredientsLoading } = useLinkItems(
-    canDraftRecipe ? recipeStore : ""
-  );
-  const ingredientById = new Map(recipeIngredients.map((i) => [Number(i.id), i]));
-  useEffect(() => {
-    setRecipeDraft(emptyRecipeDraft());
-  }, [recipeStore]);
-  const draftsRecipe = canDraftRecipe && !!recipeStore && hasRecipeDraft(recipeDraft);
-  const draftCosting = draftsRecipe
-    ? recipeCosting({
-        lines: recipeDraftLines(recipeDraft),
-        ingredientById,
-        yieldQty: recipeDraft.yieldQty,
-        estimate: form.watch("costPrice"),
-        price: form.watch("price")
-      })
-    : null;
-  const changeRecipeDraft = (next) => {
-    // A product with a recipe sells from its ingredients — what the server
-    // decides too once the recipe is saved.
-    if (
-      !hasRecipeDraft(recipeDraft) &&
-      hasRecipeDraft(next) &&
-      form.getValues("inventoryMode") === "stocked"
-    ) {
-      form.setValue("inventoryMode", "make_to_order", { shouldDirty: true });
-    }
-    setRecipeDraft(next);
-  };
-  const changeSoldUnit = (unit) => {
-    // A batch of a drink sold per ml starts at 1 liter, not 1 ml.
-    const batch = (u) => largerUnit(u)?.factor || 1;
-    if (Number(recipeDraft.yieldQty) === batch(form.getValues("unit"))) {
-      setRecipeDraft({ ...recipeDraft, yieldQty: batch(unit) });
-    }
-    form.setValue("unit", unit, { shouldDirty: true });
-    if (["pcs", "gram", "ml", "cm", "buah"].includes(unit)) {
-      form.setValue("baseUnit", unit, { shouldDirty: true });
-      form.setValue("conversionFactor", 1, { shouldDirty: true });
-    }
-  };
-  // The product exists by now: a refused recipe must not read as a failed
-  // product, so it says what is left to do and where.
-  const saveRecipeDraft = async (productId, status) => {
-    if (!draftsRecipe || !productId) return;
-    markSaved();
-    try {
-      await addBom(
-        recipeDraftPayload({
-          draft: recipeDraft,
-          productId,
-          store: recipeStore,
-          ingredientById,
-          status,
-          userId: user?.id
-        })
-      );
-      queryClient.invalidateQueries(["bom-list"]);
-    } catch (err) {
-      toast.error(t("page.product.form.recipeDraft.failed"), {
-        description: err?.response?.data?.message || err.message,
-        duration: 15000,
-        action: {
-          label: t("page.product.form.createBom"),
-          onClick: () => navigate(`/bom/add?productId=${productId}`)
-        }
-      });
-    }
-  };
+  const usesRecipe = productionOn && usesRecipeMode(form.watch("inventoryMode"));
+  const canDraftRecipe = canAccess(user, "/bom", "add");
+  const recipeDraft = useProductRecipeDraft({
+    form,
+    store: recipeStore,
+    enabled: usesRecipe && canDraftRecipe,
+    userId: user?.id
+  });
 
   const onSubmit = (values) => handleSave(values, false);
 
@@ -328,7 +261,7 @@ const AddProduct = () => {
 
   const createMutation = useMutation(addProduct, {
     onSuccess: async (res, payload) => {
-      await saveRecipeDraft(createdId(res), isDraftPayload(payload) ? "draft" : "active");
+      await recipeDraft.save(createdId(res), isDraftPayload(payload) ? "draft" : "active");
       setCreatedRecordId(createdId(res));
       queryClient.invalidateQueries(["products"]);
       setIsSubmitting(false);
@@ -413,8 +346,8 @@ const AddProduct = () => {
       }
     }
     setLinkError("");
-    if (canDraftRecipe && recipeStore && isRecipeDraftInvalid(recipeDraft)) {
-      setCurrentStep(1);
+    if (recipeDraft.invalid) {
+      setCurrentStep(2);
       toast.error(t("page.product.form.recipeDraft.invalid"));
       return;
     }
@@ -431,7 +364,8 @@ const AddProduct = () => {
       stores: storesForSave({ allStores, selectedStores, locations, userStore: user?.store }),
       price: values.price,
       costPrice: values.costPrice,
-      stock: linksItemOnSave ? 0 : values.stock,
+      // A recipe product has no stock of its own (the field is not shown).
+      stock: linksItemOnSave || values.inventoryMode === "make_to_order" ? 0 : values.stock,
       minStock: linksItemOnSave ? 0 : values.minStock,
       inventoryMode: values.inventoryMode || "stocked",
       ...(linksItemOnSave ? { inventoryLinks: linksPayload(inventoryLinks, selectedStores) } : {}),
@@ -692,40 +626,6 @@ const AddProduct = () => {
                   noStockOpname={noStockOpname}
                   optionalOpen={optionalOpen}
                   onOptionalOpenChange={setOptionalOpen}
-                  recipeCard={
-                    productionOn && (
-                      <div className="bg-card rounded-xl shadow-sm border border-border p-6">
-                        <div className="flex items-center gap-2 pb-4 border-b border-border mb-5">
-                          <Package size={18} className="text-primary" />
-                          <h3 className="text-base font-semibold text-foreground">
-                            {t("page.product.form.composition")}
-                          </h3>
-                        </div>
-                        {/* BA finding #3: the recipe is owned by the BOM (single source).
-                        What is typed here becomes that BOM right after the product
-                        is saved; nothing is kept on the product itself. */}
-                        {canDraftRecipe && recipeStore ? (
-                          <RecipeDraftEditor
-                            draft={recipeDraft}
-                            onChange={changeRecipeDraft}
-                            ingredients={recipeIngredients}
-                            loading={recipeIngredientsLoading}
-                            unit={form.watch("unit")}
-                            onUnitChange={changeSoldUnit}
-                            costing={draftCosting}
-                          />
-                        ) : (
-                          <p className="text-sm text-muted-foreground">
-                            {t(
-                              canDraftRecipe
-                                ? "page.product.form.recipeDraft.pickOneStore"
-                                : "page.product.form.bomHintAddProduct"
-                            )}
-                          </p>
-                        )}
-                      </div>
-                    )
-                  }
                 />
               )}
               {currentStep === 2 && (
@@ -740,7 +640,27 @@ const AddProduct = () => {
                   }}
                   linkError={linkError}
                   linkedCost={linkedCost}
-                  draftCosting={draftCosting}
+                  draftCosting={recipeDraft.costing}
+                  recipeCard={
+                    usesRecipe && (
+                      <ProductRecipeCard>
+                        {/* BA finding #3: the recipe is owned by the BOM (single source).
+                        What is typed here becomes that BOM right after the product
+                        is saved; nothing is kept on the product itself. */}
+                        {recipeDraft.active ? (
+                          <RecipeDraftEditor {...recipeDraft.editorProps} />
+                        ) : (
+                          <p className="text-sm text-muted-foreground">
+                            {t(
+                              canDraftRecipe
+                                ? "page.product.form.recipeDraft.pickOneStore"
+                                : "page.product.form.bomHintAddProduct"
+                            )}
+                          </p>
+                        )}
+                      </ProductRecipeCard>
+                    )
+                  }
                 />
               )}
               {currentStep === 3 && <ProductExtrasStep form={form} extras={extras} />}
@@ -825,7 +745,11 @@ const AddProduct = () => {
         open={confirmSaveModal}
         onOpenChange={setConfirmSaveModal}
         title={t("page.product.form.saveTitle")}
-        description={t("page.product.form.saveDesc")}
+        description={
+          usesRecipe && !recipeDraft.filled
+            ? t("page.product.form.saveNoRecipe")
+            : t("page.product.form.saveDesc")
+        }
         confirmText={t("page.product.form.saveConfirm")}
         onConfirm={() => {
           setConfirmSaveModal(false);

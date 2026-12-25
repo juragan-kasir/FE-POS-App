@@ -1,15 +1,15 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { DollarSign } from "lucide-react";
+import { DollarSign, Layers } from "lucide-react";
 import { FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import ProductPriceCostFields from "@/page/product/ProductPriceCostFields";
 import InventoryModeField from "@/page/product/InventoryModeField";
 import InventoryLinkField from "@/page/product/InventoryLinkField";
 
-// Step 2 of the product form (inventory mode, inventory-item links, price,
-// cost, stock, points), shared by Tambah and Edit Produk. Edit passes what
+// Step 2 of the product form: how the stock goes down, what that choice needs
+// (the recipe, or the linked item), then price, cost, stock and points, shared by Tambah and Edit Produk. Edit passes what
 // only an existing product has: its id and saved mode, a note under the
 // item links, the BOM costing, and the per-store price card as children.
 const ProductPricingStep = ({
@@ -27,22 +27,25 @@ const ProductPricingStep = ({
   costingStore,
   draftCosting,
   editRecipe,
+  recipeCard,
   children
 }) => {
   const { t } = useTranslation();
+  const recipeOnly = form.watch("inventoryMode") === "make_to_order";
 
   return (
     <>
       <div className="bg-card rounded-xl shadow-sm border border-border p-6">
         <div className="flex items-center gap-2 pb-4 border-b border-border mb-5">
-          <DollarSign size={18} className="text-primary" />
+          <Layers size={18} className="text-primary" />
           <h3 className="text-base font-semibold text-foreground">
-            {t("page.product.form.priceSection")}
+            {t("page.product.form.stockModeSection")}
           </h3>
         </div>
 
-        <div className="mb-5">
+        <div>
           <InventoryModeField
+            recipeBelow={!!recipeCard}
             productId={productId}
             savedMode={savedMode}
             hasRecipe={!!draftCosting || (costing?.recipes || []).length > 0}
@@ -52,7 +55,7 @@ const ProductPricingStep = ({
         </div>
 
         {linksItem && (
-          <div className="mb-5">
+          <div className="mt-5">
             <InventoryLinkField
               stores={linkStores}
               value={inventoryLinks}
@@ -63,6 +66,17 @@ const ProductPricingStep = ({
             {inventoryLinkNote}
           </div>
         )}
+      </div>
+
+      {recipeCard}
+
+      <div className="bg-card rounded-xl shadow-sm border border-border p-6">
+        <div className="flex items-center gap-2 pb-4 border-b border-border mb-5">
+          <DollarSign size={18} className="text-primary" />
+          <h3 className="text-base font-semibold text-foreground">
+            {t("page.product.form.priceSection")}
+          </h3>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <ProductPriceCostFields
@@ -73,7 +87,12 @@ const ProductPricingStep = ({
             draftCosting={draftCosting}
             editRecipe={editRecipe}
           />
-          {!linksItem && (
+          {recipeOnly && (
+            <p className="md:col-span-2 rounded-lg bg-muted/30 px-4 py-3 text-xs text-muted-foreground">
+              {t("page.product.form.inventoryMode.stockUnused")}
+            </p>
+          )}
+          {!linksItem && !recipeOnly && (
             <>
               <FormField
                 control={form.control}
@@ -81,11 +100,6 @@ const ProductPricingStep = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t("page.product.form.stock")}</FormLabel>
-                    {form.watch("inventoryMode") === "make_to_order" && (
-                      <p className="text-xs text-muted-foreground">
-                        {t("page.product.form.inventoryMode.stockUnused")}
-                      </p>
-                    )}
                     <Input
                       type="text"
                       inputMode="numeric"
@@ -206,6 +220,7 @@ ProductPricingStep.propTypes = {
   costingStore: PropTypes.any,
   draftCosting: PropTypes.object,
   editRecipe: PropTypes.node,
+  recipeCard: PropTypes.node,
   children: PropTypes.node
 };
 

@@ -17,13 +17,14 @@ const P = "page.product.form.inventoryMode";
 // is the product's stored mode: a retired mode (hybrid) is offered only to
 // the product that already has it, and so is a recipe mode while the Produksi
 // module (the BOM page) is off. With `hasRecipe` the "needs a recipe" warning
-// is done with.
+// is done with; with `recipeBelow` it points at the recipe card under it.
 const InventoryModeField = ({
   value,
   onChange,
   productId,
   savedMode = null,
-  hasRecipe = false
+  hasRecipe = false,
+  recipeBelow = false
 }) => {
   const { t } = useTranslation();
   const mode = INVENTORY_MODES.includes(value) ? value : "stocked";
@@ -66,7 +67,9 @@ const InventoryModeField = ({
       {usesRecipe && productionOn && !hasRecipe && (
         <p className="text-xs text-amber-700 dark:text-amber-400" role="note">
           {t(`${P}.recipeRequired`)}{" "}
-          {productId ? (
+          {recipeBelow ? (
+            t(`${P}.recipeBelow`)
+          ) : productId ? (
             <Link
               to={`/bom/add?productId=${productId}`}
               className="font-medium text-primary underline-offset-2 hover:underline">
@@ -86,7 +89,8 @@ InventoryModeField.propTypes = {
   onChange: PropTypes.func.isRequired,
   productId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   savedMode: PropTypes.string,
-  hasRecipe: PropTypes.bool
+  hasRecipe: PropTypes.bool,
+  recipeBelow: PropTypes.bool
 };
 
 export default InventoryModeField;

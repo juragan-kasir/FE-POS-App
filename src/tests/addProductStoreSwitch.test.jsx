@@ -205,19 +205,25 @@ describe("AddProduct — category selection resets on store switch", () => {
 });
 
 // APP-3: the recipe hint points at a page the Produksi module closes.
-describe("AddProduct — recipe card follows the Produksi module", () => {
+describe("AddProduct — selling by recipe follows the Produksi module", () => {
   beforeEach(() => getAllCategoryActive.mockResolvedValue({ data: [] }));
   afterEach(() => useModulesStore.setState({ modules: null }));
+  const openPriceStep = async () =>
+    fireEvent.click(await screen.findByText("page.product.step.price"));
+  const byRecipe = { name: /inventoryMode\.make_to_order/ };
 
-  test("on: the recipe card is shown", async () => {
+  test("on: choosing it opens the recipe card", async () => {
     renderPage();
+    await openPriceStep();
+    fireEvent.click(await screen.findByRole("radio", byRecipe));
     expect(await screen.findByText("page.product.form.composition")).toBeInTheDocument();
   });
 
-  test("off: no recipe card", async () => {
+  test("off: the choice is not offered", async () => {
     useModulesStore.setState({ modules: ["inventory"] });
     renderPage();
-    await screen.findByText("pick-store-A");
-    expect(screen.queryByText("page.product.form.composition")).not.toBeInTheDocument();
+    await openPriceStep();
+    await screen.findByRole("radio", { name: /inventoryMode\.stocked/ });
+    expect(screen.queryByRole("radio", byRecipe)).not.toBeInTheDocument();
   });
 });

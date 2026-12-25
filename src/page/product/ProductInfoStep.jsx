@@ -25,12 +25,10 @@ const ProductInfoStep = ({
   isSuperAdmin,
   noStockOpname,
   optionalOpen,
-  onOptionalOpenChange,
-  recipeCard
+  onOptionalOpenChange
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const tipeProduk = form.watch("tipeProduk");
   const setOptionalOpen = onOptionalOpenChange;
   const unitOptions = productUnitOptions(t);
 
@@ -387,8 +385,6 @@ const ProductInfoStep = ({
           </CollapsibleContent>
         </Collapsible>
       </div>
-
-      {tipeProduk === "menu" && recipeCard}
     </div>
   );
 };
@@ -400,8 +396,7 @@ ProductInfoStep.propTypes = {
   isSuperAdmin: PropTypes.bool,
   noStockOpname: PropTypes.bool,
   optionalOpen: PropTypes.bool,
-  onOptionalOpenChange: PropTypes.func.isRequired,
-  recipeCard: PropTypes.node
+  onOptionalOpenChange: PropTypes.func.isRequired
 };
 
 export default ProductInfoStep;

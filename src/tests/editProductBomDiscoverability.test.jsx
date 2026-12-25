@@ -65,7 +65,9 @@ jest.mock("@/services/product", () => ({
   getIngredients: jest.fn(() => Promise.resolve({ data: [] }))
 }));
 jest.mock("@/services/bom", () => ({
-  getBomByProduct: jest.fn()
+  getBomByProduct: jest.fn(),
+  getBomCosting: jest.fn(() => Promise.resolve({ recipes: [] })),
+  addBom: jest.fn(() => Promise.resolve({ success: true }))
 }));
 jest.mock("@/services/category", () => ({
   getAllCategoryActive: jest.fn(() => Promise.resolve({ data: [{ id: 5, name: "Drinks" }] }))
@@ -142,49 +144,73 @@ const renderPage = () => {
 // a discoverability affordance pointing at BOM, the system that actually
 // drives ingredient stock deduction — Komposisi itself is unchanged and
 // stays display/reference-only.
+const openPriceStep = async () => {
+  await screen.findByDisplayValue("Kopi");
+  fireEvent.click(screen.getByText("page.product.step.price"));
+};
+const byRecipe = { ...seededProduct, inventoryMode: "make_to_order" };
+
 describe("EditProduct — BOM discoverability from the Komposisi section", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    getProductById.mockResolvedValue({ data: seededProduct });
+    getProductById.mockResolvedValue({ data: byRecipe });
   });
 
-  test("no existing BOM: shows a create-BOM action that preselects this product", async () => {
+  test("sold from own stock: no recipe card until selling by recipe is chosen", async () => {
+    getProductById.mockResolvedValue({ data: seededProduct });
+    getBomByProduct.mockResolvedValue(null);
+    renderPage();
+    await openPriceStep();
+    expect(screen.queryByTestId("product-recipe-card")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: /inventoryMode\.make_to_order/ }));
+    expect(screen.getByTestId("product-recipe-card")).toBeInTheDocument();
+  });
+
+  test("no BOM and several stores: a create-BOM action that preselects this product", async () => {
+    getProductById.mockResolvedValue({ data: { ...byRecipe, store: ["1", "2"] } });
     getBomByProduct.mockResolvedValue(null);
     renderPage();
 
-    await screen.findByDisplayValue("Kopi");
-    const createButton = await screen.findByText("page.product.form.createBom");
-
-    fireEvent.click(createButton);
+    await openPriceStep();
+    expect(await screen.findByText("page.product.form.noBomYet")).toBeInTheDocument();
+    fireEvent.click(await screen.findByText("page.product.form.createBom"));
     expect(mockNavigate).toHaveBeenCalledWith("/bom/add?productId=1");
   });
 
-  test("existing BOM: shows a manage-BOM action that links to that BOM's detail page", async () => {
+  test("no BOM yet, one store: the first recipe is typed right here", async () => {
+    getBomByProduct.mockResolvedValue(null);
+    renderPage();
+    await openPriceStep();
+    expect(
+      await screen.findByText("page.product.form.recipeDraft.noIngredients")
+    ).toBeInTheDocument();
+  });
+
+  test("the recipe could not be loaded: no second recipe is offered", async () => {
+    getBomByProduct.mockRejectedValue(new Error("offline"));
+    renderPage();
+    await openPriceStep();
+    await waitFor(() => expect(getBomByProduct).toHaveBeenCalled());
+    expect(
+      screen.queryByText("page.product.form.recipeDraft.noIngredients")
+    ).not.toBeInTheDocument();
+  });
+
+  test("existing BOM: one edit-recipe action that opens that BOM", async () => {
     getBomByProduct.mockResolvedValue({ data: { id: 42, productId: 1 } });
     renderPage();
 
-    await screen.findByDisplayValue("Kopi");
-    const manageButton = await screen.findByText("page.product.form.manageBom");
+    await openPriceStep();
+    const editButton = await screen.findByText("page.recipeHpp.editRecipe");
 
-    fireEvent.click(manageButton);
-    expect(mockNavigate).toHaveBeenCalledWith("/bom/detail?id=42");
-  });
-
-  // BA finding #3: the recipe is owned by the BOM — no manual editor here.
-  test("no BOM yet: says so and offers no manual composition editor", async () => {
-    getBomByProduct.mockResolvedValue(null);
-    renderPage();
-
-    await screen.findByDisplayValue("Kopi");
-    await waitFor(() => expect(screen.getByText("page.product.form.noBomYet")).toBeInTheDocument());
-    expect(screen.queryByText("page.product.form.compositionBomNotice")).not.toBeInTheDocument();
-    expect(screen.queryByText("page.product.form.addIngredient")).not.toBeInTheDocument();
+    fireEvent.click(editButton);
+    expect(mockNavigate).toHaveBeenCalledWith("/bom/add?id=42");
   });
 
   test("existing BOM: shows the BOM recipe read-only, in base units", async () => {
     getProductById.mockResolvedValue({
       data: {
-        ...seededProduct,
+        ...byRecipe,
         composition: [
           { ingredientId: 7, name: "Bakso Halus", qty: 5, unit: "butir" },
           { ingredientId: 8, name: "Mie Kuning", qty: 1, unit: "porsi" }
@@ -194,7 +220,7 @@ describe("EditProduct — BOM discoverability from the Komposisi section", () =>
     getBomByProduct.mockResolvedValue({ data: { id: 42, productId: 1 } });
     renderPage();
 
-    await screen.findByDisplayValue("Kopi");
+    await openPriceStep();
     expect(await screen.findByText("Bakso Halus")).toBeInTheDocument();
     expect(screen.getByText("5 butir")).toBeInTheDocument();
     expect(screen.getByText("1 porsi")).toBeInTheDocument();
@@ -215,7 +241,7 @@ describe("EditProduct — Produksi module off", () => {
     getProductById.mockResolvedValue({ data: seededProduct });
     renderPage();
 
-    await screen.findByDisplayValue("Kopi");
+    await openPriceStep();
     expect(getBomByProduct).not.toHaveBeenCalled();
     expect(screen.queryByText("page.product.form.composition")).not.toBeInTheDocument();
     expect(screen.queryByText("page.product.form.createBom")).not.toBeInTheDocument();
@@ -229,9 +255,10 @@ describe("EditProduct — Produksi module off", () => {
       }
     });
     renderPage();
+    await openPriceStep();
 
     expect(await screen.findByText("Bakso Halus")).toBeInTheDocument();
-    expect(screen.queryByText("page.product.form.manageBom")).not.toBeInTheDocument();
+    expect(screen.queryByText("page.recipeHpp.editRecipe")).not.toBeInTheDocument();
     expect(screen.queryByText("page.product.form.createBom")).not.toBeInTheDocument();
     expect(screen.queryByText("page.product.form.recipeFromBom")).not.toBeInTheDocument();
   });
