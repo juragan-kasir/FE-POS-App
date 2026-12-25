@@ -6603,6 +6603,7 @@
   "page.register.toast.success": "Success",
   "page.register.toast.successDescription": "Pendaftaran berhasil",
   "page.report.sales": "Sales",
+  "page.reservation.tableTaken": "Meja ini sudah dipesan di jam itu. Pilih meja atau jam lain.",
   "page.reservation.endsNextDay": "Selesai di hari berikutnya",
   "page.reservation.addButton": "Tambah Reservasi",
   "page.reservation.columns.actions": "Aksi",
