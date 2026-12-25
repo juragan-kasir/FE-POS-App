@@ -31,7 +31,9 @@ import { useForm } from "react-hook-form";
 describe("unsaved-changes store", () => {
   beforeEach(() => markAllClean());
 
-  test("tracks multiple dirty owners and clears all", () => {
+  // A listener told inside the input event re-renders the page before React's
+  // onChange, and the first typed letter is lost.
+  test("tracks multiple dirty owners, and tells the page after the event", async () => {
     const listener = jest.fn();
     const unsubscribe = subscribe(listener);
 
@@ -41,7 +43,8 @@ describe("unsaved-changes store", () => {
 
     markAllClean();
     expect(getDirty()).toBe(false);
-    expect(listener).toHaveBeenCalled();
+    expect(listener).not.toHaveBeenCalled();
+    await waitFor(() => expect(listener).toHaveBeenCalled());
 
     unsubscribe();
   });

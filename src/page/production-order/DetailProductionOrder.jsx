@@ -69,7 +69,7 @@ const DetailProductionOrder = () => {
     );
   }
 
-  const st = statusDetail[order.status] || statusDetail.draft;
+  const st = statusDetail[order?.status] || statusDetail.draft;
   const StatusIcon = st.icon;
 
   return (

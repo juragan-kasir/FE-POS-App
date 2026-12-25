@@ -37,6 +37,15 @@ const DetailStockTransfer = React.lazy(() => import("@/page/stock-transfer/Detai
 // Production Order
 const ProductionOrderList = React.lazy(() => import("@/page/production-order/ProductionOrderList"));
 const AddProductionOrder = React.lazy(() => import("@/page/production-order/AddProductionOrder"));
+const IngredientProcessingList = React.lazy(
+  () => import("@/page/ingredient-processing/IngredientProcessingList")
+);
+const AddIngredientProcessing = React.lazy(
+  () => import("@/page/ingredient-processing/AddIngredientProcessing")
+);
+const DetailIngredientProcessing = React.lazy(
+  () => import("@/page/ingredient-processing/DetailIngredientProcessing")
+);
 const DetailProductionOrder = React.lazy(
   () => import("@/page/production-order/DetailProductionOrder")
 );
@@ -81,6 +90,10 @@ export const inventoryRoutes = (
     <Route path="/production-order" element={<ProductionOrderList />} />
     <Route path="/add-production-order" element={<AddProductionOrder />} />
     <Route path="/production-order/detail" element={<DetailProductionOrder />} />
+
+    <Route path="/ingredient-processing" element={<IngredientProcessingList />} />
+    <Route path="/add-ingredient-processing" element={<AddIngredientProcessing />} />
+    <Route path="/ingredient-processing/detail" element={<DetailIngredientProcessing />} />
 
     <Route path="/goods-receipt" element={<GoodsReceiptList />} />
     <Route path="/add-goods-receipt" element={<AddGoodsReceipt />} />

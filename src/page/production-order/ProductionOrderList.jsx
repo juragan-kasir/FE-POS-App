@@ -43,6 +43,7 @@ import NoStore from "@/components/ui/NoStore";
 import PageHeader from "@/components/ui/PageHeader";
 import { useLocations } from "@/queries/useLocations";
 import { dateLocale } from "@/lib/locale";
+import ProductionTabs from "@/page/ingredient-processing/ProductionTabs";
 
 const ProductionOrderList = () => {
   const { t } = useTranslation();
@@ -344,6 +345,7 @@ const ProductionOrderList = () => {
           </Button>
         )}
       </PageHeader>
+      <ProductionTabs />
 
       {locData && (locData?.data || []).length === 0 ? (
         <NoStore />
