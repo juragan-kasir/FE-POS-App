@@ -6261,6 +6261,8 @@
   "page.purchaseOrder.add.draftModalDesc": "PO data will be saved as draft",
   "page.purchaseOrder.add.draftConfirm": "Yes, Save Draft",
   "page.purchaseOrder.add.conversionPlaceholder": "1 {{unit}} = ? stok",
+  "page.purchaseOrder.add.conversionResult": "{{qty}} {{unit}} = {{total}} {{base}} into stock",
+  "page.purchaseOrder.add.conversionAsk": "This ingredient is counted in {{base}}. Enter how many {{base}} are in 1 {{unit}}.",
   "page.purchaseOrder.add.selectStore": "Select Store",
   "page.purchaseOrder.add.store": "Store",
   "page.purchaseOrder.add.supplier": "Supplier",
@@ -10360,7 +10362,5 @@
   "page.product.form.recipeDraft.failed": "The product was saved, but its recipe was not",
   "page.ingredient.form.stockUnitHint": "{{qty}} {{base}} = {{converted}} {{unit}}. Enter it in {{base}} (1 {{unit}} = {{factor}} {{base}}).",
   "page.bom.add.form.yieldHintStart": "Everything the ingredients below make. Example: 1 kg of ginger makes 10 liters.",
-  "page.ingredient.form.stockEquals": "{{qty}} {{base}} = {{converted}} {{unit}}",
-  "page.purchaseOrder.add.conversionResult": "{{qty}} {{unit}} = {{total}} {{base}} into stock",
-  "page.purchaseOrder.add.conversionAsk": "This ingredient is counted in {{base}}. Enter how many {{base}} are in 1 {{unit}}."
+  "page.ingredient.form.stockEquals": "{{qty}} {{base}} = {{converted}} {{unit}}"
 }
