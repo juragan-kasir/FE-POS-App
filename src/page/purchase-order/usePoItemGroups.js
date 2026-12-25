@@ -1,6 +1,13 @@
 import { useMemo, useState } from "react";
 import { safeGet } from "@/lib/safe-lookup";
-import { EMPTY_ITEM, emptyGroup, filledItemsOf, isFilledItem } from "./poForm";
+import {
+  EMPTY_ITEM,
+  emptyGroup,
+  filledItemsOf,
+  findIngredient,
+  isFilledItem,
+  unitConversion
+} from "./poForm";
 
 const CLEARED_ITEM_FIELDS = {
   name: "",
@@ -24,8 +31,15 @@ const supplierProductOptions = (suppliers) =>
     ])
   );
 
-const pickedItem = (item, option) => {
-  if (!option) return { ...item, ...CLEARED_ITEM_FIELDS };
+const NO_INGREDIENTS = [];
+
+const pickedItem = (item, option, ingredients) => {
+  if (!option) return { ...item, ...CLEARED_ITEM_FIELDS, conversionToBase: 1 };
+  const unit = option.unit || item.unit;
+  const ingredient = findIngredient(ingredients, {
+    product: option.productId,
+    name: option.name
+  });
   return {
     ...item,
     name: option.name,
@@ -33,15 +47,16 @@ const pickedItem = (item, option) => {
     productName: option.name,
     ingredient: null,
     ingredientName: null,
-    unit: option.unit || item.unit,
-    price: option.price
+    unit,
+    price: option.price,
+    conversionToBase: unitConversion(ingredient, unit) ?? 1
   };
 };
 
 const mapAt = (list, index, update) =>
   list.map((entry, i) => (i === index ? update(entry) : entry));
 
-export const usePoItemGroups = ({ initialGroups, suppliers }) => {
+export const usePoItemGroups = ({ initialGroups, suppliers, ingredients = NO_INGREDIENTS }) => {
   const [groups, setGroups] = useState(initialGroups);
   const [supplierChange, setSupplierChange] = useState(null);
   const [supplierRemove, setSupplierRemove] = useState(null);
@@ -103,6 +118,20 @@ export const usePoItemGroups = ({ initialGroups, suppliers }) => {
         items: mapAt(g.items, iIdx, (it) => ({ ...it, [field]: value }))
       }))
     );
+  // A known ingredient brings its own pack size when the unit changes.
+  const updateItemUnit = (gIdx, iIdx, unit) =>
+    setGroups((prev) =>
+      mapAt(prev, gIdx, (g) => ({
+        ...g,
+        items: mapAt(g.items, iIdx, (it) => {
+          const ingredient = findIngredient(ingredients, it);
+          return ingredient
+            ? { ...it, unit, conversionToBase: unitConversion(ingredient, unit) ?? 1 }
+            : { ...it, unit };
+        })
+      }))
+    );
+  const ingredientFor = (item) => findIngredient(ingredients, item);
   const applySupplierChange = (gIdx, supplierId) =>
     setGroups((prev) =>
       mapAt(prev, gIdx, () => ({ supplier: supplierId, items: [{ ...EMPTY_ITEM }] }))
@@ -146,7 +175,7 @@ export const usePoItemGroups = ({ initialGroups, suppliers }) => {
     setGroups((prev) =>
       mapAt(prev, gIdx, (g) => {
         const option = supplierItems(g.supplier).find((o) => o.value === value);
-        return { ...g, items: mapAt(g.items, iIdx, (it) => pickedItem(it, option)) };
+        return { ...g, items: mapAt(g.items, iIdx, (it) => pickedItem(it, option, ingredients)) };
       })
     );
 
@@ -188,6 +217,8 @@ export const usePoItemGroups = ({ initialGroups, suppliers }) => {
     addGroup,
     addItem,
     updateItem,
+    updateItemUnit,
+    ingredientFor,
     pickGroupSupplier,
     clearGroupSupplier,
     requestRemoveItem,

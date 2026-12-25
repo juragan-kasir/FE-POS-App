@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { editPurchaseOrder, getPurchaseOrderById } from "@/services/purchase-order";
 import { getAllSupplier } from "@/services/supplier";
+import { getAllIngredients } from "@/services/ingredient";
 import { getAllEmployee } from "@/services/employee";
 import { Card } from "@/components/ui/card";
 import { Loading } from "@/components/ui/loading";
@@ -154,7 +155,17 @@ const EditPurchaseOrder = () => {
     { enabled: !!selectedStore, staleTime: CACHE_TIME }
   );
   const suppliers = useMemo(() => suppliersData?.data || [], [suppliersData]);
-  const groupsApi = usePoItemGroups({ initialGroups: [emptyGroup()], suppliers });
+  const { data: ingredientData, isLoading: ingredientsLoading } = useQuery(
+    ["ingredients-prefill", selectedStore],
+    () =>
+      getAllIngredients({ limit: LIST_LIMIT, status: "active", store: selectedStore || undefined }),
+    { enabled: !!selectedStore, staleTime: CACHE_TIME }
+  );
+  const groupsApi = usePoItemGroups({
+    initialGroups: [emptyGroup()],
+    suppliers,
+    ingredients: ingredientData?.data
+  });
   const { groups } = groupsApi;
 
   useEffect(() => {
@@ -361,7 +372,7 @@ const EditPurchaseOrder = () => {
           header={header}
           groupsApi={groupsApi}
           totals={totals}
-          suppliersLoading={suppliersLoading}
+          suppliersLoading={suppliersLoading || ingredientsLoading}
           requestLockReason={requestLockReason}
           financialLockReason={financialLockReason}
           hasAdditionalCostNotes

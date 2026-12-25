@@ -40,7 +40,8 @@ import {
   isDiscountOverTotal,
   isFilledItem,
   poSchemaInput,
-  poTotals
+  poTotals,
+  unitConversion
 } from "./poForm";
 import { usePoHeaderState } from "./usePoHeaderState";
 import { usePoItemGroups } from "./usePoItemGroups";
@@ -85,8 +86,15 @@ const groupsFromPrefill = (prefillNames, ingredients) => {
       ingredient: ing.id,
       ingredientName: ing.name,
       unit: ing.unit || "pcs",
+      conversionToBase: unitConversion(ing, ing.unit) ?? 1,
       price: Number(ing.costPrice) || 0,
-      qty: Math.max(Number(ing.minStock) - Number(ing.stock), 1)
+      // Stock is counted in the stock unit; order whole purchase units.
+      qty: Math.max(
+        Math.ceil(
+          (Number(ing.minStock) - Number(ing.stock)) / (unitConversion(ing, ing.unit) || 1)
+        ),
+        1
+      )
     });
   });
   const resolved = [...bySupplier.entries()].map(([supplierId, items]) => ({
@@ -204,19 +212,20 @@ const AddPurchaseOrder = () => {
   );
   const suppliers = useMemo(() => suppliersData?.data || [], [suppliersData]);
 
-  const groupsApi = usePoItemGroups({
-    initialGroups: initialGroupsFrom(prefillNames, prefillSupplier),
-    suppliers
-  });
-  const { groups, setGroups } = groupsApi;
-
-  const { data: prefillData } = useQuery(
+  const { data: ingredientData, isLoading: ingredientsLoading } = useQuery(
     ["ingredients-prefill", selectedStore],
     () =>
       getAllIngredients({ limit: LIST_LIMIT, status: "active", store: selectedStore || undefined }),
-    { enabled: !!selectedStore && prefillNames.length > 0, staleTime: CACHE_TIME }
+    { enabled: !!selectedStore, staleTime: CACHE_TIME }
   );
-  const prefillIngredients = prefillData?.data;
+  const groupsApi = usePoItemGroups({
+    initialGroups: initialGroupsFrom(prefillNames, prefillSupplier),
+    suppliers,
+    ingredients: ingredientData?.data
+  });
+  const { groups, setGroups } = groupsApi;
+
+  const prefillIngredients = prefillNames.length > 0 ? ingredientData?.data : undefined;
   const prefillResolved = useRef(false);
 
   useEffect(() => {
@@ -418,7 +427,7 @@ const AddPurchaseOrder = () => {
             header={header}
             groupsApi={groupsApi}
             totals={totals}
-            suppliersLoading={suppliersLoading}
+            suppliersLoading={suppliersLoading || ingredientsLoading}
           />
           {/* ponytail: mobile = 3 tombol setara memenuhi lebar; desktop
                   tetap satu baris justify-between */}

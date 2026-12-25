@@ -6261,6 +6261,8 @@
   "page.purchaseOrder.add.draftModalDesc": "PO data will be saved as draft",
   "page.purchaseOrder.add.draftConfirm": "Yes, Save Draft",
   "page.purchaseOrder.add.conversionPlaceholder": "1 {{unit}} = ? stok",
+  "page.purchaseOrder.add.conversionResult": "{{qty}} {{unit}} = {{total}} {{base}} into stock",
+  "page.purchaseOrder.add.conversionAsk": "This ingredient is counted in {{base}}. Enter how many {{base}} are in 1 {{unit}}.",
   "page.purchaseOrder.add.selectStore": "Select Store",
   "page.purchaseOrder.add.store": "Store",
   "page.purchaseOrder.add.supplier": "Supplier",

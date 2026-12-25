@@ -6197,6 +6197,8 @@
   "page.purchaseOrder.add.draftModalDesc": "Data PO akan disimpan sebagai draft",
   "page.purchaseOrder.add.draftConfirm": "Ya, Simpan Draft",
   "page.purchaseOrder.add.conversionPlaceholder": "1 {{unit}} = ? stok",
+  "page.purchaseOrder.add.conversionResult": "{{qty}} {{unit}} = {{total}} {{base}} masuk stok",
+  "page.purchaseOrder.add.conversionAsk": "Bahan ini dihitung per {{base}}. Isi: 1 {{unit}} = berapa {{base}}?",
   "page.purchaseOrder.add.selectStore": "Pilih Toko",
   "page.purchaseOrder.add.store": "Toko",
   "page.purchaseOrder.add.supplier": "Supplier",

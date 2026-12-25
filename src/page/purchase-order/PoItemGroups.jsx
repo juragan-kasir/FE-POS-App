@@ -8,6 +8,7 @@ import { Combobox } from "@/components/ui/combobox";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import { UNIT_OPTIONS, formatIDR, parseDecimal, parseIDR } from "./poForm";
 import { formatRupiah, formatQty } from "@/lib/format";
+import PoConversionHint from "./PoConversionHint";
 
 const PoItemGroups = ({
   groupsApi,
@@ -132,7 +133,7 @@ const PoItemGroups = ({
                             <Combobox
                               options={UNIT_OPTIONS}
                               value={item.unit}
-                              onChange={(val) => groupsApi.updateItem(gIdx, iIdx, "unit", val)}
+                              onChange={(val) => groupsApi.updateItemUnit(gIdx, iIdx, val)}
                               placeholder="pcs"
                               searchPlaceholder={t("common.search")}
                             />
@@ -158,11 +159,10 @@ const PoItemGroups = ({
                                 unit: item.unit || "pcs"
                               })}
                             />
-                            <p className="text-xs text-muted-foreground text-center mt-0.5">
-                              {t("page.purchaseOrder.add.conversionPlaceholder", {
-                                unit: item.unit || "pcs"
-                              })}
-                            </p>
+                            <PoConversionHint
+                              item={item}
+                              ingredient={groupsApi.ingredientFor(item)}
+                            />
                           </div>
                         </td>
                         <td className="px-3 py-2">
