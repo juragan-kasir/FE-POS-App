@@ -36,6 +36,7 @@ import {
 import { Card } from "@/components/ui/card";
 import Modal from "@/components/organism/modal";
 import { useTranslation } from "react-i18next";
+import { useReservationTimes } from "./useReservationTimes";
 import MissingFieldsModal from "@/components/organism/MissingFieldsModal";
 import { getMissingFields } from "@/lib/validation";
 import PageHeader from "@/components/ui/PageHeader";
@@ -45,19 +46,6 @@ import { useFormExit } from "@/hooks/useLeaveGuard";
 import { createdId } from "@/utils/createdRecord";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { useSingleStore } from "@/hooks/useSingleStore";
-
-const DAY_NAMES = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-
-function generateTimeSlots(open, close) {
-  const [oh, om] = open.split(":").map(Number);
-  const [ch, cm] = close.split(":").map(Number);
-  const start = oh * 60 + om,
-    end = ch * 60 + cm;
-  const slots = [];
-  for (let m = start; m <= end; m += 30)
-    slots.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
-  return slots;
-}
 
 const AddReservation = () => {
   const { t } = useTranslation();
@@ -131,9 +119,6 @@ const AddReservation = () => {
   useEffect(() => {
     if (singleStore && !selectedStore) form.setValue("store", String(singleStore.id));
   }, [singleStore, selectedStore]);
-  const reservationDate = form.watch("reservationDate");
-  const startTime = form.watch("startTime");
-  const endTime = form.watch("endTime");
 
   useEffect(() => {
     if (selectedStore) {
@@ -149,33 +134,8 @@ const AddReservation = () => {
   }, [selectedStore]);
 
   const openingHours = locationDetail?.openingHours || [];
-  const offDays = openingHours
-    .filter((oh) => !oh.open && !oh.close)
-    .map((oh) => DAY_NAMES.indexOf(oh.day));
-  const isOffDay = reservationDate ? offDays.includes(reservationDate.getDay()) : false;
-  const dayName = reservationDate ? DAY_NAMES[reservationDate.getDay()] : null;
-  const dayHours = openingHours.find((oh) => oh.day === dayName);
-  const timeSlots = isOffDay
-    ? []
-    : dayHours?.open && dayHours?.close
-      ? generateTimeSlots(dayHours.open, dayHours.close)
-      : null;
+  const { offDays, startSlots, endSlots, isNextDay } = useReservationTimes(form, openingHours);
   const detailLoading = !!selectedStore && !locationDetail;
-
-  useEffect(() => {
-    if (isOffDay && (startTime || endTime)) {
-      form.setValue("startTime", "");
-      form.setValue("endTime", "");
-    }
-  }, [isOffDay]);
-
-  useEffect(() => {
-    if (reservationDate && dayHours?.open && dayHours?.close) {
-      const valid = generateTimeSlots(dayHours.open, dayHours.close);
-      if (startTime && !valid.includes(startTime)) form.setValue("startTime", "");
-      if (endTime && !valid.includes(endTime)) form.setValue("endTime", "");
-    }
-  }, [locationDetail, reservationDate]);
 
   const loadTablesByStore = async () => {
     setLoadingTables(true);
@@ -214,14 +174,14 @@ const AddReservation = () => {
     const payload = {
       store: Number(values.store),
       customerName: values.customerName,
-      customerPhone: values.customerPhone || null,
-      customerEmail: values.customerEmail || null,
+      customerPhone: values.customerPhone || "",
+      customerEmail: values.customerEmail || "",
       guestCount: Number(values.guestCount),
       reservationDate: values.reservationDate ? format(values.reservationDate, "yyyy-MM-dd") : "",
       startTime: values.startTime,
       endTime: values.endTime || null,
       tableId: values.tableId && values.tableId !== "none" ? Number(values.tableId) : null,
-      notes: values.notes || null
+      notes: values.notes || ""
     };
     createMutation.mutate(payload);
   };
@@ -314,7 +274,7 @@ const AddReservation = () => {
                     <TimePicker
                       {...field}
                       placeholder={t("page.discount.form.placeholder.startTime")}
-                      slots={timeSlots}
+                      slots={startSlots}
                       disabled={detailLoading}
                     />
                     <FormMessage />
@@ -330,9 +290,14 @@ const AddReservation = () => {
                     <TimePicker
                       {...field}
                       placeholder={t("page.discount.form.placeholder.endTime")}
-                      slots={timeSlots}
+                      slots={endSlots}
                       disabled={detailLoading}
                     />
+                    {isNextDay && (
+                      <p className="text-xs text-muted-foreground">
+                        {t("page.reservation.endsNextDay")}
+                      </p>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
