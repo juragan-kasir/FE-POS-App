@@ -2,7 +2,12 @@
 import { sidebarMenuSuperAdmin } from "@/utils/sidebar-menu";
 import { safeGet } from "@/lib/safe-lookup";
 import { readRememberedUser } from "@/lib/remembered-session";
-import { bypassesMenuPermissions, isGlobalSuperAdmin } from "@/utils/role";
+import {
+  bypassesMenuPermissions,
+  getDashboardHref,
+  isGlobalSuperAdmin,
+  isSuperAdminRole
+} from "@/utils/role";
 
 export const parseAccessMenu = (accessMenu) => {
   if (Array.isArray(accessMenu)) return accessMenu;
@@ -193,6 +198,13 @@ export const hasMenuAccess = (user, href, actions) => {
   return hasExplicitMenuAccess(user, href, actions);
 };
 
+// Every menu-controlled account is given the super admin menu list, whose
+// Dashboard only opens for super_admin. Others get the dashboard of their role.
+const ownDashboard = (item, user) =>
+  item.href === "/dashboard-super-admin" && !isSuperAdminRole(user)
+    ? { ...item, href: getDashboardHref(user), i18nKey: "sidebar.dashboardAdmin" }
+    : item;
+
 export const filterMenuByPermission = (menuItems, user) => {
   if (!user) return [];
   const bypass = bypassesMenuPermissions(user);
@@ -207,7 +219,7 @@ export const filterMenuByPermission = (menuItems, user) => {
         const filteredChildren = filterItems(item.children);
         if (filteredChildren.length > 0) result.push({ ...item, children: filteredChildren });
       } else if (hasAccess(item.href, item.actions)) {
-        result.push(item);
+        result.push(ownDashboard(item, user));
       }
       return result;
     }, []);
