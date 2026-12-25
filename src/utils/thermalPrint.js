@@ -1,5 +1,6 @@
 import { buildReceiptModel, receiptPrintCss, renderReceiptElement } from "@/utils/receiptDocument";
 import { getToken } from "@/utils/cookies";
+import { formatQty } from "@/lib/format";
 
 const RECEIPT_WIDTH = 48;
 
@@ -62,7 +63,10 @@ export const generateESCPOS = (data, opts = {}) => {
     enc += item.name + "\n";
     if (item.variant) enc += "  - " + item.variant + "\n";
     item.addons.forEach((name) => (enc += "  + " + name + "\n"));
-    enc += row([`${item.qty} x ${formatPrice(item.price)}`, formatPrice(item.total)]);
+    enc += row([
+      `${formatQty(item.qty, item.unit)} x ${formatPrice(item.price)}`,
+      formatPrice(item.total)
+    ]);
   });
   enc += line("-", W) + "\n";
   m.totals.forEach((r) => (enc += row(r)));

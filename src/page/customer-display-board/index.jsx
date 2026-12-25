@@ -16,7 +16,8 @@ import ThankYouModal from "./ThankYouModal";
 import QrisPaymentModal from "./QrisPaymentModal";
 import { useLocations } from "@/queries/useLocations";
 import { Button } from "@/components/ui/button";
-import { formatRupiah } from "@/lib/format";
+import { formatQty, formatRupiah } from "@/lib/format";
+import { isMeasuredUnit } from "@/utils/quantityPrice";
 
 const EVENT_RECENCY_MS = 30000;
 
@@ -50,7 +51,11 @@ const OrderItemRow = ({ item }) => {
         </div>
       </div>
       <div className="flex items-center gap-5 shrink-0">
-        <span className="text-2xl font-black text-primary">{item.count || 0}x</span>
+        <span className="text-2xl font-black text-primary">
+          {isMeasuredUnit(item.unit)
+            ? formatQty(item.count, item.unit)
+            : `${formatQty(item.count)}x`}
+        </span>
         <span className="font-bold text-foreground text-lg font-mono min-w-[110px] text-right">
           {formatIDR(item.totalPrice)}
         </span>
@@ -152,8 +157,9 @@ const CustomerDisplayBoard = () => {
   const totalItems = cart?.totalItems ?? items.reduce((sum, i) => sum + (i.count || 0), 0);
   const subtotal = cart?.subtotal ?? 0;
   const taxAmount = cart?.taxAmount ?? 0;
+  const serviceChargeAmount = cart?.serviceChargeAmount ?? 0;
   const taxUnavailable = cart?.taxUnavailable === true;
-  const total = taxUnavailable ? null : (cart?.total ?? subtotal + taxAmount);
+  const total = taxUnavailable ? null : (cart?.total ?? subtotal + taxAmount + serviceChargeAmount);
 
   const toggleFullscreen = () => {
     if (document.fullscreenElement) {
@@ -273,12 +279,22 @@ const CustomerDisplayBoard = () => {
                 <div className="flex items-center justify-between text-lg">
                   <span className="text-muted-foreground">
                     {t("page.customerDisplayBoard.tax", {
-                      rate: Math.round((cart?.taxRate || 0) * 100)
+                      rate: formatQty((cart?.taxRate || 0) * 100)
                     })}
                   </span>
                   <span className="font-semibold text-foreground">{formatIDR(taxAmount)}</span>
                 </div>
               )
+            )}
+            {serviceChargeAmount > 0 && (
+              <div className="flex items-center justify-between text-lg">
+                <span className="text-muted-foreground">
+                  {t("page.cashier.serviceCharge")} ({formatQty(cart?.serviceChargeRate)}%)
+                </span>
+                <span className="font-semibold text-foreground">
+                  {formatIDR(serviceChargeAmount)}
+                </span>
+              </div>
             )}
             <div className="border-t border-border pt-3 flex items-center justify-between">
               <span className="text-lg font-semibold text-foreground">

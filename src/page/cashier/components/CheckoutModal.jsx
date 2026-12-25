@@ -705,6 +705,10 @@ const CheckoutModal = ({
         items: (order.items || []).map((item) => ({
           ...item,
           nameProduct: item.productName,
+          // The create response has no product unit; the cart does.
+          unit:
+            item.unit ??
+            items.find((line) => Number(line.idProduct ?? line.id) === Number(item.product))?.unit,
           count: item.quantity
         })),
         customer: selectedCustomer

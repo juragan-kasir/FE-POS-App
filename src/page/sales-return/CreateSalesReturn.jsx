@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef, useId } from "react";
 import { isReturnable } from "@/utils/paymentStatus";
+import PropTypes from "prop-types";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import { toast } from "sonner";
@@ -24,7 +25,7 @@ import RestockChoice from "./RestockChoice";
 import { Skeleton } from "@/components/ui/skeleton";
 import EmptyState from "@/components/ui/EmptyState";
 import { getOrderById, getOrdersByStore } from "@/services/order";
-import { returnOrder } from "@/services/sales-return";
+import { getAllSalesReturn, returnOrder } from "@/services/sales-return";
 import { getAllTypePayment } from "@/services/type-payment";
 import { getBatches } from "@/services/inventory";
 import Modal from "@/components/organism/modal";
@@ -37,17 +38,20 @@ import VoidOrderDialog from "@/components/organism/VoidOrderDialog";
 import { isAdminRole } from "@/utils/role";
 import { todayDateOnly } from "@/utils/dateOnly";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createdId } from "@/utils/createdRecord";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 import { dateLocale } from "@/lib/locale";
 import {
+  earlierReturns,
   estimateRefund,
   normalizeRefundMethod,
   refundMethodLabel,
   ORIGINAL_REFUND_METHOD
 } from "@/utils/salesReturnRefund";
 import { formatRupiah, formatQty } from "@/lib/format";
+import { cartItemCount, formatQuantity, parseQuantityInput, roundQty } from "@/utils/quantityPrice";
 
 const reasonKeys = [
   "damaged",
@@ -59,6 +63,37 @@ const reasonKeys = [
   "wrongItem",
   "other"
 ];
+
+// A typed quantity: 250 ml is one entry, not 250 clicks on +.
+const ReturnQtyInput = ({ item, onCommit }) => {
+  const { t } = useTranslation();
+  const [text, setText] = useState(formatQuantity(item.qty));
+  useEffect(() => setText(formatQuantity(item.qty)), [item.qty]);
+  const commit = () => {
+    // Whole quantities may be typed with a thousands dot ("1.250").
+    const weighed = !Number.isInteger(item.maxQty);
+    const parsed = parseQuantityInput(weighed ? text : text.replace(/\./g, ""), weighed);
+    if (parsed === null || parsed <= 0 || parsed > item.maxQty) setText(formatQuantity(item.qty));
+    if (parsed !== null && parsed > 0 && parsed !== item.qty) onCommit(parsed);
+  };
+  return (
+    <Input
+      value={text}
+      inputMode="decimal"
+      aria-label={t("page.salesReturn.create.qtyInput", { name: item.productName })}
+      className="h-9 w-20 text-center font-semibold"
+      onFocus={(e) => e.target.select()}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => e.key === "Enter" && commit()}
+    />
+  );
+};
+
+ReturnQtyInput.propTypes = {
+  item: PropTypes.object.isRequired,
+  onCommit: PropTypes.func.isRequired
+};
 
 const CreateSalesReturn = () => {
   const dirtyRef = useDomDirtyTracking();
@@ -105,6 +140,17 @@ const CreateSalesReturn = () => {
   });
 
   const order = orderData?.data;
+  const { data: returnsData } = useQuery(
+    ["sales-returns", "order", orderId],
+    () => getAllSalesReturn({ orderId, limit: 100 }),
+    { enabled: !!orderId, retry: false }
+  );
+  const earlier = useMemo(() => earlierReturns(order, returnsData?.data), [order, returnsData]);
+  const returnableQty = (orderItem) =>
+    Math.max(
+      0,
+      roundQty(Number(orderItem.quantity) - (earlier.returnedQty.get(orderItem.id) || 0))
+    );
   // DR-23 §G: a whole paid order is reversed by an elevated void (immediate
   // refund + full reversal), not by returning every line. order.void is an
   // admin capability (§J) — UX gate only; the server decides.
@@ -237,7 +283,7 @@ const CreateSalesReturn = () => {
   const addItem = (orderItem) => {
     const existing = items.find((i) => i.orderItemId === orderItem.id);
     if (existing) {
-      setItems(items.map((i) => (i.orderItemId === orderItem.id ? { ...i, qty: i.qty + 1 } : i)));
+      updateQty(orderItem.id, existing.qty + 1);
     } else {
       setItems([
         ...items,
@@ -245,11 +291,9 @@ const CreateSalesReturn = () => {
           orderItemId: orderItem.id,
           productId: orderItem.product,
           productName: orderItem.productName,
-          maxQty: orderItem.quantity,
-          qty: 1,
-          price: orderItem.totalPrice
-            ? Math.floor(orderItem.totalPrice / orderItem.quantity)
-            : orderItem.price,
+          maxQty: returnableQty(orderItem),
+          qty: Math.min(1, returnableQty(orderItem)),
+          price: orderItem.price,
           unitAmount: orderItem.totalPrice
             ? orderItem.totalPrice / orderItem.quantity
             : Number(orderItem.price) || 0,
@@ -277,7 +321,7 @@ const CreateSalesReturn = () => {
     setItems(items.filter((i) => i.orderItemId !== orderItemId));
   };
 
-  const totalRefund = estimateRefund(items, order);
+  const totalRefund = estimateRefund(items, order, earlier);
 
   // Submit stays clickable: a click with missing input names what is missing
   // under the field instead of leaving a silently disabled button.
@@ -455,11 +499,15 @@ const CreateSalesReturn = () => {
                     <div className="flex-1">
                       <p className="font-medium">{item.productName}</p>
                       <p className="text-sm text-muted-foreground">
-                        {t("page.salesReturn.create.available")}: {formatQty(item.quantity)}{" "}
-                        {item.unit || "pcs"}
+                        {t("page.salesReturn.create.available")}:{" "}
+                        {formatQty(returnableQty(item), item.unit || "pcs")}
                       </p>
                     </div>
-                    <Button size="sm" variant="success" onClick={() => addItem(item)}>
+                    <Button
+                      size="sm"
+                      variant="success"
+                      disabled={returnableQty(item) <= 0}
+                      onClick={() => addItem(item)}>
                       <Plus size={16} className="mr-1" /> {t("page.salesReturn.create.add")}
                     </Button>
                   </div>
@@ -478,7 +526,7 @@ const CreateSalesReturn = () => {
               </h2>
               <div className="space-y-3">
                 {items.map((item) => {
-                  const itemTotal = item.price * item.qty;
+                  const itemTotal = Math.round(item.unitAmount * item.qty);
                   return (
                     <div
                       key={item.orderItemId}
@@ -486,7 +534,7 @@ const CreateSalesReturn = () => {
                       <div className="flex-1">
                         <p className="font-medium">{item.productName}</p>
                         <p className="text-sm text-muted-foreground">
-                          {formatRupiah(item.price)} × {formatQty(item.qty)} ={" "}
+                          {formatRupiah(item.price)} × {formatQty(item.qty, item.unit)} ={" "}
                           {formatRupiah(itemTotal)}
                         </p>
                         {(() => {
@@ -516,13 +564,23 @@ const CreateSalesReturn = () => {
                           onClick={() => updateQty(item.orderItemId, item.qty - 1)}>
                           <Minus size={14} />
                         </Button>
-                        <span className="w-8 text-center font-semibold">{formatQty(item.qty)}</span>
+                        <ReturnQtyInput
+                          item={item}
+                          onCommit={(qty) => updateQty(item.orderItemId, qty)}
+                        />
                         <Button
                           size="sm"
                           variant="outline"
                           onClick={() => updateQty(item.orderItemId, item.qty + 1)}
                           disabled={item.qty >= item.maxQty}>
                           <Plus size={14} />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => updateQty(item.orderItemId, item.maxQty)}
+                          disabled={item.qty >= item.maxQty}>
+                          {t("page.salesReturn.create.returnAll")}
                         </Button>
                         <Button
                           size="sm"
@@ -556,7 +614,9 @@ const CreateSalesReturn = () => {
                 <span className="text-muted-foreground">
                   {t("page.salesReturn.create.summary.totalQty")}:
                 </span>
-                <span className="font-medium">{items.reduce((sum, i) => sum + i.qty, 0)}</span>
+                <span className="font-medium">
+                  {formatQty(cartItemCount(items.map((i) => ({ ...i, count: i.qty }))))}
+                </span>
               </div>
               <div className="border-t pt-2 mt-2 flex justify-between">
                 <span className="font-semibold">

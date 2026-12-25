@@ -12,7 +12,7 @@ import AbortController from "@/components/organism/abort-controller";
 import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import i18next from "i18next";
-import { refundMethodLabel as methodLabel } from "@/utils/salesReturnRefund";
+import { refundLines, refundMethodLabel as methodLabel } from "@/utils/salesReturnRefund";
 import { formatRupiah, formatQty } from "@/lib/format";
 
 const statusDetail = {
@@ -35,6 +35,10 @@ const statusDetail = {
     class: "bg-red-100 text-red-800"
   }
 };
+
+// The sold unit of the order line; a return made without one is stored "pcs".
+const orderLineUnit = (order, item) =>
+  (order?.items || []).find((line) => line.id === item.orderItem)?.unit || item.unit || "-";
 
 const DetailSalesReturn = () => {
   const { t } = useTranslation();
@@ -189,7 +193,7 @@ const DetailSalesReturn = () => {
                       ],
                       [
                         t("page.salesReturn.detail.field.returnedBy"),
-                        ret.returnedBy || ret.returnedByData?.name || "-"
+                        ret.returnedByData?.fullName || ret.returnedBy || "-"
                       ],
                       [
                         t("page.salesReturn.detail.field.date"),
@@ -226,14 +230,16 @@ const DetailSalesReturn = () => {
                   </thead>
                   <tbody>
                     {ret.items?.length > 0 ? (
-                      ret.items.map((item, i) => (
+                      refundLines(ret).map((item, i) => (
                         <tr key={i} className="border-b border-muted/20">
                           <td className="py-2">{item.productData?.nameProduct || "-"}</td>
-                          <td className="py-2 text-right font-mono">{formatRupiah(item.price)}</td>
+                          <td className="py-2 text-right font-mono">
+                            {formatRupiah(item.amount / (item.qty || 1))}
+                          </td>
                           <td className="py-2 text-right font-mono">{formatQty(item.qty)}</td>
-                          <td className="py-2 text-center">{item.unit || "pcs"}</td>
+                          <td className="py-2 text-center">{orderLineUnit(order, item)}</td>
                           <td className="py-2 text-right font-mono font-semibold">
-                            {formatRupiah((item.qty || 0) * (item.price || 0))}
+                            {formatRupiah(item.amount)}
                           </td>
                           <td className="py-2 pl-4">{item.notes || "-"}</td>
                         </tr>
