@@ -26,6 +26,7 @@ import {
   getRecipeAvailability
 } from "@/services/product";
 import { getCustomerTaxRate } from "@/services/order";
+import { cartItemCount } from "@/utils/quantityPrice";
 import { storeIdsEqual } from "@/utils/storeId";
 import { isAdminRole } from "@/utils/role";
 import { canAccess } from "@/utils/permission";
@@ -385,7 +386,7 @@ const CashierPage = () => {
     [store]
   );
 
-  const totalItems = cartOrder.reduce((sum, item) => sum + (item.count || 0), 0);
+  const totalItems = cartItemCount(cartOrder);
   const subtotal = cartOrder.reduce((sum, item) => sum + (Number(item.totalPrice) || 0), 0);
 
   // F-SMOKE-01: fetches the same store-or-global, fallback-included rate

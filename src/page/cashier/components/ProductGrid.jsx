@@ -129,8 +129,10 @@ const ProductGridTile = React.memo(function ProductGridTile({
             </div>
           )}
           {cartCount > 0 && (
-            <div className="absolute -top-1.5 right-8 w-6 h-6 rounded-full bg-primary shadow-lg shadow-primary/30 flex items-center justify-center z-10">
-              <span className="text-primary-foreground text-xs font-bold">{cartCount}</span>
+            <div className="absolute -top-1.5 right-8 min-w-6 h-6 px-1.5 rounded-full bg-primary shadow-lg shadow-primary/30 flex items-center justify-center z-10">
+              <span className="text-primary-foreground text-xs font-bold">
+                {formatQuantity(cartCount)}
+              </span>
             </div>
           )}
           {!product.isAvailable && (
@@ -312,8 +314,10 @@ const ProductListTile = React.memo(function ProductListTile({
           </p>
         </div>
         {cartCount > 0 && (
-          <div className="w-6 h-6 rounded-full bg-primary shadow-sm flex items-center justify-center shrink-0">
-            <span className="text-primary-foreground text-xs font-bold">{cartCount}</span>
+          <div className="min-w-6 h-6 px-1.5 rounded-full bg-primary shadow-sm flex items-center justify-center shrink-0">
+            <span className="text-primary-foreground text-xs font-bold">
+              {formatQuantity(cartCount)}
+            </span>
           </div>
         )}
         <p className="text-sm font-bold text-primary shrink-0">

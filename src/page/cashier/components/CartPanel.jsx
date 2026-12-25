@@ -29,7 +29,7 @@ import {
   DialogFooter
 } from "@/components/ui/dialog";
 
-import { formatQuantity, parseQuantityInput } from "@/utils/quantityPrice";
+import { formatQuantity, isMeasuredUnit, parseQuantityInput } from "@/utils/quantityPrice";
 import { formatRupiah } from "@/lib/format";
 
 const itemKey = (item) => item.cartKey || item.id || item.ID || item.idProduct || item._id;
@@ -117,12 +117,10 @@ const CartLineItem = React.memo(function CartLineItem({
       onRequestDelete(item);
       return;
     }
-    const diff = Math.round(target) - count;
-    if (diff > 0) {
-      for (let i = 0; i < diff; i++) onIncrement(item);
-    } else if (diff < 0) {
-      for (let i = 0; i < Math.abs(diff); i++) onDecrement(item);
-    }
+    // Set the typed value outright. Stepping by the difference counted twice
+    // when Enter committed and the blur right after committed again from the
+    // same render: 1 → "5" + Enter became 9, 10.000 → "250" became -9.500.
+    if (onSetQuantity) onSetQuantity(item, Math.round(target));
   };
 
   const handleMinusClick = () => {
@@ -225,8 +223,13 @@ const CartLineItem = React.memo(function CartLineItem({
                         e.target.blur();
                       }
                     }}
-                    className="w-10 text-center text-sm font-semibold bg-transparent border-none outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    aria-label={t("page.cashier.qtyInput")}
+                    style={{ width: `${Math.max(String(qtyValue).length + 1, 4)}ch` }}
+                    className="min-w-10 text-center text-sm font-semibold bg-transparent border-none outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   />
+                )}
+                {!isWeighed && isMeasuredUnit(item.unit) && (
+                  <span className="text-xs text-muted-foreground">{item.unit}</span>
                 )}
               </div>
               <button

@@ -72,3 +72,16 @@ export const repriceLine = (line, count) => {
   const price = breakPrice === null ? listPrice : breakPrice + (Number(line.markup) || 0);
   return { ...line, count, price, totalPrice: lineTotalOf(price, count) };
 };
+
+// Units that measure an amount instead of counting pieces.
+const MEASURED_UNITS = new Set(["ml", "liter", "gram", "kg", "cm", "meter"]);
+
+export const isMeasuredUnit = (unit) => MEASURED_UNITS.has(String(unit || "").toLowerCase());
+
+// Pieces in a cart: 250 ml of a drink is one item, not 250.
+export const cartItemCount = (items) =>
+  (items || []).reduce((sum, item) => {
+    const count = Number(item.count) || 0;
+    if (count <= 0) return sum;
+    return sum + (item.allowDecimalQty || isMeasuredUnit(item.unit) ? 1 : count);
+  }, 0);

@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import CartPanel from "../page/cashier/components/CartPanel";
 import { orderList } from "../state/order-list";
+import { cartItemCount } from "../utils/quantityPrice";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (k) => k })
@@ -31,6 +32,7 @@ const Harness = () => {
       taxAmount={0}
       totalItems={totalItems}
       onIncrement={(item) => orderList.getState().incrementOrder(item)}
+      onSetQuantity={(item, qty) => orderList.getState().setQuantity(item, qty)}
       onDecrement={(item) => orderList.getState().decrementOrder(item)}
       onDelete={(item) => orderList.getState().handleDeleteOrder(item)}
       onCheckout={jest.fn()}
@@ -102,5 +104,43 @@ describe("CartPanel — quantity input integrity (F9-24)", () => {
 
     expect(persistedCount()).toBe(1);
     expect(orderList.getState().order[0].totalPrice).toBe(10000);
+  });
+
+  // A real Enter commits and then blurs in the same render, so the commit runs twice.
+  const typeAndEnter = (value) => {
+    const input = qtyInput();
+    input.focus();
+    fireEvent.change(input, { target: { value } });
+    fireEvent.keyDown(input, { key: "Enter" });
+  };
+
+  test("typing a larger quantity and pressing Enter counts it once", () => {
+    render(<Harness />);
+    typeAndEnter("5");
+    expect(persistedCount()).toBe(5);
+    expect(orderList.getState().order[0].totalPrice).toBe(50000);
+  });
+
+  test("going from 10.000 ml to 250 ml with Enter never turns negative", () => {
+    orderList.setState({
+      order: [{ ...seedItem, unit: "ml", price: 50, count: 10000, totalPrice: 500000 }]
+    });
+    render(<Harness />);
+    typeAndEnter("250");
+    expect(persistedCount()).toBe(250);
+    expect(orderList.getState().order[0].totalPrice).toBe(12500);
+    expect(screen.getByText("ml")).toBeInTheDocument();
+  });
+});
+
+describe("cartItemCount", () => {
+  test("a drink sold per ml is one item, pieces are counted one by one", () => {
+    expect(
+      cartItemCount([
+        { unit: "ml", count: 250 },
+        { unit: "porsi", count: 3 },
+        { unit: "kg", allowDecimalQty: true, count: 0.75 }
+      ])
+    ).toBe(5);
   });
 });
