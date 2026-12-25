@@ -282,17 +282,14 @@ export const UserDropdown = () => {
           aria-haspopup="menu"
           aria-expanded={open}
           title={`${userFullName} · ${userRoleName}`}
-          className="flex max-w-[14rem] items-center gap-2 rounded-full pr-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
+          aria-label={`${userFullName} · ${userRoleName}`}
+          className="flex items-center rounded-full transition-all hover:brightness-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
           <span className="h-8 w-8 rounded-full overflow-hidden border-2 border-primary flex items-center justify-center bg-accent text-foreground text-xs font-bold shrink-0">
             {userImage ? (
               <img src={userImage} alt={userName} className="h-full w-full object-cover" />
             ) : (
               userName?.charAt(0)?.toUpperCase() || "A"
             )}
-          </span>
-          <span className="hidden min-w-0 items-center gap-1 xl:flex">
-            <span className="truncate font-medium text-foreground">{userFullName}</span>
-            <span className="shrink-0 capitalize">· {userRoleName}</span>
           </span>
         </button>
 

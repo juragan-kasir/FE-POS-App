@@ -42,6 +42,12 @@ import {
   varianceNoteKey
 } from "@/page/cash-register/components/VarianceApproval";
 import { formatRupiah, formatQty } from "@/lib/format";
+import { paymentMethodLabel } from "@/utils/payment";
+import {
+  CashChange,
+  cashTenderRows,
+  orderPaymentLabel
+} from "@/page/cash-register/components/CashTender";
 
 // Phase 39 Batch 6A: the transaction lists were hardcoded to `limit: 100`
 // with no page state, silently hiding any register session's transactions
@@ -287,6 +293,12 @@ const CashRegisterDetail = () => {
               <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-right">
                 {t("page.cashRegister.detail.tableTotal")}
               </th>
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-right">
+                {t("page.cashRegister.detail.tableReceived")}
+              </th>
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-right">
+                {t("page.cashRegister.detail.tableChange")}
+              </th>
               <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-center">
                 {t("page.cashRegister.detail.tableStatus")}
               </th>
@@ -333,16 +345,24 @@ const CashRegisterDetail = () => {
                     {o.cashierName || o.createdByUser?.fullName || o.createdByUser?.userName || "-"}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
-                    {new Date(o.createdAt).toLocaleDateString("id")}
+                    {formatStoreDate(o.createdAt, storeTimezone)}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
-                    {new Date(o.createdAt).toTimeString().slice(0, 5)}
+                    {formatStoreTime(o.createdAt, storeTimezone).slice(0, 5)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono">{formatIDR(o.totalPrice)}</td>
+                  <td className="px-4 py-3 text-right font-mono whitespace-nowrap">
+                    {formatIDR(o.totalPrice)}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono whitespace-nowrap">
+                    {o.cashTender ? formatIDR(o.cashTender.received) : "-"}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono whitespace-nowrap">
+                    <CashChange tender={o.cashTender} />
+                  </td>
                   <td className="px-4 py-3 text-center">
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold uppercase ${orderStatusBadge(o.status)}`}>
-                      {o.status}
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold ${orderStatusBadge(o.status)}`}>
+                      {t(`page.order.status.${o.status}`, { defaultValue: o.status })}
                     </span>
                     {(() => {
                       const eligibility = eligibilityOf(o);
@@ -372,11 +392,11 @@ const CashRegisterDetail = () => {
                         : t("page.cashRegister.detail.outsidePeriod")}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-center">{o.paymentMethod || "-"}</td>
+                  <td className="px-4 py-3 text-center">{orderPaymentLabel(o)}</td>
                 </tr>
                 {expandedOrderId === o.id && (
                   <tr className="bg-muted/30">
-                    <td colSpan={9} className="px-4 py-3">
+                    <td colSpan={11} className="px-4 py-3">
                       {(o.items || []).length > 0 ? (
                         <div className="rounded-lg border border-border/60 bg-card overflow-hidden">
                           <table className="w-full text-xs">
@@ -592,7 +612,7 @@ const CashRegisterDetail = () => {
   // Live breakdown rows — rendered only when the reconciliation contract is
   // present; every number traces to a backend query, nothing is summed here.
   const methodRows = (rec?.sales?.eligible?.byPaymentMethod || []).map((r) => ({
-    label: `${r.type} · ${r.orders}x`,
+    label: `${paymentMethodLabel(r.type)} · ${r.orders}x`,
     value: formatIDR(r.amount)
   }));
   const excludedSalesRows = (rec?.sales?.excluded || []).map((b) => ({
@@ -611,16 +631,28 @@ const CashRegisterDetail = () => {
   const cashRows = summary
     ? [
         {
-          label: t("page.cashRegister.detail.cashSalesReceived"),
-          value: formatIDR(summary.totalCashPayment)
+          label: t("page.cashRegister.detail.openingBalance"),
+          value: formatIDR(openingBalance)
         },
+        ...(rec?.cashTender
+          ? cashTenderRows(rec.cashTender, t)
+          : [
+              {
+                label: t("page.cashRegister.detail.cashSalesReceived"),
+                value: formatIDR(summary.totalCashPayment)
+              }
+            ]),
         {
           label: t("page.cashRegister.detail.activeCashIn"),
           value: formatIDR(summary.activeCashIn)
         },
         {
           label: t("page.cashRegister.detail.activeCashOut"),
-          value: formatIDR(summary.activeCashOut)
+          value: formatIDR(0 - (summary.activeCashOut || 0))
+        },
+        {
+          label: t("page.cashRegister.detail.totalExpenses"),
+          value: formatIDR(0 - (summary.totalExpenses || 0))
         },
         {
           label: t("page.cashRegister.detail.expectedCash"),
@@ -854,7 +886,7 @@ const CashRegisterDetail = () => {
                               <td className="py-1.5 pr-4 text-muted-foreground">
                                 {e.category || "-"}
                                 {e.createdAt
-                                  ? ` · ${new Date(e.createdAt).toLocaleString("id")}`
+                                  ? ` · ${formatStoreDateTime(e.createdAt, storeTimezone)}`
                                   : ""}
                                 {e.notes ? ` · ${e.notes}` : ""}
                               </td>
@@ -919,7 +951,7 @@ const CashRegisterDetail = () => {
               {t("page.cashRegister.detail.outsideHistory")}
             </h2>
             <span className="text-xs text-muted-foreground">
-              {t("page.cashRegister.detail.transactionCount")} · {outsideTotal}x
+              {t("page.cashRegister.detail.transactionCount", { count: outsideTotal })}
             </span>
           </div>
           {renderOrderTable(outsideOrders, false, "page.cashRegister.detail.noOutsideTransactions")}

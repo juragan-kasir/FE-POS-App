@@ -15,7 +15,8 @@ import {
   MonitorPlay,
   Armchair,
   Loader2,
-  LockKeyhole
+  LockKeyhole,
+  DoorClosed
 } from "lucide-react";
 import AbortController from "@/components/organism/abort-controller";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -52,6 +53,7 @@ import ProductGrid from "./components/ProductGrid";
 import CartPanel from "./components/CartPanel";
 import CheckoutModal from "./components/CheckoutModal";
 import ReceiptModal from "./components/ReceiptModal";
+import CloseRegisterDialog from "@/page/cash-register/components/CloseRegisterDialog";
 import OrderQueue from "./components/OrderQueue";
 import AddRoundNotice from "./components/AddRoundNotice";
 import OutletClosedNotice from "./components/OutletClosedNotice";
@@ -216,6 +218,7 @@ const CashierPage = () => {
   const tablesNotAvailable = cashierTables.filter((tb) => tb.status !== "available").length;
   const [isOpeningBoard, setIsOpeningBoard] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [closeRegisterOpen, setCloseRegisterOpen] = useState(false);
   const [receiptData, setReceiptData] = useState(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -767,6 +770,23 @@ const CashierPage = () => {
                     </TooltipContent>
                   </Tooltip>
                 )}
+                {store && currentRegister && canOpenRegister && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        aria-label={t("page.cashRegister.current.closeTitle")}
+                        className="rounded-xl border-border/60 bg-card/60 px-2.5 transition-all hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive"
+                        onClick={() => setCloseRegisterOpen(true)}>
+                        <DoorClosed size={16} aria-hidden="true" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" align="center">
+                      {t("page.cashRegister.current.closeTitle")}
+                    </TooltipContent>
+                  </Tooltip>
+                )}
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
@@ -1043,6 +1063,14 @@ const CashierPage = () => {
             onComplete={handleCheckoutComplete}
             onApplyServerPrices={orderList.getState().applyServerPrices}
             onBillSaved={handleOpenBillSaved}
+          />
+        )}
+
+        {closeRegisterOpen && store && (
+          <CloseRegisterDialog
+            storeId={store}
+            user={user}
+            onClose={() => setCloseRegisterOpen(false)}
           />
         )}
 
