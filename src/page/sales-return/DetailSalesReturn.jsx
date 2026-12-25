@@ -36,6 +36,10 @@ const statusDetail = {
   }
 };
 
+// The sold unit of the order line; a return made without one is stored "pcs".
+const orderLineUnit = (order, item) =>
+  (order?.items || []).find((line) => line.id === item.orderItem)?.unit || item.unit || "-";
+
 const DetailSalesReturn = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -189,7 +193,10 @@ const DetailSalesReturn = () => {
                       ],
                       [
                         t("page.salesReturn.detail.field.returnedBy"),
-                        ret.returnedBy || ret.returnedByData?.name || "-"
+                        ret.returnedByData?.name ||
+                          ret.returnedByData?.userName ||
+                          ret.returnedBy ||
+                          "-"
                       ],
                       [
                         t("page.salesReturn.detail.field.date"),
@@ -233,7 +240,7 @@ const DetailSalesReturn = () => {
                             {formatRupiah(item.amount / (item.qty || 1))}
                           </td>
                           <td className="py-2 text-right font-mono">{formatQty(item.qty)}</td>
-                          <td className="py-2 text-center">{item.unit || "pcs"}</td>
+                          <td className="py-2 text-center">{orderLineUnit(order, item)}</td>
                           <td className="py-2 text-right font-mono font-semibold">
                             {formatRupiah(item.amount)}
                           </td>

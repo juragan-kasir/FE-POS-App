@@ -17,6 +17,7 @@ import QrisPaymentModal from "./QrisPaymentModal";
 import { useLocations } from "@/queries/useLocations";
 import { Button } from "@/components/ui/button";
 import { formatQty, formatRupiah } from "@/lib/format";
+import { isMeasuredUnit } from "@/utils/quantityPrice";
 
 const EVENT_RECENCY_MS = 30000;
 
@@ -50,7 +51,11 @@ const OrderItemRow = ({ item }) => {
         </div>
       </div>
       <div className="flex items-center gap-5 shrink-0">
-        <span className="text-2xl font-black text-primary">{item.count || 0}x</span>
+        <span className="text-2xl font-black text-primary">
+          {isMeasuredUnit(item.unit)
+            ? formatQty(item.count, item.unit)
+            : `${formatQty(item.count)}x`}
+        </span>
         <span className="font-bold text-foreground text-lg font-mono min-w-[110px] text-right">
           {formatIDR(item.totalPrice)}
         </span>

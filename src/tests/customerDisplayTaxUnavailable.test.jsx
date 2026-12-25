@@ -53,3 +53,29 @@ test("the customer sees an unavailable total instead of a zero-tax promise", () 
   expect(screen.getByText("page.customerDisplayBoard.totalPending")).toBeInTheDocument();
   expect(screen.getAllByText("—").length).toBeGreaterThan(0);
 });
+
+test("the customer sees the service charge and the ml that make up the total", () => {
+  localStorage.setItem(
+    CART_MIRROR_KEY,
+    JSON.stringify({
+      items: [{ cartKey: "1_", nameProduct: "Wedang", count: 333, unit: "ml", totalPrice: 12321 }],
+      subtotal: 12321,
+      taxRate: 0.11,
+      taxAmount: 1355,
+      serviceChargeRate: 5,
+      serviceChargeAmount: 616,
+      total: 14292,
+      totalItems: 1,
+      tableName: ""
+    })
+  );
+  render(
+    <MemoryRouter initialEntries={["/?store=1"]}>
+      <CustomerDisplayBoard />
+    </MemoryRouter>
+  );
+
+  expect(screen.getByText("333 ml")).toBeInTheDocument();
+  expect(screen.getByText("Rp 616")).toBeInTheDocument();
+  expect(screen.getByText("Rp 14.292")).toBeInTheDocument();
+});
