@@ -25,6 +25,11 @@ describe("save row of the add/edit forms", () => {
     expect(source.includes("form-actions") || SHARED_ROW.test(source)).toBe(true);
   });
 
+  test("no page room under the save row, so the chat button never covers Save", () => {
+    const css = fs.readFileSync(path.join(__dirname, "../index.css"), "utf8");
+    expect(css).toMatch(/main:has\(\.form-actions\) \{\s*padding-bottom: 1rem;/);
+  });
+
   test("the class is sticky", () => {
     const css = fs.readFileSync(path.join(__dirname, "../index.css"), "utf8");
     expect(css).toMatch(/\.form-actions \{\s*@apply sticky bottom-0/);

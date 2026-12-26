@@ -149,7 +149,8 @@ const IngredientFormFields = ({
                 <FormItem>
                   <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                     {t("page.ingredient.form.categoryLabel")}
-                    <span className="text-destructive">*</span>
+                    {/* Only a supplier catalog is searched per category. */}
+                    {pickFromCatalog && <span className="text-destructive"> *</span>}
                   </FormLabel>
                   <Combobox
                     options={categories

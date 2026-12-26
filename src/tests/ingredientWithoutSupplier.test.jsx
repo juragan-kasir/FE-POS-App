@@ -209,3 +209,23 @@ test("a super admin can switch the source before picking a store", async () => {
   chooseSource("none");
   expect(sourceRadio("none")).toBeChecked();
 });
+
+test("an owner starts in the store picked in the header and saves without a category", async () => {
+  mockUser = { id: 16, roleType: "super_admin", store: 12 };
+  renderPage();
+  expect(screen.queryByText("page.ingredient.form.storeFirstHint")).not.toBeInTheDocument();
+  const label = screen.getByText("page.ingredient.form.categoryLabel");
+  expect(label).not.toHaveTextContent("*");
+
+  const name = screen.getByPlaceholderText("page.ingredient.form.nameFreePlaceholder");
+  expect(name).not.toBeDisabled();
+  fireEvent.change(name, { target: { value: "Daging" } });
+  fireEvent.click(screen.getByText("page.ingredient.form.saveButton"));
+
+  await waitFor(() => expect(addIngredient).toHaveBeenCalledTimes(1));
+  expect(addIngredient.mock.calls[0][0]).toMatchObject({
+    name: "Daging",
+    category: null,
+    store: 12
+  });
+});

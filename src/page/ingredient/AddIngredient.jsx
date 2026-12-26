@@ -104,7 +104,8 @@ const AddIngredient = () => {
       supplier: null,
       category: null,
       isActive: true,
-      store: null
+      // The store picked in the header; the owner can still change it here.
+      store: isSuperAdmin && store ? String(store) : null
     }
   });
   const { request: requestLeave, leave } = useFormExit(
