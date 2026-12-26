@@ -6,6 +6,7 @@ import ProductRecipeCosting from "@/page/product/ProductRecipeCosting";
 import { costRatios, effectiveHpp, pickRecipeCosting } from "@/lib/recipe-costing";
 import { isPortionUnit, recipeUnitLabel } from "@/lib/recipe-unit";
 import { isInventoryItemMode } from "@/lib/inventory-mode";
+import { useModuleOn } from "@/state/modules";
 
 const rupiahInputProps = (field) => ({
   type: "text",
@@ -50,6 +51,7 @@ const ProductPriceCostFields = ({
   editRecipe = null
 }) => {
   const { t } = useTranslation();
+  const productionOn = useModuleOn("production");
   const inventoryMode = form.watch("inventoryMode") || "stocked";
   const linked = isInventoryItemMode(inventoryMode);
   const usesRecipe = inventoryMode !== "stocked" && !linked;
@@ -74,6 +76,13 @@ const ProductPriceCostFields = ({
     estimateOffered.current = true;
   }
   const showEstimate = recipeIncomplete && estimateOffered.current;
+  const sellByRecipe = () => {
+    form.setValue("inventoryMode", "make_to_order", { shouldDirty: true });
+    // The recipe card opens above this field.
+    setTimeout(() =>
+      document.getElementById("product-recipe")?.scrollIntoView?.({ behavior: "smooth" })
+    );
+  };
   const recipeHint = allAuto ? "autoPerStore" : status === "auto" ? "autoHint" : "waitingRecipe";
 
   return (
@@ -196,6 +205,17 @@ const ProductPriceCostFields = ({
               </div>
               {usesRecipe && (
                 <p className="text-xs text-muted-foreground">{t("page.recipeHpp.estimateHint")}</p>
+              )}
+              {!usesRecipe && productionOn && recipes.length === 0 && (
+                <p className="text-xs text-muted-foreground">
+                  {t("page.recipeHpp.manualHint")}{" "}
+                  <button
+                    type="button"
+                    onClick={sellByRecipe}
+                    className="font-medium text-primary underline-offset-2 hover:underline">
+                    {t("page.recipeHpp.useRecipe")}
+                  </button>
+                </p>
               )}
               <FormMessage />
             </FormItem>

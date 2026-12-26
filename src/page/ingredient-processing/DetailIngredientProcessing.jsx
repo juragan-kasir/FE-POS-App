@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useCookies } from "react-cookie";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Undo2 } from "lucide-react";
+import { Plus, Undo2 } from "lucide-react";
 import AbortController from "@/components/organism/abort-controller";
 import Modal from "@/components/organism/modal";
 import { Button } from "@/components/ui/button";
@@ -70,6 +70,7 @@ const DetailIngredientProcessing = () => {
       setReason(null);
       queryClient.invalidateQueries(["ingredient-processings"]);
       queryClient.invalidateQueries(["processing-ingredients"]);
+      queryClient.invalidateQueries(["ingredients-for-link"]);
     },
     onError: (error) => toast.error(error?.response?.data?.message || error.message)
   });
@@ -194,7 +195,26 @@ const DetailIngredientProcessing = () => {
       </div>
 
       <section className={card}>
-        <h2 className="font-semibold">{t("page.ingredientProcessing.menus")}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">{t("page.ingredientProcessing.menus")}</h2>
+          {run.status === "completed" && canAccess(cookie?.user, "/product-list", "add") && (
+            <div className="flex flex-wrap gap-2">
+              {run.outputs.map((line) => (
+                <Button
+                  key={line.id}
+                  variant="outline"
+                  size="sm"
+                  className="gap-1"
+                  onClick={() =>
+                    navigate(`/add-product?location=${run.store}&ingredient=${line.ingredientId}`)
+                  }>
+                  <Plus size={14} />{" "}
+                  {t("page.ingredientProcessing.makeMenu", { name: line.ingredientName })}
+                </Button>
+              ))}
+            </div>
+          )}
+        </div>
         {run.menus.length === 0 ? (
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-muted-foreground">

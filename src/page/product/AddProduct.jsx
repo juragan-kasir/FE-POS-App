@@ -75,10 +75,12 @@ const AddProduct = () => {
   const user = cookies?.user;
   const role = user?.roleType || "";
 
+  // "Buat menu" on an Olah Bahan run: its result is the first ingredient.
+  const startIngredient = searchParams.get("location") ? searchParams.get("ingredient") || "" : "";
   const [selectedStores, setSelectedStores] = useState(
     searchParams.get("location") ? [searchParams.get("location")] : user?.store ? [user?.store] : []
   );
-  const [allStores, setAllStores] = useState(role === "super_admin");
+  const [allStores, setAllStores] = useState(role === "super_admin" && !startIngredient);
   const [draftModal, setDraftModal] = useState(false);
   const [cancelModal, setCancelModal] = useState(false);
   const [successModal, setSuccessModal] = useState(false);
@@ -168,7 +170,7 @@ const AddProduct = () => {
       costPrice: "",
       stock: "",
       minStock: "",
-      inventoryMode: "stocked",
+      inventoryMode: startIngredient ? "make_to_order" : "stocked",
       unit: "pcs",
       baseUnit: "pcs",
       allowDecimalQty: false,
@@ -222,7 +224,8 @@ const AddProduct = () => {
     form,
     store: recipeStore,
     enabled: usesRecipe && canDraftRecipe,
-    userId: user?.id
+    userId: user?.id,
+    startWith: startIngredient
   });
 
   const onSubmit = (values) => handleSave(values, false);

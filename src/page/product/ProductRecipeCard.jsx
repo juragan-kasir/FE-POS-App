@@ -9,7 +9,8 @@ const ProductRecipeCard = ({ action = null, children }) => {
   const { t } = useTranslation();
   return (
     <div
-      className="bg-card rounded-xl shadow-sm border border-border p-6"
+      id="product-recipe"
+      className="scroll-mt-24 bg-card rounded-xl shadow-sm border border-border p-6"
       data-testid="product-recipe-card">
       <div className="flex items-center justify-between gap-2 pb-4 border-b border-border mb-5">
         <div className="flex items-center gap-2">
