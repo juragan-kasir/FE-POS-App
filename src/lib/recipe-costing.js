@@ -1,3 +1,5 @@
+import { baseUnitCost } from "@/utils/ingredientProcessing";
+
 // HPP of a recipe product — the same rule as BE itemCostService.recipeCosting
 // (BRD Harga Modal/HPP §5), so the recipe form previews exactly what the
 // server stores and snapshots at sale time:
@@ -10,13 +12,9 @@ export const HPP_STATUSES = ["auto", "provisional", "unavailable"];
 
 const roundCost = (value) => Math.round(value * 100) / 100;
 
-// Cost of ONE base unit: costPrice is per purchase unit (e.g. per kg) and
-// conversionFactor is how many base units one purchase unit holds.
-export const ingredientBaseUnitCost = (ingredient) => {
-  const costPrice = Number(ingredient?.costPrice || 0);
-  const factor = Number(ingredient?.conversionFactor);
-  return factor > 0 ? costPrice / factor : costPrice;
-};
+// Cost of ONE base unit of an ingredient, at its exact average (ginger tea of
+// Rp 8,3 per ml has a stored whole-rupiah price of Rp 8).
+export const ingredientBaseUnitCost = baseUnitCost;
 
 // bom_header.totalQty is the recipe yield; older recipes carry 0 = 1 portion.
 export const recipeYield = (value) => {

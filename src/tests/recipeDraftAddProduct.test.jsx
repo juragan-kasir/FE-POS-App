@@ -24,9 +24,10 @@ class ResizeObserverStub {
 if (!globalThis.ResizeObserver) globalThis.ResizeObserver = ResizeObserverStub;
 
 const mockNavigate = jest.fn();
+let mockSearch = "";
 jest.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
-  useSearchParams: () => [new URLSearchParams(""), jest.fn()],
+  useSearchParams: () => [new URLSearchParams(mockSearch), jest.fn()],
   Link: function LinkStub({ to, children }) {
     return <a href={to}>{children}</a>;
   }
@@ -151,6 +152,7 @@ const saveFromStep2 = async () => {
 describe("Tambah Produk with its recipe", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockSearch = "";
     getAllLocation.mockResolvedValue({ data: [{ id: 7, name: "Toko A" }] });
     getAllIngredients.mockResolvedValue({ data: [ginger] });
     addProduct.mockResolvedValue({ data: { id: 88 } });
@@ -207,6 +209,47 @@ describe("Tambah Produk with its recipe", () => {
     expect(screen.getByTestId("recipe-auto-hpp")).toHaveValue("2,5");
     expect(screen.getByTestId("recipe-auto-hpp")).toHaveAttribute("readonly");
     expect(screen.queryByText("page.recipeHpp.estimateLabel")).not.toBeInTheDocument();
+  });
+
+  test("a processed ingredient counts at its exact cost, not the rounded price", async () => {
+    // Rp 8,3 per ml is stored as Rp 8.
+    const tea = { ...ginger, name: "Jahe", unit: "ml", baseUnit: "ml", conversionFactor: "1.0000" };
+    getAllIngredients.mockResolvedValue({
+      data: [{ ...tea, costPrice: 8, exactBaseCost: "8.30000000" }]
+    });
+    renderPage();
+    await fillRecipe({ qty: "220", liters: "1" });
+    pick(`${D}.soldPer`, "page.product.form.unit.pcs");
+    fireEvent.change(screen.getByLabelText("page.bom.add.form.yield"), { target: { value: "1" } });
+    expect(screen.getByTestId("recipe-auto-hpp")).toHaveValue("1.826");
+  });
+
+  test("opened from a processed batch: by recipe, with the result already in it", async () => {
+    mockSearch = "location=7&ingredient=21";
+    renderPage();
+    await fillProduct();
+    fireEvent.click(screen.getByText("page.product.form.next"));
+    expect(
+      await screen.findByRole("radio", { name: /inventoryMode\.make_to_order/ })
+    ).toBeChecked();
+    expect(await screen.findByTestId("page.bom.add.form.selectIngredient")).toHaveAttribute(
+      "data-field-value",
+      "21"
+    );
+    fireEvent.change(await screen.findByLabelText("page.bom.add.table.qty"), {
+      target: { value: "100" }
+    });
+    // 100 gram of Rp 25 each.
+    await waitFor(() => expect(screen.getByTestId("recipe-auto-hpp")).toHaveValue("2.500"));
+  });
+
+  test("a typed cost offers to be calculated from a recipe", async () => {
+    renderPage();
+    await fillProduct();
+    fireEvent.click(screen.getByText("page.product.form.next"));
+    fireEvent.click(await screen.findByText("page.recipeHpp.useRecipe"));
+    expect(screen.getByTestId("product-recipe-card")).toBeInTheDocument();
+    expect(screen.getByTestId("recipe-auto-hpp")).toBeInTheDocument();
   });
 
   test("an ingredient without a purchase price asks for an estimate", async () => {

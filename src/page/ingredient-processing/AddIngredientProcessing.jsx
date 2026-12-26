@@ -175,6 +175,7 @@ const AddIngredientProcessing = () => {
       toast.success(t("page.ingredientProcessing.saved"));
       queryClient.invalidateQueries(["ingredient-processings"]);
       queryClient.invalidateQueries(["processing-ingredients"]);
+      queryClient.invalidateQueries(["ingredients-for-link"]);
       navigate(`/ingredient-processing/detail?id=${res.data.id}`);
     },
     onError: (error) => {

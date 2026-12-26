@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "react-query";
 import { useTranslation } from "react-i18next";
@@ -8,6 +8,7 @@ import { useLinkItems } from "@/page/product/InventoryLinkField";
 import { markSaved } from "@/lib/unsaved-changes-store";
 import {
   emptyRecipeDraft,
+  emptyRecipeLine,
   hasRecipeDraft,
   isRecipeDraftInvalid,
   recipeDraftLines,
@@ -19,14 +20,25 @@ import { largerUnit } from "@/lib/recipe-unit";
 // The first recipe of a product, typed on the product form (Tambah Produk, or
 // Edit Produk while the product has no BOM yet). It is saved as the BOM right
 // after the product. Ingredients belong to one outlet, hence `store`.
-export const useProductRecipeDraft = ({ form, store, enabled, userId }) => {
+// `startWith` is an ingredient already in the recipe when the form opens.
+export const useProductRecipeDraft = ({ form, store, enabled, userId, startWith = "" }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const active = enabled && !!store;
-  const [draft, setDraft] = useState(emptyRecipeDraft);
+  const [draft, setDraft] = useState(() =>
+    startWith
+      ? {
+          ...emptyRecipeDraft(),
+          lines: [{ ...emptyRecipeLine(), ingredientId: String(startWith) }]
+        }
+      : emptyRecipeDraft()
+  );
   const { items: ingredients, isLoading } = useLinkItems(active ? String(store) : "");
+  const draftStore = useRef(store);
   useEffect(() => {
+    if (draftStore.current === store) return;
+    draftStore.current = store;
     setDraft(emptyRecipeDraft());
   }, [store]);
 
