@@ -22,6 +22,15 @@ const mockBeef = {
   stock: "22000.0000",
   costPrice: 120000
 };
+const mockGinger = {
+  id: 3,
+  name: "Wedang jahe",
+  unit: "ml",
+  baseUnit: "ml",
+  conversionFactor: 1,
+  stock: "500.0000",
+  costPrice: 0
+};
 const mockBall = {
   id: 2,
   name: "Butir bakso",
@@ -48,7 +57,7 @@ jest.mock("@/hooks/useSingleStore", () => ({ useSingleStore: () => null }));
 jest.mock("@/queries/useLocations", () => ({ useLocations: () => ({ data: undefined }) }));
 jest.mock("@/services/ingredient", () => ({
   addIngredient: jest.fn(),
-  getAllIngredients: jest.fn(() => Promise.resolve({ data: [mockBeef, mockBall] }))
+  getAllIngredients: jest.fn(() => Promise.resolve({ data: [mockBeef, mockBall, mockGinger] }))
 }));
 jest.mock("@/services/ingredient-processing", () => ({
   createIngredientProcessing: jest.fn(() => Promise.resolve({ data: { id: 9 } })),
@@ -147,6 +156,44 @@ describe("the form", () => {
     expect(createIngredientProcessing).not.toHaveBeenCalled();
   });
 
+  test("the result shows its unit, what failed and the stock it leaves", async () => {
+    await open();
+    type("mainMaterial", "1");
+    type("qty", "10");
+    expect(screen.getByText(/stockLeft/)).toHaveTextContent("12 kg");
+    type("result", "2");
+    type("good", "140");
+    expect(screen.getAllByText("butir").length).toBeGreaterThan(0);
+    fireEvent.change(screen.getByLabelText(`${key("reject")} (butir)`), {
+      target: { value: "10" }
+    });
+    const detail = screen.getByText(/stockBecomes/);
+    expect(detail).toHaveTextContent("140 butir");
+    expect(detail).toHaveTextContent("Rp 1.200.000");
+    expect(detail).toHaveTextContent("6,7");
+  });
+
+  test("10 liter of a drink kept in ml is saved as 10.000 ml", async () => {
+    await open();
+    type("mainMaterial", "1");
+    type("qty", "1");
+    type("result", "3");
+    fireEvent.change(document.querySelector('[id^="output-unit-"]'), {
+      target: { value: "liter" }
+    });
+    type("good", "10");
+    fireEvent.change(screen.getByLabelText(`${key("reject")} (liter)`), {
+      target: { value: "0,5" }
+    });
+    // Rp120.000 ÷ 10.000 ml
+    expect(screen.getByText(/Rp 12\.000 \/ liter/)).toBeInTheDocument();
+    save();
+    await waitFor(() => expect(createIngredientProcessing).toHaveBeenCalledTimes(1));
+    expect(createIngredientProcessing.mock.calls[0][0].outputs).toEqual([
+      { ingredientId: 3, qty: 10000, rejectQty: 500, weight: 1 }
+    ]);
+  });
+
   test("a material without a price is only free after a yes", async () => {
     createIngredientProcessing.mockRejectedValueOnce({
       response: {
@@ -175,6 +222,7 @@ describe("the preview", () => {
   test("quantities typed in kg or gram", () => {
     expect(toBaseQty({ qty: "1,25", unit: "kg" }, mockBeef)).toBe(1250);
     expect(toBaseQty({ qty: "1250", unit: "gram" }, mockBeef)).toBe(1250);
+    expect(toBaseQty({ qty: "1,5", unit: "liter" }, mockGinger)).toBe(1500);
     expect(toBaseQty({ qty: "abc", unit: "kg" }, mockBeef)).toBeNull();
   });
 

@@ -77,7 +77,9 @@ const IngredientProcessingList = () => {
     {
       header: t("page.ingredientProcessing.unitCost"),
       align: "right",
-      render: (item) => <span className="font-semibold">{formatUnitCost(item.costPerPiece)}</span>
+      render: (item) => (
+        <span className="font-semibold">{`${formatUnitCost(item.costPerPiece)} / ${item.outputs[0]?.baseUnit}`}</span>
+      )
     },
     {
       header: t("page.ingredientProcessing.status"),
