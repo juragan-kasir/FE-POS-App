@@ -6,6 +6,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { Plus, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import CashPurchaseButton from "@/components/purchase/CashPurchaseButton";
 import CurrencyInput from "@/components/ui/currency-input";
 import {
   Dialog,
@@ -245,14 +246,17 @@ const QuickExpenseBar = ({ user }) => {
           )}
         </div>
       </div>
-      <Button
-        type="button"
-        className="h-12 gap-2 text-base"
-        disabled={!initialStore && stores.length === 0}
-        onClick={() => setOpen(true)}>
-        <Plus size={18} aria-hidden="true" />
-        {t("page.expense.quick.button")}
-      </Button>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <CashPurchaseButton className="h-12 gap-2 text-base" />
+        <Button
+          type="button"
+          className="h-12 gap-2 text-base"
+          disabled={!initialStore && stores.length === 0}
+          onClick={() => setOpen(true)}>
+          <Plus size={18} aria-hidden="true" />
+          {t("page.expense.quick.button")}
+        </Button>
+      </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>

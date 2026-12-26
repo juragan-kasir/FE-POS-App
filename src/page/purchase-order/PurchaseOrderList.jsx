@@ -54,6 +54,7 @@ import { getBatches } from "@/services/inventory";
 import NoStore from "@/components/ui/NoStore";
 import { recordPayment } from "@/services/purchase-payment";
 import { invalidatePurchasePaymentCaches } from "@/utils/purchasePaymentCache";
+import CashPurchaseButton from "@/components/purchase/CashPurchaseButton";
 import { newPurchasePaymentKey } from "@/utils/paymentIdempotency";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
@@ -946,6 +947,7 @@ const PurchaseOrderList = () => {
             {t("page.purchaseOrder.list.import")}
           </Button>
         )}
+        <CashPurchaseButton />
         {canAccess(user, MENU_KEY, "add") && (
           <Button
             variant="success"
