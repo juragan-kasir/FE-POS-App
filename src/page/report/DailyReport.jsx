@@ -67,6 +67,7 @@ const DailyReport = () => {
           title={t("page.report.daily.title")}
           emptyText={t("page.report.daily.noData")}
           signedKeys={["grossProfit", "netProfit"]}
+          highlightKeys={["totalPenjualanBersih", "grossProfit", "netProfit"]}
         />
       )}
     </div>

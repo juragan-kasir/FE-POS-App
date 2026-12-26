@@ -2,11 +2,12 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { Package, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DecimalInput } from "@/components/ui/decimal-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Combobox } from "@/components/ui/combobox";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
-import { UNIT_OPTIONS, formatIDR, parseDecimal, parseIDR } from "./poForm";
+import { UNIT_OPTIONS, formatIDR, parseIDR } from "./poForm";
 import { formatRupiah, formatQty } from "@/lib/format";
 import PoConversionHint from "./PoConversionHint";
 
@@ -117,13 +118,9 @@ const PoItemGroups = ({
                           )}
                         </td>
                         <td className="px-3 py-2">
-                          <Input
-                            type="text"
-                            inputMode="decimal"
-                            value={item.qty === 0 ? "" : String(item.qty)}
-                            onChange={(e) =>
-                              groupsApi.updateItem(gIdx, iIdx, "qty", parseDecimal(e.target.value))
-                            }
+                          <DecimalInput
+                            value={item.qty}
+                            onChange={(qty) => groupsApi.updateItem(gIdx, iIdx, "qty", qty)}
                             className="h-8 text-xs text-center w-20 mx-auto"
                             placeholder="0"
                           />
@@ -139,17 +136,10 @@ const PoItemGroups = ({
                             />
                           </div>
                           <div className="mt-1">
-                            <Input
-                              type="text"
-                              inputMode="decimal"
-                              value={item.conversionToBase ? String(item.conversionToBase) : "1"}
-                              onChange={(e) =>
-                                groupsApi.updateItem(
-                                  gIdx,
-                                  iIdx,
-                                  "conversionToBase",
-                                  Number(e.target.value.replace(/[^0-9.]/g, "")) || 1
-                                )
+                            <DecimalInput
+                              value={item.conversionToBase}
+                              onChange={(size) =>
+                                groupsApi.updateItem(gIdx, iIdx, "conversionToBase", size)
                               }
                               className="h-7 text-xs text-center"
                               title={t("page.purchaseOrder.add.conversionPlaceholder", {

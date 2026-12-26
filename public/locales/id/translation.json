@@ -150,7 +150,7 @@
   "page.cashier.openBill.saveFailed": "Tagihan belum tersimpan",
   "page.cashier.openBill.noDiscount": "Tagihan terbuka belum bisa memakai diskon, promo, atau poin. Hapus dulu, atau bayar sekarang.",
   "page.cashier.openBill.addItems": "Tambah Pesanan",
-  "page.cashier.openBill.addingTo": "Menambah pesanan ke #{{order}} (Meja {{table}}). Pilih item, lalu tekan \"Tambahkan ke Tagihan\".",
+  "page.cashier.openBill.addingTo": "Menambah pesanan ke #{{order}} ({{table}}). Pilih item, lalu tekan \"Tambahkan ke Tagihan\".",
   "page.cashier.openBill.cancelAdding": "Batal menambah pesanan",
   "page.cashier.openBill.addToBill": "Tambahkan ke Tagihan",
   "page.cashier.openBill.roundAdded": "Item ditambahkan ke pesanan #{{order}}",
@@ -10745,5 +10745,6 @@
   "page.expense.dailyWage.empty": "Belum ada karyawan harian di toko ini. Isi \"Gaji Harian\" di data karyawan dulu.",
   "page.expense.dailyWage.openEmployees": "Buka Data Karyawan",
   "page.expense.dailyWage.loadError": "Gagal memuat karyawan. Ketuk untuk coba lagi.",
-  "page.expense.dailyWage.toastSaved": "Upah {{count}} karyawan tercatat, total {{total}}"
+  "page.expense.dailyWage.toastSaved": "Upah {{count}} karyawan tercatat, total {{total}}",
+  "page.goodsRequest.add.toast.wholeQty": "Jumlah permintaan harus bilangan bulat"
 }

@@ -23,6 +23,7 @@ import { getAllPurchaseOrder, getPurchaseOrderById } from "@/services/purchase-o
 import { getAllIngredients } from "@/services/ingredient";
 import { getAllEmployee } from "@/services/employee";
 import { Button } from "@/components/ui/button";
+import { DecimalInput } from "@/components/ui/decimal-input";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -826,17 +827,9 @@ const EditGoodsReceipt = () => {
                             </div>
                           ) : (
                             <div className="flex justify-center">
-                              <Input
-                                type="text"
-                                inputMode="decimal"
-                                value={item.conversionToBase ? String(item.conversionToBase) : "1"}
-                                onChange={(e) =>
-                                  updateItem(
-                                    idx,
-                                    "conversionToBase",
-                                    Number(e.target.value.replace(/[^0-9.]/g, "")) || 1
-                                  )
-                                }
+                              <DecimalInput
+                                value={item.conversionToBase}
+                                onChange={(size) => updateItem(idx, "conversionToBase", size)}
                                 className="h-8 text-xs text-center w-16"
                                 placeholder="1"
                               />
@@ -844,19 +837,16 @@ const EditGoodsReceipt = () => {
                           )}
                         </td>
                         <td className="px-3 py-2">
-                          <Input
-                            type="text"
-                            inputMode="decimal"
-                            value={item.qtyReceived === "0" ? "" : item.qtyReceived}
+                          <DecimalInput
+                            value={item.qtyReceived}
                             onFocus={(e) => e.target.select()}
-                            onChange={(e) => {
-                              const raw = e.target.value
-                                .replace(/[^0-9.]/g, "")
-                                .replace(/(\..*)\./g, "$1");
-                              const max = getItemRemaining(item);
-                              const num = parseFloat(raw);
-                              updateItem(idx, "qtyReceived", num > max ? String(max) : raw);
-                            }}
+                            onChange={(qty) =>
+                              updateItem(
+                                idx,
+                                "qtyReceived",
+                                String(Math.min(qty, getItemRemaining(item)))
+                              )
+                            }
                             className="h-8 text-xs text-right w-24 ml-auto"
                             placeholder={t("page.goodsReceipt.edit.placeholder.qty")}
                           />

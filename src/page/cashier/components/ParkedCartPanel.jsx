@@ -8,6 +8,7 @@ import { getParkedCarts, resumeParkedCart, cancelParkedCart } from "@/services/p
 import { Skeleton } from "@/components/ui/skeleton";
 import CollapsiblePanel from "@/components/ui/CollapsiblePanel";
 import { Button } from "@/components/ui/button";
+import { withTableWord } from "@/utils/tableLabel";
 import {
   Dialog,
   DialogContent,
@@ -53,7 +54,7 @@ const ParkedCartCard = ({ cart, onResume, onCancel, isBusy }) => {
         {isDineIn ? <Utensils size={12} /> : <ShoppingBag size={12} />}
         <span>
           {isDineIn
-            ? `${t("page.cashier.orderQueue.table")} ${cart.table?.name || cart.tableId}`
+            ? withTableWord(cart.table?.name || cart.tableId, t)
             : t("page.cashier.orderQueue.takeaway")}
         </span>
       </div>

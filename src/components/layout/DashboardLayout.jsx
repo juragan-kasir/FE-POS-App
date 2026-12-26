@@ -387,7 +387,8 @@ const DashboardLayoutContent = () => {
           sidebarCollapsed={sidebarCollapsed}
           menuOpen={mobileSidebarOpen}
         />
-        <main className="lg:pb-6 p-4 lg:p-6">
+        {/* The bottom room lets the last row scroll clear of the floating buttons. */}
+        <main className="p-4 pb-28 lg:p-6 lg:pb-28">
           <SidebarContext.Provider value={sidebarCollapsed}>
             <PageTipsProvider tips={tips}>
               <div

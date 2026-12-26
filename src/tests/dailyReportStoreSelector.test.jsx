@@ -193,7 +193,7 @@ describe("Daily Report — super admin store selector", () => {
     ]);
     // hidden columns are not rendered even though the row carries them
     expect(screen.queryByText("Rp 40.000")).not.toBeInTheDocument();
-    expect(screen.getAllByText("Rp 50.000")).toHaveLength(2); // row + totals
+    expect(screen.getAllByText("Rp 50.000")).toHaveLength(3); // summary + row + totals
     const today = format(new Date(), "yyyy-MM-dd");
     expect(getReportData).toHaveBeenCalledWith(
       "daily",

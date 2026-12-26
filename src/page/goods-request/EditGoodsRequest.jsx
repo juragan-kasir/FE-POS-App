@@ -296,6 +296,8 @@ const EditGoodsRequest = () => {
     if (validItems.length === 0) errs.items = t("page.goodsRequest.edit.toast.itemRequired");
     else if (validItems.some((it) => !it.supplier))
       errs.items = t("page.goodsRequest.edit.toast.supplierRequired");
+    else if (validItems.some((it) => !Number.isInteger(it.qty)))
+      errs.items = t("page.goodsRequest.add.toast.wholeQty");
     if (!neededDate) errs.neededDate = t("page.goodsRequest.edit.toast.neededDateRequired");
     else if (requestDate && neededDate < requestDate)
       errs.neededDate = t("page.goodsRequest.edit.toast.neededDateBeforeRequest");

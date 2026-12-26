@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { PlusCircle, X } from "lucide-react";
 import { shortOrderNumber } from "@/utils/orderNumber";
+import { withTableWord } from "@/utils/tableLabel";
 
 const AddRoundNotice = ({ order, onCancel }) => {
   const { t } = useTranslation();
@@ -13,7 +14,7 @@ const AddRoundNotice = ({ order, onCancel }) => {
       <span className="flex-1">
         {t("page.cashier.openBill.addingTo", {
           order: shortOrderNumber(order.orderNumber, order.id),
-          table: order.table?.name || order.tableId || "-"
+          table: withTableWord(order.table?.name || order.tableId || "-", t)
         })}
       </span>
       <button

@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DecimalInput } from "@/components/ui/decimal-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Combobox } from "@/components/ui/combobox";
@@ -102,13 +103,9 @@ const GoodsRequestGroupEditor = ({
                   )}
                 </td>
                 <td className="px-3 py-2">
-                  <Input
-                    type="text"
-                    inputMode="numeric"
-                    value={!item.qty ? "" : String(item.qty)}
-                    onChange={(e) =>
-                      onItemChange(iIdx, "qty", Number(e.target.value.replace(/[^0-9]/g, "")) || 0)
-                    }
+                  <DecimalInput
+                    value={item.qty}
+                    onChange={(qty) => onItemChange(iIdx, "qty", qty)}
                     className="h-8 text-xs text-center w-20 mx-auto"
                     placeholder="0"
                   />

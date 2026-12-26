@@ -26,6 +26,7 @@ const ReportTable = ({
   title = null,
   emptyText = null,
   signedKeys = NO_KEYS,
+  highlightKeys = NO_KEYS,
   queryOptions = NO_PARAMS
 }) => {
   const { t } = useTranslation();
@@ -43,6 +44,9 @@ const ReportTable = ({
   const rows = report?.rows || [];
   const totals = report?.totals || null;
   const accent = report?.accentColor || "#0f172a";
+  const highlights = highlightKeys
+    .map((key) => columns.find((col) => col.key === key))
+    .filter((col) => col && totals && col.key in totals);
   const alignOf = (col) =>
     ALIGN_CLASS[col.align === "right" || NUMERIC_TYPES.includes(col.type) ? "right" : "left"];
   const toneOf = (col, value) => {
@@ -85,56 +89,75 @@ const ReportTable = ({
           {emptyText || t("page.reportTable.empty")}
         </p>
       ) : (
-        <HorizontalScrollArea>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border bg-muted/50">
-                {columns.map((col) => (
-                  <th
-                    key={col.key}
-                    scope="col"
-                    className={`whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground ${alignOf(col)}`}>
+        <>
+          {highlights.length > 0 && (
+            // The figures people open the report for, readable without
+            // scrolling the wide table sideways.
+            <dl className="grid grid-cols-1 gap-px border-b border-border bg-border sm:grid-cols-3">
+              {highlights.map((col) => (
+                <div key={col.key} className="bg-card px-5 py-3">
+                  <dt className="text-xs text-muted-foreground">
                     {columnLabel(t, reportKey, col)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {rows.map((row, ri) => (
-                <tr key={ri} className="transition-colors hover:bg-muted/30">
-                  {columns.map((col) => (
-                    <td
-                      key={col.key}
-                      className={`whitespace-nowrap px-4 py-3 ${alignOf(col)} ${
-                        NUMERIC_TYPES.includes(col.type) ? "tabular-nums" : ""
-                      } ${toneOf(col, row[col.key])}`}>
-                      {formatReportValue(row[col.key], col.type) || "-"}
-                    </td>
-                  ))}
-                </tr>
+                  </dt>
+                  <dd
+                    className={`text-lg font-bold tabular-nums ${toneOf(col, totals[col.key]) || "text-foreground"}`}>
+                    {formatReportValue(totals[col.key], col.type)}
+                  </dd>
+                </div>
               ))}
-            </tbody>
-            {totals && (
-              <tfoot>
-                <tr
-                  className="border-t-2 bg-muted/30 font-semibold"
-                  style={{ borderTopColor: accent }}>
-                  {columns.map((col, ci) => (
-                    <td
+            </dl>
+          )}
+          <HorizontalScrollArea>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border bg-muted/50">
+                  {columns.map((col) => (
+                    <th
                       key={col.key}
-                      className={`whitespace-nowrap px-4 py-3 tabular-nums ${alignOf(col)}`}>
-                      {col.key in totals
-                        ? formatReportValue(totals[col.key], col.type)
-                        : ci === 0
-                          ? t("page.reportTable.total")
-                          : ""}
-                    </td>
+                      scope="col"
+                      className={`whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground ${alignOf(col)}`}>
+                      {columnLabel(t, reportKey, col)}
+                    </th>
                   ))}
                 </tr>
-              </tfoot>
-            )}
-          </table>
-        </HorizontalScrollArea>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {rows.map((row, ri) => (
+                  <tr key={ri} className="transition-colors hover:bg-muted/30">
+                    {columns.map((col) => (
+                      <td
+                        key={col.key}
+                        className={`whitespace-nowrap px-4 py-3 ${alignOf(col)} ${
+                          NUMERIC_TYPES.includes(col.type) ? "tabular-nums" : ""
+                        } ${toneOf(col, row[col.key])}`}>
+                        {formatReportValue(row[col.key], col.type) || "-"}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+              {totals && (
+                <tfoot>
+                  <tr
+                    className="border-t-2 bg-muted/30 font-semibold"
+                    style={{ borderTopColor: accent }}>
+                    {columns.map((col, ci) => (
+                      <td
+                        key={col.key}
+                        className={`whitespace-nowrap px-4 py-3 tabular-nums ${alignOf(col)}`}>
+                        {col.key in totals
+                          ? formatReportValue(totals[col.key], col.type)
+                          : ci === 0
+                            ? t("page.reportTable.total")
+                            : ""}
+                      </td>
+                    ))}
+                  </tr>
+                </tfoot>
+              )}
+            </table>
+          </HorizontalScrollArea>
+        </>
       )}
     </div>
   );
@@ -147,6 +170,8 @@ ReportTable.propTypes = {
   emptyText: PropTypes.node,
   // columns coloured green when >= 0 and red when negative (profit, margin…)
   signedKeys: PropTypes.arrayOf(PropTypes.string),
+  // columns whose total is also shown large above the table
+  highlightKeys: PropTypes.arrayOf(PropTypes.string),
   queryOptions: PropTypes.object
 };
 
