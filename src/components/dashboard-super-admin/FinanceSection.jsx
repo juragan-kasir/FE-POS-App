@@ -137,7 +137,16 @@ const FinanceSection = ({ finance, summary }) => {
             {statBlock(
               t("page.dashboardSuperAdmin.finance.netProfit"),
               formatCurrencyRupiah(netProfit),
-              t("page.dashboardSuperAdmin.kpi.margin", { value: selectProfitMargin(summary) }),
+              [
+                t("page.dashboardSuperAdmin.kpi.margin", { value: selectProfitMargin(summary) }),
+                summary.waste
+                  ? t("page.dashboardSuperAdmin.finance.waste", {
+                      value: formatCurrencyRupiah(summary.waste)
+                    })
+                  : null
+              ]
+                .filter(Boolean)
+                .join(" · "),
               netProfit >= 0 ? "text-emerald-600" : "text-destructive"
             )}
             {apOn &&

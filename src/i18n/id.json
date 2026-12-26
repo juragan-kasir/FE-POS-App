@@ -10492,5 +10492,18 @@
   "breadcrumb.roleManagement": "Manajemen Peran",
   "page.ingredient.detail.baseUnitCost": "Modal per {{unit}}",
   "page.ingredient.detail.stockValue": "Nilai Stok",
-  "page.order.detail.paidByVia": "Dibayar lewat kasir {{name}}, {{method}}"
+  "page.order.detail.paidByVia": "Dibayar lewat kasir {{name}}, {{method}}",
+  "page.ingredient.adjust.typeWaste": "Dibuang (basi / rusak / sisa)",
+  "page.ingredient.adjust.wasteHint": "Nilainya mengurangi laba hari ini di laporan. Uang di laci tidak berubah.",
+  "page.ingredient.adjust.wasteLoss": "Perkiraan rugi: {{value}}",
+  "page.ingredient.adjust.wasteNoPrice": "Bahan ini belum punya harga beli, jadi ruginya tercatat Rp 0. Isi harga belinya dulu supaya laba akurat.",
+  "page.ingredient.adjust.toastWaste": "{{name}} dicatat dibuang, rugi {{value}}",
+  "page.ingredient.waste.recent": "Terakhir dibuang",
+  "page.ingredient.waste.cancel": "Batalkan",
+  "page.ingredient.waste.confirm": "Yakin? Stok dan laba kembali",
+  "page.ingredient.waste.cancelled": "Dibatalkan",
+  "page.ingredient.waste.toastCancelled": "Catatan dibuang dibatalkan",
+  "page.dashboard.waste": "Bahan dibuang",
+  "page.dashboardSuperAdmin.finance.waste": "Bahan dibuang: {{value}}",
+  "page.reportSettings.columnLabels.daily.wasteValue": "Bahan Dibuang"
 }
