@@ -234,7 +234,10 @@ const AddGoodsRequest = () => {
             items: z.array(
               z.object({
                 name: z.string().min(1, t("page.goodsRequest.add.toast.itemRequired")),
-                qty: z.number().min(1, t("page.goodsRequest.add.toast.itemRequired")),
+                qty: z
+                  .number()
+                  .min(1, t("page.goodsRequest.add.toast.itemRequired"))
+                  .int(t("page.goodsRequest.add.toast.wholeQty")),
                 unit: z.string().min(1),
                 notes: z.string().optional()
               })

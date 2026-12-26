@@ -29,6 +29,7 @@ import { getAllPurchaseOrder, getPurchaseOrderById } from "@/services/purchase-o
 import { getAllProduct } from "@/services/product";
 import { getAllEmployee } from "@/services/employee";
 import { Button } from "@/components/ui/button";
+import { DecimalInput } from "@/components/ui/decimal-input";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -884,16 +885,10 @@ const AddGoodsReceipt = () => {
                                       {Math.max(0, item.qty - item.returnedQty)}
                                     </span>
                                   ) : (
-                                    <Input
-                                      type="text"
-                                      inputMode="numeric"
-                                      value={item.qty || ""}
-                                      onChange={(e) =>
-                                        updateItem(
-                                          idx,
-                                          "qty",
-                                          e.target.value.replace(/[^0-9]/g, "")
-                                        )
+                                    <DecimalInput
+                                      value={item.qty}
+                                      onChange={(qty) =>
+                                        updateItem(idx, "qty", qty ? String(qty) : "")
                                       }
                                       className="h-9 text-sm"
                                       placeholder={t("page.goodsReceipt.add.placeholder.qty")}
@@ -952,19 +947,9 @@ const AddGoodsReceipt = () => {
                                       </span>
                                     </div>
                                   ) : (
-                                    <Input
-                                      type="text"
-                                      inputMode="decimal"
-                                      value={
-                                        item.conversionToBase ? String(item.conversionToBase) : "1"
-                                      }
-                                      onChange={(e) =>
-                                        updateItem(
-                                          idx,
-                                          "conversionToBase",
-                                          Number(e.target.value.replace(/[^0-9.]/g, "")) || 1
-                                        )
-                                      }
+                                    <DecimalInput
+                                      value={item.conversionToBase}
+                                      onChange={(size) => updateItem(idx, "conversionToBase", size)}
                                       className="h-9 text-sm"
                                       placeholder="1"
                                     />
@@ -977,20 +962,17 @@ const AddGoodsReceipt = () => {
                                   <span className="block text-xs font-medium text-muted-foreground mb-1">
                                     {t("page.goodsReceipt.add.table.qtyReceived")}
                                   </span>
-                                  <Input
-                                    type="text"
-                                    inputMode="decimal"
+                                  <DecimalInput
                                     ref={(el) => qtyInputRefs.current.set(idx, el)}
-                                    value={item.qtyReceived === "0" ? "" : item.qtyReceived}
+                                    value={item.qtyReceived}
                                     onFocus={(e) => e.target.select()}
-                                    onChange={(e) => {
-                                      const raw = e.target.value
-                                        .replace(/[^0-9.]/g, "")
-                                        .replace(/(\..*)\./g, "$1");
-                                      const max = getItemRemaining(item);
-                                      const num = parseFloat(raw);
-                                      updateItem(idx, "qtyReceived", num > max ? String(max) : raw);
-                                    }}
+                                    onChange={(qty) =>
+                                      updateItem(
+                                        idx,
+                                        "qtyReceived",
+                                        String(Math.min(qty, getItemRemaining(item)))
+                                      )
+                                    }
                                     className="h-9 text-sm"
                                     placeholder={t("page.goodsReceipt.add.placeholder.qty")}
                                   />

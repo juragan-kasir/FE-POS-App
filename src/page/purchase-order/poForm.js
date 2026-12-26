@@ -78,9 +78,6 @@ export const parseIDR = (str) => {
   return Number(str.replace(/[^0-9]/g, "")) || 0;
 };
 
-export const parseDecimal = (str) =>
-  Number(str.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1")) || 0;
-
 export const buildPoFieldLabels = (t) => ({
   store: t("page.purchaseOrder.add.store"),
   pic: t("page.purchaseOrder.add.pic"),
@@ -101,7 +98,7 @@ export const buildPoSchema = (t, { isPicRequired }) =>
       .array(
         z.object({
           name: z.string().min(1, t("page.purchaseOrder.add.validation.itemName")),
-          qty: z.number().min(1, t("page.purchaseOrder.add.validation.qty")),
+          qty: z.number().positive(t("page.purchaseOrder.add.validation.qty")),
           price: z.number().min(0, t("page.purchaseOrder.add.validation.price")),
           unit: z.string().min(1)
         })
