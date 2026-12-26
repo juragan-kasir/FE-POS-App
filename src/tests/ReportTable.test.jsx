@@ -70,6 +70,14 @@ describe("formatReportValue (same output as the BE export formatter)", () => {
 });
 
 describe("ReportTable", () => {
+  test("the highlighted totals are readable above the table", async () => {
+    getReportData.mockResolvedValue(REPORT);
+    renderTable({ highlightKeys: ["profit", "notAColumn"] });
+    const term = await screen.findByRole("term");
+    expect(term).toHaveTextContent("Laba");
+    expect(screen.getAllByRole("definition").map((el) => el.textContent)).toEqual(["Rp 23.000"]);
+  });
+
   test("renders the settings columns, formatted values, totals and the accent", async () => {
     getReportData.mockResolvedValue(REPORT);
     const { container } = renderTable({ signedKeys: ["profit"] });

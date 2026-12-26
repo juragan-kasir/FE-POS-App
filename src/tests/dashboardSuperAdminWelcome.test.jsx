@@ -63,6 +63,18 @@ describe("Super admin dashboard — POS welcome for an empty account", () => {
     getAllProductTable.mockReset();
   });
 
+  test("the period runs to the end of today, so an expense dated today always counts", async () => {
+    mockStores = [{ id: 7, name: "Toko A", status: "active" }];
+    getSuperAdminDashboard.mockResolvedValue({ data: { summary: emptySummary } });
+    getAllProductTable.mockResolvedValue({ stats: { total: 0 }, pagination: { totalItems: 0 } });
+    renderPage();
+    await waitFor(() => expect(getSuperAdminDashboard).toHaveBeenCalled());
+    const args = JSON.stringify(getSuperAdminDashboard.mock.calls[0]);
+    const now = new Date();
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+    expect(args).toContain(end.toISOString());
+  });
+
   test("stays closed once the account has a store, even with no sales or products", async () => {
     mockStores = [{ id: 7, name: "Toko A", status: "draft" }];
     getSuperAdminDashboard.mockResolvedValue({ data: { summary: emptySummary } });
