@@ -10,6 +10,7 @@ import ReportTable from "@/components/organism/ReportTable";
 import NoStore from "@/components/ui/NoStore";
 import { useLocations } from "@/queries/useLocations";
 import PageHeader from "@/components/ui/PageHeader";
+import ProfitPerProductLink from "./ProfitPerProductLink";
 
 const DailyReport = () => {
   const { t } = useTranslation();
@@ -51,6 +52,7 @@ const DailyReport = () => {
             t={t}
           />
         )}
+        <ProfitPerProductLink />
         <ExportButtons reportKey="daily" buildParams={() => reportParams} />
         <DatePicker date={startDate} setDate={setStartDate} />
         <DatePicker date={endDate} setDate={setEndDate} minDate={startDate} />

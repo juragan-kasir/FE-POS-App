@@ -9,6 +9,7 @@ import AbortController from "@/components/organism/abort-controller";
 import NoStore from "@/components/ui/NoStore";
 import { useLocations } from "@/queries/useLocations";
 import PageHeader from "@/components/ui/PageHeader";
+import ProfitPerProductLink from "./ProfitPerProductLink";
 
 const SalesReportPage = () => {
   const { t } = useTranslation();
@@ -39,6 +40,7 @@ const SalesReportPage = () => {
         ]}
         title={t("page.report.sales.title")}
         description={t("page.report.sales.description")}>
+        <ProfitPerProductLink />
         <ExportButtons
           reportKey="sales"
           buildParams={() => ({
