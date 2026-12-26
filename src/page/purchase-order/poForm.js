@@ -182,10 +182,10 @@ export const groupsFromOrderItems = (items) => {
       productName: item.productData?.nameProduct || null,
       ingredient: item.ingredient || null,
       ingredientName: item.ingredientName || null,
-      qty: Math.round(item.quantity) || 1,
+      qty: Number(item.quantity) || 1,
       price: item.price,
       unit: item.unit || "pcs",
-      conversionToBase: item.conversionToBase || 1
+      conversionToBase: Number(item.conversionToBase) || 1
     });
   });
   return [...bySupplier.entries()].map(([supplierId, groupItems]) => ({

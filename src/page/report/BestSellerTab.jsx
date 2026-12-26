@@ -1,4 +1,4 @@
-import { Sparkles, ShoppingBag, Banknote, Package, RotateCcw } from "lucide-react";
+import { Sparkles, ShoppingBag, Banknote, Package } from "lucide-react";
 import React from "react";
 import { formatCurrency, formatNumber } from "@/utils/reportUtils";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,8 +12,8 @@ const BestSellerTab = ({ t, data, isLoading }) => {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[...Array(4)].map((_, i) => (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {[...Array(3)].map((_, i) => (
             <div key={i} className="bg-card rounded-xl border border-border p-4">
               <div className="flex items-start justify-between mb-3">
                 <Skeleton className="h-3 w-24" />
@@ -54,7 +54,7 @@ const BestSellerTab = ({ t, data, isLoading }) => {
   return (
     <div>
       <div className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
             {
               Icon: ShoppingBag,
@@ -70,11 +70,6 @@ const BestSellerTab = ({ t, data, isLoading }) => {
               Icon: Package,
               labelKey: "page.report.bestSeller.kpi.activeProducts",
               value: formatNumber(summary.activeProducts || 0)
-            },
-            {
-              Icon: RotateCcw,
-              labelKey: "page.report.bestSeller.kpi.returnRate",
-              value: "0%"
             }
           ].map((kpi) => {
             const Icon = kpi.Icon;

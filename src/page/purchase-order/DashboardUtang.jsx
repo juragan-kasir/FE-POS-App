@@ -221,7 +221,7 @@ const DashboardUtang = () => {
         const st = statusStyles[po.status] || "bg-muted";
         return (
           <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-bold ${st}`}>
-            {po.status}
+            {t(`page.purchaseOrder.status.${po.status}`, { defaultValue: po.status })}
           </span>
         );
       }
@@ -406,7 +406,9 @@ const DashboardUtang = () => {
                                   className={`inline-flex px-2 py-0.5 rounded-full text-xs font-bold ${
                                     statusStyles[group.status] || "bg-muted"
                                   }`}>
-                                  {group.status}
+                                  {t(`page.purchaseOrder.status.${group.status}`, {
+                                    defaultValue: group.status
+                                  })}
                                 </span>
                               </td>
                             </tr>

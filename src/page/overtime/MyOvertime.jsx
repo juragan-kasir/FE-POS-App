@@ -386,7 +386,9 @@ const MyOvertime = () => {
                 </h2>
                 <p className="text-xs text-muted-foreground">
                   {locationName(effectiveStore) ||
-                    t("common.ui.storeNumber", { id: effectiveStore || "-" })}
+                    (effectiveStore
+                      ? t("common.ui.storeNumber", { id: effectiveStore })
+                      : t("page.noStore.pickTitle"))}
                 </p>
               </div>
             </div>

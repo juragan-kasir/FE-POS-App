@@ -122,7 +122,7 @@ test("a split bill lists its parts", async () => {
     ]
   });
   renderAt("/order/detail?id=77", <DetailOrder />, "/order/detail");
-  expect(await screen.findByText("#2 · qris")).toBeInTheDocument();
+  expect(await screen.findByText("#2 · page.dashboardSuperAdmin.payment.method.QRIS")).toBeInTheDocument();
 });
 
 test("not found vs failed to load", async () => {

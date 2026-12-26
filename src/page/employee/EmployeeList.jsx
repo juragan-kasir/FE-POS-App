@@ -333,7 +333,7 @@ const EmployeeList = () => {
             href: "/dashboard-super-admin",
             i18nKey: "breadcrumb.home"
           },
-          { label: t("breadcrumb.management"), i18nKey: "breadcrumb.management" },
+          { label: t("breadcrumb.hrm"), i18nKey: "breadcrumb.hrm" },
           { label: t("page.employee.list.title"), i18nKey: "page.employee.list.title" }
         ]}
         title={t("page.employee.list.title")}

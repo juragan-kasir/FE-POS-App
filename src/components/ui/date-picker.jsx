@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import i18next from "i18next";
-import { format } from "date-fns";
+import { formatDateShort } from "@/lib/locale";
 import { Calendar as CalendarIcon, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
@@ -13,7 +13,7 @@ function DatePicker({
   id,
   date,
   setDate,
-  placeholder = "Pilih tanggal",
+  placeholder,
   className,
   disabled = false,
   // C10: a per-day disable predicate for the popover Calendar, distinct from
@@ -63,7 +63,11 @@ function DatePicker({
               disabled && "opacity-50 cursor-not-allowed"
             )}>
             <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
-            {isValidDate ? format(date, "dd MMM yyyy") : <span>{placeholder}</span>}
+            {isValidDate ? (
+              formatDateShort(date)
+            ) : (
+              <span>{placeholder || i18next.t("page.accounting.filter.pickDate")}</span>
+            )}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0 overflow-visible" align="start">

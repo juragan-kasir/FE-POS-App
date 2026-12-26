@@ -30,6 +30,7 @@ import {
 import { useCookies } from "react-cookie";
 import AbortController from "@/components/organism/abort-controller";
 import { useTranslation } from "react-i18next";
+import { formatDateTimeShort } from "@/lib/locale";
 import { getSupplierById } from "@/services/supplier";
 import { getPaymentsBySupplier } from "@/services/purchase-payment";
 import SupplierPaymentModal from "@/components/organism/supplier-payment-modal";
@@ -59,7 +60,6 @@ import {
 } from "@/components/ui/pagination";
 import { Combobox } from "@/components/ui/combobox";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { format } from "date-fns";
 import { formatCurrencyRupiah } from "@/utils/formatter-currency";
 import { formatRupiah, formatQty } from "@/lib/format";
 
@@ -363,18 +363,14 @@ const DetailSupplier = () => {
                   <CalendarDays size={12} className="shrink-0" />
                   <span>
                     {t("page.supplier.ui.created")}{" "}
-                    {supplier.createdAt
-                      ? format(new Date(supplier.createdAt), "dd MMM yyyy HH:mm")
-                      : "-"}
+                    {supplier.createdAt ? formatDateTimeShort(new Date(supplier.createdAt)) : "-"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CalendarDays size={12} className="shrink-0" />
                   <span>
                     {t("page.supplier.ui.modified")}{" "}
-                    {supplier.updatedAt
-                      ? format(new Date(supplier.updatedAt), "dd MMM yyyy HH:mm")
-                      : "-"}
+                    {supplier.updatedAt ? formatDateTimeShort(new Date(supplier.updatedAt)) : "-"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">

@@ -1,3 +1,4 @@
+import { dateLocale } from "@/lib/locale";
 import React from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
@@ -14,7 +15,7 @@ const HOURS_EDITOR_ROLES = ["admin", "super_admin"];
 const formatNextOpen = (iso, timezone) => {
   if (!iso) return null;
   try {
-    return new Date(iso).toLocaleString("id-ID", {
+    return new Date(iso).toLocaleString(dateLocale(), {
       weekday: "long",
       hour: "2-digit",
       minute: "2-digit",

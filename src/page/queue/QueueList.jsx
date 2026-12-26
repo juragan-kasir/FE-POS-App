@@ -245,7 +245,7 @@ const QueueList = () => {
       cell: ({ row }) => (
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusBadge(row.original.status)}`}>
-          {row.original.status?.replace("_", " ")?.toUpperCase()}
+          {statusOptions.find((o) => o.value === row.original.status)?.label || row.original.status}
         </span>
       )
     },

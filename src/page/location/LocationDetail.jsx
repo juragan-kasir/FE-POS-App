@@ -11,6 +11,7 @@ import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useTranslation } from "react-i18next";
+import { storeCategoryLabel } from "@/lib/store-category";
 import {
   Store,
   MapPin,
@@ -376,7 +377,7 @@ const LocationDetail = () => {
                   <DetailRow
                     icon={Layers}
                     label={t("page.location.detail.category")}
-                    value={location.category}
+                    value={storeCategoryLabel(t, location)}
                   />
                   <DetailRow
                     icon={User}

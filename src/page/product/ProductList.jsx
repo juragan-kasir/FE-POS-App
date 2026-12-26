@@ -268,46 +268,6 @@ const ProductList = () => {
       )
     },
     {
-      header: t("page.product.table.barcode"),
-      render: (product) => (
-        <span className="text-sm font-mono text-foreground">{product.barcode || "-"}</span>
-      )
-    },
-    {
-      header: t("page.product.table.brand"),
-      render: (product) => <span className="text-sm text-foreground">{product.brand || "-"}</span>
-    },
-    {
-      header: t("page.product.table.category"),
-      render: (product) => (
-        <span className="text-sm text-foreground">
-          {product.nameCategory || product.category?.name || "-"}
-        </span>
-      )
-    },
-    {
-      header: t("page.product.table.store"),
-      render: (product) => (
-        <span className="text-sm text-muted-foreground">
-          {Array.isArray(product.storeList) && product.storeList.length > 0
-            ? product.storeList.map((s) => s.name || `Store #${s.id}`).join(", ")
-            : t("page.product.allStores")}
-        </span>
-      )
-    },
-    {
-      header: t("page.product.table.productType"),
-      render: (product) => (
-        <span className="text-sm text-foreground">
-          {product.tipeProduk === "bahan_baku"
-            ? t("page.product.form.tipeProdukBahanBaku")
-            : product.tipeProduk === "menu"
-              ? t("page.product.form.tipeProdukMenu")
-              : product.tipeProduk || t("page.product.form.tipeProdukMenu")}
-        </span>
-      )
-    },
-    {
       header: t("page.product.table.price"),
       align: "right",
       render: (product) => (
@@ -350,6 +310,53 @@ const ProductList = () => {
           </span>
         );
       }
+    },
+    {
+      header: t("page.product.table.category"),
+      render: (product) => (
+        <span className="text-sm text-foreground">
+          {product.nameCategory || product.category?.name || "-"}
+        </span>
+      )
+    },
+    {
+      header: t("page.product.table.store"),
+      render: (product) => {
+        const names = (Array.isArray(product.storeList) ? product.storeList : []).map(
+          (s) => s.name || t("common.ui.storeNumber", { id: s.id })
+        );
+        return (
+          <span className="text-sm text-muted-foreground" title={names.join(", ")}>
+            {names.length === 0
+              ? t("page.product.allStores")
+              : names.length === 1
+                ? names[0]
+                : t("page.product.table.storeCount", { count: names.length })}
+          </span>
+        );
+      }
+    },
+    {
+      header: t("page.product.table.productType"),
+      render: (product) => (
+        <span className="text-sm text-foreground">
+          {product.tipeProduk === "bahan_baku"
+            ? t("page.product.form.tipeProdukBahanBaku")
+            : product.tipeProduk === "menu"
+              ? t("page.product.form.tipeProdukMenu")
+              : product.tipeProduk || t("page.product.form.tipeProdukMenu")}
+        </span>
+      )
+    },
+    {
+      header: t("page.product.table.barcode"),
+      render: (product) => (
+        <span className="text-sm font-mono text-foreground">{product.barcode || "-"}</span>
+      )
+    },
+    {
+      header: t("page.product.table.brand"),
+      render: (product) => <span className="text-sm text-foreground">{product.brand || "-"}</span>
     },
     {
       header: t("page.product.table.productAvailable"),

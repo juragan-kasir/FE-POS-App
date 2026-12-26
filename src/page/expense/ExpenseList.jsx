@@ -902,7 +902,7 @@ const ExpenseList = () => {
         onOpenChange={setSalaryModal}
         title={t("page.expense.list.confirmSalaryTitle")}
         description={t("page.expense.list.confirmSalaryDesc", {
-          month: format(new Date(), "MMMM yyyy")
+          month: new Date().toLocaleDateString(dateLocale(), { month: "long", year: "numeric" })
         })}
         confirmText={t("page.expense.list.confirmSalaryButton")}
         confirmVariant="default"

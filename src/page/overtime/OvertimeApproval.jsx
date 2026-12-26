@@ -289,7 +289,8 @@ const OvertimeApproval = () => {
         <p className="text-xs text-muted-foreground">
           {t("page.overtime.ui.showingOvertimeRequestsFor")}{" "}
           <span className="font-medium text-foreground">
-            {locationName(store) || t("common.ui.storeNumber", { id: store || "-" })}
+            {locationName(store) ||
+              (store ? t("common.ui.storeNumber", { id: store }) : t("page.noStore.pickTitle"))}
           </span>
         </p>
       </div>

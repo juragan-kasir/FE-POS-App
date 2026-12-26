@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "react-query";
 import { useTranslation } from "react-i18next";
+import { paymentMethodName } from "@/utils/payment";
 import { ArrowLeft, Edit3, CreditCard, Percent, Clock, ArrowUpDown } from "lucide-react";
 import AbortController from "@/components/organism/abort-controller";
 import { getTypePaymentById } from "@/services/type-payment";
@@ -145,7 +146,7 @@ const DetailTypePayment = () => {
             { label: t("breadcrumb.detail") }
           ]}
           title={item.name}
-          description={item.type || item.tipe || "-"}
+          description={paymentMethodName(t, item.type || item.tipe)}
           backLink="/type-payment-list"
           dynamicInfo={false}>
           {!item.isSystem && (
@@ -167,7 +168,7 @@ const DetailTypePayment = () => {
                   {t("page.profile.type")}
                 </p>
                 <p className="text-sm font-semibold text-foreground mt-0.5">
-                  {item.type || item.tipe || "-"}
+                  {paymentMethodName(t, item.type || item.tipe)}
                 </p>
               </div>
             </div>

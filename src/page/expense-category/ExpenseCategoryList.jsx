@@ -107,7 +107,7 @@ const ExpenseCategoryList = () => {
       )
     },
     {
-      header: t("page.expenseCategory.list.description"),
+      header: t("page.expenseCategory.table.description"),
       render: (row) => (
         <span className="text-sm text-muted-foreground max-w-[300px] truncate block">
           {row.description || "-"}

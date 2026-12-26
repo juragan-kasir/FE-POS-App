@@ -30,16 +30,18 @@ import PageHeader from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { getProductById, getProductReviews } from "@/services/product";
+import { getProductById, getProductReviews, getRecipeAvailability } from "@/services/product";
 import { getBomCosting } from "@/services/bom";
 import RecipeHppSummary, { HppStatusBadge } from "@/components/organism/RecipeHppSummary";
 import { LinkedItemList } from "@/page/product/InventoryLinkField";
-import { isInventoryItemMode } from "@/lib/inventory-mode";
+import { isInventoryItemMode, usesRecipeMode } from "@/lib/inventory-mode";
+import { recipePortionsFor, remainingRecipePortions } from "@/lib/recipe-availability";
 import { costRatios, effectiveHpp, pickRecipeCosting } from "@/lib/recipe-costing";
 import ProductPreview from "./ProductPreview";
 import { safeGet } from "@/lib/safe-lookup";
 import { dateLocale } from "@/lib/locale";
 import { formatRupiah, formatUnitCost, formatQty } from "@/lib/format";
+import { useStore } from "@/contexts/StoreContext";
 import { toQuantity } from "@/utils/quantity";
 
 const formatPrice = (value) => {
@@ -217,6 +219,29 @@ const DetailProduct = () => {
         unit: product?.unit
       }
     : product;
+
+  // A recipe menu has no stock of its own (always 0): what it can still sell
+  // comes from its ingredients at the outlet being viewed.
+  const fromRecipe = usesRecipeMode(product?.inventoryMode);
+  const { activeStoreId } = useStore();
+  const { data: availability } = useQuery(
+    ["recipe-availability", String(activeStoreId || "")],
+    () => getRecipeAvailability({ location: activeStoreId }),
+    { enabled: fromRecipe && !!activeStoreId, staleTime: 60000 }
+  );
+  const recipePortions =
+    fromRecipe && availability
+      ? recipePortionsFor(product, remainingRecipePortions(availability), true)
+      : null;
+  const stockText = !fromRecipe
+    ? formatQty(stockView?.stock, product?.unit)
+    : recipePortions
+      ? t("page.product.detail.recipePortions", { count: formatQty(recipePortions.portions) })
+      : t("page.product.table.stockFromRecipe");
+  const stockStatus = () => {
+    if (!fromRecipe) return stockBadge(stockView, t);
+    return recipePortions ? stockBadge({ stock: recipePortions.portions }, t) : null;
+  };
 
   // Live recipe HPP per outlet — the product row's stored hppPerPorsi /
   // marginPersen are a global snapshot from the last recipe save.
@@ -403,7 +428,7 @@ const DetailProduct = () => {
   const previewData = buildPreviewData();
 
   const estimation = product.estimationTime;
-  const hasEstimation = estimation != null && estimation !== "";
+  const hasEstimation = Number(estimation) > 0;
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-top-2 duration-300">
@@ -544,8 +569,8 @@ const DetailProduct = () => {
             <StatCard
               icon={Box}
               label={t("page.product.detail.stockStatus")}
-              value={formatQty(stockView.stock, product.unit)}
-              sub={stockBadge(stockView, t)}
+              value={stockText}
+              sub={stockStatus()}
             />
             <StatCard
               icon={Clock}
@@ -604,7 +629,7 @@ const DetailProduct = () => {
                   <p className="text-xs text-muted-foreground mb-1">
                     {t("page.product.detail.stockStatus")}
                   </p>
-                  {stockBadge(stockView, t)}
+                  {stockStatus() || stockText}
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">
@@ -626,17 +651,14 @@ const DetailProduct = () => {
                   <p className="text-xs text-muted-foreground mb-1">
                     {t("page.product.detail.stock")}
                   </p>
-                  <p className="font-medium">
-                    {formatQty(stockView.stock)}
-                    {product.unit ? ` ${product.unit}` : ""}
-                  </p>
+                  <p className="font-medium">{stockText}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">
                     {t("page.product.detail.minStock")}
                   </p>
                   <p className="font-medium">
-                    {stockView.minStock == null ? "-" : formatQty(stockView.minStock)}
+                    {fromRecipe || stockView.minStock == null ? "-" : formatQty(stockView.minStock)}
                   </p>
                 </div>
                 {linked && (
@@ -887,16 +909,13 @@ const DetailProduct = () => {
                     <span className="text-sm text-muted-foreground">
                       {t("page.product.detail.stock")}
                     </span>
-                    <span className="text-sm font-bold">
-                      {formatQty(stockView.stock)}
-                      {product.unit ? ` ${product.unit}` : ""}
-                    </span>
+                    <span className="text-sm font-bold">{stockText}</span>
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-border/50">
                     <span className="text-sm text-muted-foreground">
                       {t("page.product.detail.stockStatus")}
                     </span>
-                    {stockBadge(stockView, t)}
+                    {stockStatus() || stockText}
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-border/50">
                     <span className="text-sm text-muted-foreground">

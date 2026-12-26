@@ -81,7 +81,7 @@ const AddExpenseCategory = () => {
   const expenseCategoryFieldLabels = useMemo(
     () => ({
       name: t("page.expenseCategory.add.name"),
-      description: t("page.expenseCategory.add.description")
+      description: t("page.expenseCategory.form.description")
     }),
     [t]
   );
@@ -186,7 +186,7 @@ const AddExpenseCategory = () => {
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("page.expenseCategory.add.description")}</FormLabel>
+                      <FormLabel>{t("page.expenseCategory.form.description")}</FormLabel>
                       <Textarea
                         placeholder={t("page.expenseCategory.add.descriptionPlaceholder")}
                         rows={3}

@@ -149,9 +149,9 @@ const AddAdmin = () => {
           <PageHeader
             breadcrumbs={[
               {
-                label: t("breadcrumb.management"),
+                label: t("breadcrumb.adminConsole"),
                 href: "/dashboard-super-admin",
-                i18nKey: "breadcrumb.management"
+                i18nKey: "breadcrumb.adminConsole"
               },
               {
                 label: t("page.user.adminList.title"),

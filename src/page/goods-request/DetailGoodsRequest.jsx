@@ -154,10 +154,7 @@ const DetailGoodsRequest = () => {
               </Button>
             )}
             {canAccess(user, MENU_KEY, "delete") && (
-              <Button
-                variant="destructive"
-                className="border-destructive text-destructive hover:bg-destructive/10"
-                onClick={() => setDeleteModal(true)}>
+              <Button variant="destructive" onClick={() => setDeleteModal(true)}>
                 <Trash2 size={16} className="mr-1" /> {t("common.delete")}
               </Button>
             )}

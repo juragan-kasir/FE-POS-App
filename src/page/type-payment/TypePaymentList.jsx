@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { usePageParam, useSearchParam } from "@/hooks/usePageParam";
 import { useTranslation } from "react-i18next";
+import { paymentMethodName } from "@/utils/payment";
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import { useNavigate } from "react-router-dom";
 import { useCookies } from "react-cookie";
@@ -189,7 +190,9 @@ const TypePaymentList = () => {
     },
     {
       header: t("page.typePayment.table.type"),
-      render: (row) => <span className="text-sm text-muted-foreground">{row.type || "-"}</span>
+      render: (row) => (
+        <span className="text-sm text-muted-foreground">{paymentMethodName(t, row.type)}</span>
+      )
     },
     {
       header: t("page.typePayment.form.fee"),
@@ -215,7 +218,13 @@ const TypePaymentList = () => {
     {
       header: t("page.typePayment.table.store"),
       render: (row) => (
-        <span className="text-sm text-muted-foreground">{row.store?.name || row.store || "-"}</span>
+        <span className="text-sm text-muted-foreground">
+          {row.store == null
+            ? t("page.product.allStores")
+            : row.store?.name ||
+              (locData?.data || []).find((l) => String(l.id) === String(row.store))?.name ||
+              t("common.ui.storeNumber", { id: row.store })}
+        </span>
       )
     },
     {

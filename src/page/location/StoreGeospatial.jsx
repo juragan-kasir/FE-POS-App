@@ -7,6 +7,7 @@ import { safeGet } from "@/lib/safe-lookup";
 import React, { useState, useMemo } from "react";
 import { useQuery } from "react-query";
 import { useTranslation } from "react-i18next";
+import { storeCategoryLabel } from "@/lib/store-category";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -274,7 +275,7 @@ const StoreGeospatial = () => {
                                 safeGet(categoryColors, category) ||
                                 "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"
                               }`}>
-                              {category}
+                              {storeCategoryLabel(t, { category })}
                             </span>
                           </div>
                           <div className="flex items-center gap-1.5">
@@ -350,7 +351,7 @@ const StoreGeospatial = () => {
             <div className="flex gap-2 ml-4">
               {Object.entries(categoryColors).map(([cat, cls]) => (
                 <span key={cat} className={`text-xs font-semibold px-2 py-0.5 rounded ${cls}`}>
-                  {cat}
+                  {storeCategoryLabel(t, { category: cat })}
                 </span>
               ))}
             </div>

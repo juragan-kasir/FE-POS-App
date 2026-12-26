@@ -241,7 +241,7 @@ const StockForecast = () => {
           ) : forecastIsError ? (
             <AbortController refetch={forecastRefetch} />
           ) : (
-            <NoStore />
+            <NoStore pickFirst={locations.length > 0} />
           )}
         </TabsContent>
 
@@ -295,7 +295,7 @@ const StockForecast = () => {
           ) : deadStockIsError ? (
             <AbortController refetch={deadStockRefetch} />
           ) : (
-            <NoStore />
+            <NoStore pickFirst={locations.length > 0} />
           )}
         </TabsContent>
 
@@ -365,7 +365,7 @@ const StockForecast = () => {
           ) : expiringIsError ? (
             <AbortController refetch={expiringRefetch} />
           ) : (
-            <NoStore />
+            <NoStore pickFirst={locations.length > 0} />
           )}
         </TabsContent>
 
@@ -432,7 +432,7 @@ const StockForecast = () => {
           ) : valuationIsError ? (
             <AbortController refetch={valuationRefetch} />
           ) : (
-            <NoStore />
+            <NoStore pickFirst={locations.length > 0} />
           )}
         </TabsContent>
       </Tabs>

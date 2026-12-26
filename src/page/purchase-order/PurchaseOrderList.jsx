@@ -536,6 +536,89 @@ const PurchaseOrderList = () => {
       )
     },
     {
+      header: t("page.purchaseOrder.list.columns.supplier"),
+      width: 200,
+      render: (po) => (
+        <div className="truncate" title={po.supplierNames || "-"}>
+          <span className="font-medium">{po.supplierNames || "-"}</span>
+        </div>
+      )
+    },
+    {
+      header: t("page.purchaseOrder.list.columns.poDate"),
+      render: (po) => (
+        <span className="text-muted-foreground">
+          {po.orderDate
+            ? new Date(po.orderDate).toLocaleDateString(dateLocale(), {
+                year: "numeric",
+                month: "short",
+                day: "numeric"
+              })
+            : "-"}
+        </span>
+      )
+    },
+    {
+      header: t("page.purchaseOrder.list.columns.total"),
+      align: "right",
+      render: (po) => (
+        <span className="font-medium">
+          {po.finalAmount || po.totalAmount ? formatRupiah(po.finalAmount || po.totalAmount) : "-"}
+        </span>
+      )
+    },
+    {
+      header: t("page.purchaseOrder.list.columns.payment"),
+      align: "center",
+      render: (po) => {
+        const total = po.finalAmount || po.totalAmount || 0;
+        const paid = po.totalPaid || 0;
+        const remaining = total - paid;
+        if (total === 0) return <span className="text-xs text-muted-foreground">-</span>;
+        if (paid >= total) {
+          return (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
+              {t("page.purchaseOrder.list.paymentStatus.paid")}
+            </span>
+          );
+        }
+        if (paid > 0) {
+          return (
+            <div className="flex flex-col items-center gap-0.5">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+                {t("page.purchaseOrder.list.paymentStatus.partial")}
+              </span>
+              <span className="text-xs text-muted-foreground">{formatRupiah(remaining)}</span>
+            </div>
+          );
+        }
+        return (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">
+            {t("page.purchaseOrder.list.paymentStatus.unpaid")}
+          </span>
+        );
+      }
+    },
+    {
+      header: t("page.purchaseOrder.list.columns.status"),
+      render: (po) => {
+        const st = statusMap[po.status] || statusMap.pending;
+        return (
+          <span
+            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${st.class}`}>
+            {po.status === "received" ? (
+              <CheckCircle2 size={12} />
+            ) : po.status === "cancelled" ? (
+              <XCircle size={12} />
+            ) : (
+              <Clock size={12} />
+            )}
+            {st.label}
+          </span>
+        );
+      }
+    },
+    {
       header: t("page.purchaseOrder.list.columns.source"),
       width: 190,
       render: (po) => (
@@ -552,34 +635,11 @@ const PurchaseOrderList = () => {
       )
     },
     {
-      header: t("page.purchaseOrder.list.columns.supplier"),
-      width: 200,
-      render: (po) => (
-        <div className="truncate" title={po.supplierNames || "-"}>
-          <span className="font-medium">{po.supplierNames || "-"}</span>
-        </div>
-      )
-    },
-    {
       header: t("page.purchaseOrder.list.columns.pic"),
       width: 130,
       render: (po) => (
         <span className="truncate block" title={po.picData?.fullName || "-"}>
           {po.picData?.fullName || "-"}
-        </span>
-      )
-    },
-    {
-      header: t("page.purchaseOrder.list.columns.poDate"),
-      render: (po) => (
-        <span className="text-muted-foreground">
-          {po.orderDate
-            ? new Date(po.orderDate).toLocaleDateString(dateLocale(), {
-                year: "numeric",
-                month: "short",
-                day: "numeric"
-              })
-            : "-"}
         </span>
       )
     },
@@ -641,47 +701,6 @@ const PurchaseOrderList = () => {
       }
     },
     {
-      header: t("page.purchaseOrder.list.columns.total"),
-      align: "right",
-      render: (po) => (
-        <span className="font-medium">
-          {po.finalAmount || po.totalAmount ? formatRupiah(po.finalAmount || po.totalAmount) : "-"}
-        </span>
-      )
-    },
-    {
-      header: t("page.purchaseOrder.list.columns.payment"),
-      align: "center",
-      render: (po) => {
-        const total = po.finalAmount || po.totalAmount || 0;
-        const paid = po.totalPaid || 0;
-        const remaining = total - paid;
-        if (total === 0) return <span className="text-xs text-muted-foreground">-</span>;
-        if (paid >= total) {
-          return (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
-              {t("page.purchaseOrder.list.paymentStatus.paid")}
-            </span>
-          );
-        }
-        if (paid > 0) {
-          return (
-            <div className="flex flex-col items-center gap-0.5">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
-                {t("page.purchaseOrder.list.paymentStatus.partial")}
-              </span>
-              <span className="text-xs text-muted-foreground">{formatRupiah(remaining)}</span>
-            </div>
-          );
-        }
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">
-            {t("page.purchaseOrder.list.paymentStatus.unpaid")}
-          </span>
-        );
-      }
-    },
-    {
       header: t("page.purchaseOrder.list.columns.notes"),
       width: 150,
       render: (po) => (
@@ -689,25 +708,6 @@ const PurchaseOrderList = () => {
           {po.notes || "-"}
         </span>
       )
-    },
-    {
-      header: t("page.purchaseOrder.list.columns.status"),
-      render: (po) => {
-        const st = statusMap[po.status] || statusMap.pending;
-        return (
-          <span
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${st.class}`}>
-            {po.status === "received" ? (
-              <CheckCircle2 size={12} />
-            ) : po.status === "cancelled" ? (
-              <XCircle size={12} />
-            ) : (
-              <Clock size={12} />
-            )}
-            {st.label}
-          </span>
-        );
-      }
     },
     {
       header: t("common.createdBy"),

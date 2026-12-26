@@ -477,7 +477,7 @@ const AdminList = () => {
                   <Button
                     variant="link"
                     className="gap-2 p-0 h-auto text-primary font-semibold"
-                    onClick={() => navigate("/support")}>
+                    onClick={() => navigate("/audit-log")}>
                     {t("page.user.adminList.learnSecurity")}
                     <ArrowRight size={20} className="text-lg" />
                   </Button>

@@ -1,6 +1,7 @@
 import { safeGet } from "@/lib/safe-lookup";
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { formatDateShort } from "@/lib/locale";
 import {
   CloudUpload,
   X,
@@ -29,7 +30,7 @@ import { useQuery, useMutation, useQueryClient } from "react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { addMonths, format } from "date-fns";
+import { addMonths } from "date-fns";
 import { formatDateOnly, parseDateOnly } from "@/utils/dateOnly";
 import { toast } from "sonner";
 import { editEmployee, getEmployeeById } from "@/services/employee";
@@ -1308,7 +1309,7 @@ const EditEmployee = () => {
                                     </FormLabel>
                                     <div className="flex h-10 w-full items-center rounded-lg border border-border bg-muted/50 px-3 text-sm text-muted-foreground">
                                       {field.value
-                                        ? format(parseDateOnly(field.value), "dd MMM yyyy")
+                                        ? formatDateShort(parseDateOnly(field.value))
                                         : contractDuration && startDate
                                           ? t("page.employee.form.selectDurationFirst")
                                           : t("page.employee.form.selectStartDateAndDuration")}

@@ -1,3 +1,4 @@
+import { dateLocale } from "@/lib/locale";
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -57,7 +58,7 @@ const PageHeader = ({
           .join(", ")
       : "";
 
-  const todayLabel = new Date().toLocaleDateString(user?.locale || "id-ID", {
+  const todayLabel = new Date().toLocaleDateString(dateLocale(), {
     weekday: "long",
     day: "numeric",
     month: "long",

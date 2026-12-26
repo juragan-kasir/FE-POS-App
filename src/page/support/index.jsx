@@ -1,15 +1,12 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SUPPORT_WHATSAPP_NUMBER } from "@/lib/support-number";
 import {
   LifeBuoy,
   Mail,
   Phone,
   MessageCircle,
   ChevronDown,
-  BookOpen,
-  FileText,
-  Video,
-  ExternalLink,
   Package,
   KeyRound,
   Globe,
@@ -96,30 +93,6 @@ const faqItems = [
   }
 ];
 
-const resources = [
-  {
-    icon: BookOpen,
-    en: "User Guide",
-    id: "Panduan Pengguna",
-    href: "https://docs.example.com/user-guide",
-    color: "text-blue-600 bg-blue-100 dark:bg-blue-900/30"
-  },
-  {
-    icon: Video,
-    en: "Video Tutorials",
-    id: "Video Tutorial",
-    href: "https://docs.example.com/videos",
-    color: "text-purple-600 bg-purple-100 dark:bg-purple-900/30"
-  },
-  {
-    icon: FileText,
-    en: "Release Notes",
-    id: "Catatan Rilis",
-    href: "https://docs.example.com/changelog",
-    color: "text-amber-600 bg-amber-100 dark:amber-900/30"
-  }
-];
-
 const Support = () => {
   const { t, i18n } = useTranslation();
   const isId = i18n.language?.startsWith("id");
@@ -142,7 +115,7 @@ const Support = () => {
 
       <div>
         <div>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div
               data-tour="support-contact-email"
               className="bg-card p-6 rounded-xl border border-border hover:shadow-md transition-shadow">
@@ -157,20 +130,26 @@ const Support = () => {
                 support@juragankasir.com
               </a>
             </div>
-            <div
-              data-tour="support-contact-phone"
-              className="bg-card p-6 rounded-xl border border-border hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center mb-4">
-                <Phone size={22} />
+            {SUPPORT_WHATSAPP_NUMBER && (
+              <div
+                data-tour="support-contact-phone"
+                className="bg-card p-6 rounded-xl border border-border hover:shadow-md transition-shadow">
+                <div className="w-12 h-12 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center mb-4">
+                  <Phone size={22} />
+                </div>
+                <h3 className="font-semibold text-foreground mb-1">
+                  {t("page.support.phoneTitle")}
+                </h3>
+                <p className="text-sm text-muted-foreground mb-3">{t("page.support.phoneDesc")}</p>
+                <a
+                  href={`https://wa.me/${SUPPORT_WHATSAPP_NUMBER}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm font-semibold text-primary hover:underline">
+                  +{SUPPORT_WHATSAPP_NUMBER}
+                </a>
               </div>
-              <h3 className="font-semibold text-foreground mb-1">{t("page.support.phoneTitle")}</h3>
-              <p className="text-sm text-muted-foreground mb-3">{t("page.support.phoneDesc")}</p>
-              <a
-                href="tel:+6281234567890"
-                className="text-sm font-semibold text-primary hover:underline">
-                +62 812-3456-7890
-              </a>
-            </div>
+            )}
             <div
               data-tour="support-contact-chat"
               className="bg-card p-6 rounded-xl border border-border hover:shadow-md transition-shadow">
@@ -228,35 +207,6 @@ const Support = () => {
                   </div>
                 );
               })}
-            </div>
-          </div>
-
-          <div data-tour="support-resources" className="mt-6">
-            <h3 className="text-base font-semibold text-foreground mb-4">
-              {t("page.support.resourcesTitle")}
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {resources.map((r, i) => (
-                <a
-                  key={i}
-                  href={r.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="bg-card p-5 rounded-xl border border-border hover:shadow-md hover:border-primary/30 transition-all flex items-center gap-3 group">
-                  <div
-                    className={`w-10 h-10 rounded-lg ${r.color} flex items-center justify-center shrink-0`}>
-                    <r.icon size={20} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-foreground">{isId ? r.id : r.en}</p>
-                    <p className="text-xs text-muted-foreground truncate">{r.href}</p>
-                  </div>
-                  <ExternalLink
-                    size={16}
-                    className="text-muted-foreground group-hover:text-primary shrink-0"
-                  />
-                </a>
-              ))}
             </div>
           </div>
         </div>
