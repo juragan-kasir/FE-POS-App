@@ -1,5 +1,6 @@
 import React from "react";
 import { LifeBuoy, X } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useTourStore } from "@/state/tour";
 import { useCookies } from "react-cookie";
@@ -10,6 +11,7 @@ const FloatingTourButton = () => {
   const { t } = useTranslation();
   const { startTour, isActive } = useTourStore();
   const [cookie] = useCookies();
+  const { pathname } = useLocation();
   const [dismissed, setDismissed] = React.useState(() => {
     return typeof window !== "undefined" && window.localStorage.getItem(STORAGE_KEY) === "1";
   });
@@ -17,6 +19,9 @@ const FloatingTourButton = () => {
   const user = cookie?.user;
   const role = user?.roleType || "";
   if (role !== "super_admin") return null;
+  // Only on the first page after login: on a work page it covered the actions
+  // of a table. The tour stays in the map button and the profile menu.
+  if (!pathname.startsWith("/dashboard")) return null;
   if (dismissed) return null;
   if (isActive) return null;
 

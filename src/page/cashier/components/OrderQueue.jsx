@@ -25,6 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import ScrollRail from "@/components/ui/ScrollRail";
 import CollapsiblePanel from "@/components/ui/CollapsiblePanel";
 import VoidOrderDialog from "@/components/organism/VoidOrderDialog";
+import { withTableWord } from "@/utils/tableLabel";
 import i18next from "i18next";
 
 const statusConfig = {
@@ -181,7 +182,7 @@ const OrderCard = ({
         {isDineIn ? <Utensils size={12} /> : <ShoppingBag size={12} />}
         <span>
           {isDineIn
-            ? `${t("page.cashier.orderQueue.dineIn")} / ${t("page.cashier.orderQueue.table")} ${tableLabel}`
+            ? `${t("page.cashier.orderQueue.dineIn")} / ${withTableWord(tableLabel, t)}`
             : t("page.cashier.orderQueue.takeaway")}
         </span>
       </div>

@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { DecimalInput } from "@/components/ui/decimal-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
@@ -56,15 +57,11 @@ const PoSummaryPanel = ({
               className="text-sm text-muted-foreground font-medium whitespace-nowrap">
               {t("page.purchaseOrder.add.taxRate")}
             </Label>
-            <Input
+            <DecimalInput
               id={`${idPrefix}-purchase-order-tax-rate`}
-              type="text"
-              inputMode="decimal"
               placeholder="0"
-              value={header.taxRate || ""}
-              onChange={(e) =>
-                header.setTaxRate(Number(e.target.value.replace(/[^0-9.]/g, "")) || 0)
-              }
+              value={header.taxRate}
+              onChange={header.setTaxRate}
               disabled={isFinancialLocked}
               title={financialLockReason}
               className="h-9 text-sm w-20 text-right"
@@ -110,14 +107,10 @@ const PoSummaryPanel = ({
               className="text-sm text-muted-foreground font-medium whitespace-nowrap">
               {t("page.purchaseOrder.add.overDeliveryTolerance")}
             </Label>
-            <Input
+            <DecimalInput
               id={`${idPrefix}-purchase-order-over-delivery-tolerance`}
-              type="text"
-              inputMode="decimal"
-              value={header.overDeliveryTolerance || ""}
-              onChange={(e) =>
-                header.setOverDeliveryTolerance(Number(e.target.value.replace(/[^0-9.]/g, "")) || 0)
-              }
+              value={header.overDeliveryTolerance}
+              onChange={header.setOverDeliveryTolerance}
               disabled={isFinancialLocked}
               title={financialLockReason}
               className="h-9 text-sm w-20 text-right"
