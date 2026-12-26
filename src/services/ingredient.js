@@ -51,6 +51,17 @@ export const adjustIngredientStock = async (id, payload) => {
   return data;
 };
 
+// Discarded ingredients (stale, broken, left over), newest first.
+export const getIngredientWaste = async (params = {}) => {
+  const { data } = await axiosInstance.get("/ingredient/waste", { params });
+  return data;
+};
+
+export const cancelIngredientWaste = async (id) => {
+  const { data } = await axiosInstance.post(`/ingredient/waste/${id}/cancel`, {});
+  return data;
+};
+
 // Remaining-stock view from the stock ledger. startDate/endDate are
 // YYYY-MM-DD business days; omitted = all recorded history.
 export const getIngredientStockSummary = async ({ store, startDate, endDate } = {}) => {

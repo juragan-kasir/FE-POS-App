@@ -10712,5 +10712,18 @@
   "breadcrumb.roleManagement": "Role Management",
   "page.ingredient.detail.baseUnitCost": "Cost per {{unit}}",
   "page.ingredient.detail.stockValue": "Stock Value",
-  "page.order.detail.paidByVia": "Paid with cashier {{name}}, {{method}}"
+  "page.order.detail.paidByVia": "Paid with cashier {{name}}, {{method}}",
+  "page.ingredient.adjust.typeWaste": "Discarded (stale / broken / left over)",
+  "page.ingredient.adjust.wasteHint": "Its value lowers today's profit in the reports. The cash drawer does not change.",
+  "page.ingredient.adjust.wasteLoss": "Estimated loss: {{value}}",
+  "page.ingredient.adjust.wasteNoPrice": "This ingredient has no purchase price, so the loss is recorded as Rp 0. Set its price first to keep the profit accurate.",
+  "page.ingredient.adjust.toastWaste": "{{name}} recorded as discarded, loss {{value}}",
+  "page.ingredient.waste.recent": "Recently discarded",
+  "page.ingredient.waste.cancel": "Undo",
+  "page.ingredient.waste.confirm": "Sure? Stock and profit come back",
+  "page.ingredient.waste.cancelled": "Undone",
+  "page.ingredient.waste.toastCancelled": "Discard entry undone",
+  "page.dashboard.waste": "Discarded ingredients",
+  "page.dashboardSuperAdmin.finance.waste": "Discarded: {{value}}",
+  "page.reportSettings.columnLabels.daily.wasteValue": "Discarded Ingredients"
 }

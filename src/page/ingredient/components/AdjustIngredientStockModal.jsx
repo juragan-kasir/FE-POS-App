@@ -9,6 +9,9 @@ import { Combobox } from "@/components/ui/combobox";
 import { adjustIngredientStock } from "@/services/ingredient";
 import { toQuantity, formatQuantity } from "@/utils/quantity";
 import { getIngredientStockState } from "@/utils/ingredientStockState";
+import { baseUnitCost } from "@/utils/ingredientProcessing";
+import { formatRupiah } from "@/lib/format";
+import RecentWaste from "./RecentWaste";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { newIdempotencyKey } from "@/utils/paymentIdempotency";
 
@@ -27,6 +30,8 @@ const AdjustIngredientStockModal = ({ ingredient, onClose }) => {
   const [quantity, setQuantity] = useState("");
   const [notes, setNotes] = useState(recorded ? "" : t(`${P}.openingNote`));
   const [error, setError] = useState(null);
+  // Undoing a discarded entry changes the stock while the dialog is open.
+  const [stockAfterUndo, setStockAfterUndo] = useState(null);
   const unit = ingredient?.baseUnit || ingredient?.unit || "pcs";
 
   // G-13 (QA F-4): one key per attempt — retrying the same adjustment reuses
@@ -49,16 +54,26 @@ const AdjustIngredientStockModal = ({ ingredient, onClose }) => {
     {
       onSuccess: (res) => {
         idempotencyKeyRef.current = null;
-        toast.success(t(`${P}.toastSuccess`), {
-          description: t(`${P}.toastSuccessDesc`, {
-            name: ingredient.name,
-            before: formatQuantity(res?.data?.quantityBefore),
-            after: formatQuantity(res?.data?.quantityAfter),
-            unit
-          })
-        });
+        const waste = type === "waste";
+        toast.success(
+          waste
+            ? t(`${P}.toastWaste`, {
+                name: ingredient.name,
+                value: formatRupiah(res?.data?.wasteValue || 0)
+              })
+            : t(`${P}.toastSuccess`),
+          {
+            description: t(`${P}.toastSuccessDesc`, {
+              name: ingredient.name,
+              before: formatQuantity(res?.data?.quantityBefore),
+              after: formatQuantity(res?.data?.quantityAfter),
+              unit
+            })
+          }
+        );
         queryClient.invalidateQueries(["ingredients"]);
         queryClient.invalidateQueries(["ingredient-stock-summary"]);
+        queryClient.invalidateQueries(["ingredient-waste", ingredient.id]);
         onClose();
       },
       onError: (err) => {
@@ -88,7 +103,7 @@ const AdjustIngredientStockModal = ({ ingredient, onClose }) => {
     return false;
   };
 
-  const current = toQuantity(ingredient?.stock);
+  const current = toQuantity(stockAfterUndo ?? ingredient?.stock);
   const n = Number(String(quantity).replace(",", "."));
   const preview = !Number.isFinite(n)
     ? null
@@ -97,6 +112,7 @@ const AdjustIngredientStockModal = ({ ingredient, onClose }) => {
       : type === "add"
         ? current + n
         : current - n;
+  const unitCost = baseUnitCost(ingredient);
 
   return (
     <Modal
@@ -137,7 +153,8 @@ const AdjustIngredientStockModal = ({ ingredient, onClose }) => {
             options={[
               { value: "set", label: t(`${P}.typeSet`) },
               { value: "add", label: t(`${P}.typeAdd`) },
-              { value: "subtract", label: t(`${P}.typeSubtract`) }
+              { value: "subtract", label: t(`${P}.typeSubtract`) },
+              { value: "waste", label: t(`${P}.typeWaste`) }
             ]}
             value={type}
             onChange={(v) => {
@@ -169,6 +186,22 @@ const AdjustIngredientStockModal = ({ ingredient, onClose }) => {
             </p>
           )}
         </div>
+        {type === "waste" && (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+            {unitCost > 0 ? (
+              <>
+                {quantity !== "" && Number.isFinite(n) && (
+                  <p className="font-semibold">
+                    {t(`${P}.wasteLoss`, { value: formatRupiah(Math.round(n * unitCost)) })}
+                  </p>
+                )}
+                <p>{t(`${P}.wasteHint`)}</p>
+              </>
+            ) : (
+              <p>{t(`${P}.wasteNoPrice`)}</p>
+            )}
+          </div>
+        )}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="adjust-notes" className={fieldLabelClass}>
             {t(`${P}.notes`)}
@@ -181,6 +214,9 @@ const AdjustIngredientStockModal = ({ ingredient, onClose }) => {
             onChange={(e) => setNotes(e.target.value)}
           />
         </div>
+        {type === "waste" && (
+          <RecentWaste ingredientId={ingredient.id} onStockChange={setStockAfterUndo} />
+        )}
         {error && (
           <p role="alert" className="text-sm text-destructive">
             {error}

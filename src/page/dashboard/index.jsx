@@ -274,7 +274,12 @@ const Dashboard = () => {
       label: t("page.dashboard.netProfit"),
       value: formatCurrencyRupiah(netProfit),
       growth: growth(netProfit, selectNetProfit(prev, "netSales")),
-      trendNote: `${t("page.dashboard.expenses")}: ${formatCurrencyRupiah(d.totalExpense || 0)}`,
+      trendNote: [
+        `${t("page.dashboard.expenses")}: ${formatCurrencyRupiah(d.totalExpense || 0)}`,
+        d.waste ? `${t("page.dashboard.waste")}: ${formatCurrencyRupiah(d.waste)}` : null
+      ]
+        .filter(Boolean)
+        .join(" · "),
       icon: Wallet,
       color: "text-emerald-600",
       iconBg: "bg-emerald-100 dark:bg-emerald-900/30"
