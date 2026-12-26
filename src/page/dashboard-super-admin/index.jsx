@@ -38,22 +38,33 @@ const PRESETS = ["7d", "30d", "thisMonth", "lastMonth", "all"];
 const getRange = (key) => {
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  // The whole of today: an expense dated today is stored at 07:00 WIB, so a
+  // range ending "now" left it out of the profit in the early morning.
+  const todayEnd = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+    23,
+    59,
+    59,
+    999
+  ).toISOString();
   if (key === "7d") {
     return {
       startDate: new Date(todayStart.getTime() - 6 * 86400000).toISOString(),
-      endDate: now.toISOString()
+      endDate: todayEnd
     };
   }
   if (key === "30d") {
     return {
       startDate: new Date(todayStart.getTime() - 29 * 86400000).toISOString(),
-      endDate: now.toISOString()
+      endDate: todayEnd
     };
   }
   if (key === "thisMonth") {
     return {
       startDate: new Date(now.getFullYear(), now.getMonth(), 1).toISOString(),
-      endDate: now.toISOString()
+      endDate: todayEnd
     };
   }
   if (key === "lastMonth") {
