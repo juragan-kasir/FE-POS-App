@@ -56,6 +56,7 @@ import { safeGet } from "@/lib/safe-lookup";
 import { useLocations } from "@/queries/useLocations";
 import PageHeader from "@/components/ui/PageHeader";
 import { dateLocale } from "@/lib/locale";
+import DailyWageModal from "./DailyWageModal";
 import { formatRupiah } from "@/lib/format";
 
 const ExpenseList = () => {
@@ -74,6 +75,7 @@ const ExpenseList = () => {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [confirmAction, setConfirmAction] = useState(null);
   const [salaryModal, setSalaryModal] = useState(false);
+  const [wageModal, setWageModal] = useState(false);
 
   const user = cookie?.user;
   const isSuperAdmin = user?.roleType === "super_admin";
@@ -580,6 +582,12 @@ const ExpenseList = () => {
         ]}
         title={t("page.expense.list.title")}
         description={t("page.expense.list.description")}>
+        {canAccess(user, MENU_KEY, "add") && user?.roleType !== "kasir" && (
+          <Button variant="outline" onClick={() => setWageModal(true)} className="gap-2">
+            <Wallet size={18} />
+            {t("page.expense.dailyWage.button")}
+          </Button>
+        )}
         {canAccess(user, MENU_KEY, "add") && !!locationParam && (
           <Button
             variant="outline"
@@ -895,6 +903,14 @@ const ExpenseList = () => {
         }}
         onCancel={() => setConfirmAction(null)}
       />
+
+      {wageModal && (
+        <DailyWageModal
+          stores={isSuperAdmin ? locData?.data || [] : [{ id: user?.store, name: user?.storeName }]}
+          initialStore={locationParam ? String(locationParam).replace(/^loc-0*/, "") : ""}
+          onClose={() => setWageModal(false)}
+        />
+      )}
 
       <Modal
         type="confirm"
