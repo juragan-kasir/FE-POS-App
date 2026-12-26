@@ -1,12 +1,10 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { format } from "date-fns";
+import { formatDateShort } from "@/lib/locale";
 import { ShoppingCart } from "lucide-react";
 import { formatQty } from "@/lib/format";
 
-const DISPLAY_DATE = "dd MMM yyyy";
-
-const formatRequestDate = (value) => (value ? format(new Date(value), DISPLAY_DATE) : "-");
+const formatRequestDate = (value) => (value ? formatDateShort(new Date(value)) : "-");
 
 const PoGoodsRequestInfo = ({ goodsRequestData }) => {
   const { t } = useTranslation();

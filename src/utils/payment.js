@@ -101,6 +101,14 @@ export const paymentMethodLabelKey = (method) => {
   return `page.dashboardSuperAdmin.payment.method.${isKnownPaymentCode(code) ? code : "UNRECONCILED"}`;
 };
 
+// Same label in the UI language, for screens.
+export const paymentMethodName = (t, method) => {
+  if (!method || method === "-") return "-";
+  const code = canonicalPaymentCode(method);
+  if (code === "SPLIT") return t("page.order.method.split");
+  return isKnownPaymentCode(code) ? t(paymentMethodLabelKey(method)) : String(method);
+};
+
 export const paymentMethodLabel = (method) => {
   if (!method || method === "-") return "";
   const canonical = canonicalPaymentCode(method);

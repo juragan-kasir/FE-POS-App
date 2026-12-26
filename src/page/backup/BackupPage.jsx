@@ -286,7 +286,7 @@ const BackupPage = () => {
                           <Button
                             variant="destructive"
                             size="sm"
-                            className="h-8 gap-1 text-destructive"
+                            className="h-8 gap-1"
                             onClick={() => setDeleteTarget(b)}>
                             <Trash2 size={14} />
                             {t("page.backup.delete")}

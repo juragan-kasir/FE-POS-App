@@ -21,7 +21,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import AbortController from "@/components/organism/abort-controller";
 import { useTranslation } from "react-i18next";
-import { format } from "date-fns";
+import { formatDateTimeShort } from "@/lib/locale";
 
 const DetailSupplierCategory = () => {
   const { t } = useTranslation();
@@ -155,9 +155,7 @@ const DetailSupplierCategory = () => {
                 {t("common.createdAt", "Dibuat Tanggal")}
               </span>
               <span>
-                {category.createdAt
-                  ? format(new Date(category.createdAt), "dd MMM yyyy HH:mm")
-                  : "-"}
+                {category.createdAt ? formatDateTimeShort(new Date(category.createdAt)) : "-"}
               </span>
             </div>
             <div className="flex items-start gap-2">
@@ -177,9 +175,7 @@ const DetailSupplierCategory = () => {
                 {t("page.supplier.table.updatedAt", "Diubah Tanggal")}
               </span>
               <span>
-                {category.updatedAt
-                  ? format(new Date(category.updatedAt), "dd MMM yyyy HH:mm")
-                  : "-"}
+                {category.updatedAt ? formatDateTimeShort(new Date(category.updatedAt)) : "-"}
               </span>
             </div>
             <div className="flex items-start gap-2">

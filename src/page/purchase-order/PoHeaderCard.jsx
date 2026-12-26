@@ -76,7 +76,7 @@ const PoHeaderCard = ({
           </div>
           <div className="relative">
             <label htmlFor="po-pic" className="text-sm font-medium text-foreground mb-1.5 block">
-              {t("page.purchaseOrder.add.pic")} <span className="text-destructive">*</span>
+              {t("page.purchaseOrder.add.pic")}
             </label>
             {!header.selectedStore ? (
               <div className="flex flex-col items-center justify-center gap-3 p-4 rounded-lg border border-dashed border-border bg-muted/30">

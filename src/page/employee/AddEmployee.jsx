@@ -27,10 +27,11 @@ import { useQuery, useMutation, useQueryClient } from "react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { addMonths, format } from "date-fns";
+import { addMonths } from "date-fns";
 import { formatDateOnly, parseDateOnly } from "@/utils/dateOnly";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import { formatDateShort } from "@/lib/locale";
 import { addEmployee, generateEmployeeId } from "@/services/employee";
 import { getShiftDropdown } from "@/services/shift";
 import { getAllPosition } from "@/services/position";
@@ -1178,7 +1179,7 @@ const AddEmployee = () => {
                                         </FormLabel>
                                         <div className="flex h-10 w-full items-center rounded-lg border border-border bg-muted/50 px-3 text-sm text-muted-foreground">
                                           {field.value
-                                            ? format(parseDateOnly(field.value), "dd MMM yyyy")
+                                            ? formatDateShort(parseDateOnly(field.value))
                                             : contractDuration && startDate
                                               ? t("page.employee.add.selectDurationFirst")
                                               : t("page.employee.add.selectStartAndDuration")}

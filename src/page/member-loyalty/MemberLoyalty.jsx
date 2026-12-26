@@ -223,7 +223,7 @@ const MemberLoyalty = () => {
               <CardContent>
                 {tiers.length === 0 ? (
                   <p className="text-center text-muted-foreground py-8">
-                    {t("page.memberLoyalty.ui.noTiers")}
+                    {t(storeId ? "page.memberLoyalty.ui.noTiers" : "page.noStore.pickTitle")}
                   </p>
                 ) : (
                   <div className="space-y-4">

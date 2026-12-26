@@ -24,7 +24,8 @@ import { getDocumentSpecForGoodsReceipt } from "@/components/document/documentMa
 import AbortController from "@/components/organism/abort-controller";
 import PageHeader from "@/components/ui/PageHeader";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
-import { formatUnitCost } from "@/lib/format";
+import { dateLocale } from "@/lib/locale";
+import { formatQty, formatUnitCost } from "@/lib/format";
 
 const DetailGoodsReceipt = () => {
   const { t } = useTranslation();
@@ -118,7 +119,10 @@ const DetailGoodsReceipt = () => {
 
           const totalOrdered = poItems.reduce((s, pi) => s + (Number(pi.quantity) || 0), 0);
           const totalReceivedNow = grItems.reduce((s, gi) => s + (Number(gi.qtyReceived) || 0), 0);
-          const receivingDone = totalOrdered > 0 && totalReceivedNow >= totalOrdered;
+          // Without a PO there is nothing left to wait for: the receipt's own
+          // status is the answer (the list shows the same one).
+          const receivingDone =
+            totalOrdered > 0 ? totalReceivedNow >= totalOrdered : receipt.status === "completed";
           const receivingPct =
             totalOrdered > 0 ? Math.min(100, (totalReceivedNow / totalOrdered) * 100) : 0;
 
@@ -190,7 +194,7 @@ const DetailGoodsReceipt = () => {
                       </span>
                       <span className="font-semibold">
                         {receipt.receivedDate
-                          ? new Date(receipt.receivedDate).toLocaleDateString("id", {
+                          ? new Date(receipt.receivedDate).toLocaleDateString(dateLocale(), {
                               day: "numeric",
                               month: "short",
                               year: "numeric"
@@ -264,100 +268,113 @@ const DetailGoodsReceipt = () => {
                   </div>
                   {grItems.length > 0 ? (
                     <div className="space-y-3">
-                      {grItems.map((item, i) => (
-                        <div
-                          key={i}
-                          className="rounded-xl border border-border bg-background overflow-hidden">
-                          <div className="flex items-center justify-between gap-3 px-4 py-3 bg-muted/40 border-b border-border/60">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <Package size={14} className="text-muted-foreground shrink-0" />
-                              <span className="text-sm font-semibold truncate">
-                                {item.productData?.nameProduct || item.ingredientName || "-"}
-                              </span>
-                            </div>
-                            {Number(item.qtyReceived) > 0 ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 shrink-0">
-                                <CheckCircle2 size={10} />
-                                {t("page.goodsReceipt.add.status.pas")}
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 shrink-0">
-                                <AlertTriangle size={10} />0
-                              </span>
-                            )}
-                          </div>
-                          <div className="p-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
-                            <div>
-                              <span className="text-xs text-muted-foreground block mb-0.5">
-                                {t("page.goodsReceipt.detail.qty")}
-                              </span>
-                              <span className="font-semibold">{item.qtyReceived || 0}</span>
-                            </div>
-                            <div>
-                              <span className="text-xs text-muted-foreground block mb-0.5">
-                                {t("page.goodsReceipt.detail.unit")}
-                              </span>
-                              <span className="inline-flex px-2 py-0.5 rounded text-xs bg-muted capitalize">
-                                {item.unit || "pcs"}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="text-xs text-muted-foreground block mb-0.5">
-                                {t("page.goodsReceipt.detail.conversion")}
-                              </span>
-                              <span className="font-mono text-xs">
-                                {item.conversionToBase || 1}{" "}
-                                <span className="text-muted-foreground">
-                                  ={" "}
-                                  {Number(
-                                    item.qtyStock ||
-                                      Number(item.qtyReceived) * (item.conversionToBase || 1)
-                                  ).toLocaleString("id-ID")}{" "}
-                                  {t("common.ui.stock")}
+                      {grItems.map((item, i) => {
+                        const poItem = poItems.find(
+                          (pi) =>
+                            (pi.product && pi.product === item.product) ||
+                            (pi.ingredientName && pi.ingredientName === item.ingredientName)
+                        );
+                        const short = poItem && Number(item.qtyReceived) < Number(poItem.quantity);
+                        return (
+                          <div
+                            key={i}
+                            className="rounded-xl border border-border bg-background overflow-hidden">
+                            <div className="flex items-center justify-between gap-3 px-4 py-3 bg-muted/40 border-b border-border/60">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <Package size={14} className="text-muted-foreground shrink-0" />
+                                <span className="text-sm font-semibold truncate">
+                                  {item.productData?.nameProduct || item.ingredientName || "-"}
                                 </span>
-                              </span>
-                            </div>
-                            <div>
-                              <span className="text-xs text-muted-foreground block mb-0.5">
-                                {t("page.goodsReceipt.detail.costPrice")}
-                              </span>
-                              <span className="font-semibold">
-                                {Number(item.costPrice) > 0 ? formatUnitCost(item.costPrice) : "-"}
-                              </span>
-                              {Number(item.landedCost) > 0 && (
-                                <p className="text-xs text-emerald-600 mt-0.5">
-                                  {t("page.goodsReceipt.detail.landed")}: +
-                                  {formatUnitCost(item.landedCost)}
-                                </p>
+                              </div>
+                              {Number(item.qtyReceived) > 0 && !short ? (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 shrink-0">
+                                  <CheckCircle2 size={10} />
+                                  {t("page.goodsReceipt.add.status.pas")}
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 shrink-0">
+                                  <AlertTriangle size={10} />
+                                  {poItem
+                                    ? `${formatQty(item.qtyReceived)}/${formatQty(poItem.quantity)}`
+                                    : "0"}
+                                </span>
                               )}
                             </div>
+                            <div className="p-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                              <div>
+                                <span className="text-xs text-muted-foreground block mb-0.5">
+                                  {t("page.goodsReceipt.detail.qty")}
+                                </span>
+                                <span className="font-semibold">{formatQty(item.qtyReceived)}</span>
+                              </div>
+                              <div>
+                                <span className="text-xs text-muted-foreground block mb-0.5">
+                                  {t("page.goodsReceipt.detail.unit")}
+                                </span>
+                                <span className="inline-flex px-2 py-0.5 rounded text-xs bg-muted capitalize">
+                                  {item.unit || "pcs"}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-xs text-muted-foreground block mb-0.5">
+                                  {t("page.goodsReceipt.detail.conversion")}
+                                </span>
+                                <span className="font-mono text-xs">
+                                  {formatQty(item.conversionToBase || 1)}{" "}
+                                  <span className="text-muted-foreground">
+                                    ={" "}
+                                    {formatQty(
+                                      item.qtyStock ||
+                                        Number(item.qtyReceived) * (item.conversionToBase || 1)
+                                    )}{" "}
+                                    {t("common.ui.stock")}
+                                  </span>
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-xs text-muted-foreground block mb-0.5">
+                                  {t("page.goodsReceipt.detail.costPrice")}
+                                </span>
+                                <span className="font-semibold">
+                                  {Number(item.costPrice) > 0
+                                    ? formatUnitCost(item.costPrice)
+                                    : "-"}
+                                </span>
+                                {Number(item.landedCost) > 0 && (
+                                  <p className="text-xs text-emerald-600 mt-0.5">
+                                    {t("page.goodsReceipt.detail.landed")}: +
+                                    {formatUnitCost(item.landedCost)}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                            <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                              <div>
+                                <span className="text-xs text-muted-foreground block mb-0.5">
+                                  {t("page.goodsReceipt.add.table.batch")}
+                                </span>
+                                <span className="font-mono text-xs">{item.batchNumber || "-"}</span>
+                              </div>
+                              <div>
+                                <span className="text-xs text-muted-foreground block mb-0.5">
+                                  {t("page.goodsReceipt.add.table.expiry")}
+                                </span>
+                                <span className="font-mono text-xs">
+                                  {item.expiryDate
+                                    ? new Date(item.expiryDate).toLocaleDateString("id")
+                                    : "-"}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-xs text-muted-foreground block mb-0.5">
+                                  {t("page.goodsReceipt.detail.notes")}
+                                </span>
+                                <span className="text-xs">{item.conditionNotes || "-"}</span>
+                              </div>
+                            </div>
                           </div>
-                          <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-                            <div>
-                              <span className="text-xs text-muted-foreground block mb-0.5">
-                                {t("page.goodsReceipt.add.table.batch")}
-                              </span>
-                              <span className="font-mono text-xs">{item.batchNumber || "-"}</span>
-                            </div>
-                            <div>
-                              <span className="text-xs text-muted-foreground block mb-0.5">
-                                {t("page.goodsReceipt.add.table.expiry")}
-                              </span>
-                              <span className="font-mono text-xs">
-                                {item.expiryDate
-                                  ? new Date(item.expiryDate).toLocaleDateString("id")
-                                  : "-"}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="text-xs text-muted-foreground block mb-0.5">
-                                {t("page.goodsReceipt.detail.notes")}
-                              </span>
-                              <span className="text-xs">{item.conditionNotes || "-"}</span>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   ) : (
                     <p className="text-sm text-muted-foreground text-center py-4">
@@ -401,10 +418,12 @@ const DetailGoodsReceipt = () => {
                                 <td className="py-2.5 font-medium">
                                   {pi.product || pi.ingredientName || "-"}
                                 </td>
-                                <td className="py-2.5 text-right font-mono">{ordered}</td>
+                                <td className="py-2.5 text-right font-mono">
+                                  {formatQty(ordered)}
+                                </td>
                                 <td className="py-2.5 text-right font-mono">
                                   <span className={isDone ? "text-emerald-600 font-semibold" : ""}>
-                                    {received}
+                                    {formatQty(received)}
                                   </span>
                                 </td>
                                 <td className="py-2.5">
@@ -421,7 +440,7 @@ const DetailGoodsReceipt = () => {
                                       <CheckCircle2 size={12} className="text-emerald-500" />
                                     ) : (
                                       <span className="text-xs text-muted-foreground font-medium">
-                                        {received}/{ordered}
+                                        {formatQty(received)}/{formatQty(ordered)}
                                       </span>
                                     )}
                                   </div>
@@ -487,39 +506,41 @@ const DetailGoodsReceipt = () => {
                   )}
                 </div>
 
-                <div className="bg-card p-6 rounded-xl border border-border space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                    <BarChart3 size={14} />
-                    {t("page.goodsReceipt.add.items.summaryTitle")}
-                  </div>
-                  <div className="space-y-3 text-sm">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">
-                        {t("page.goodsReceipt.add.items.summaryTotalReceived")}
-                      </span>
-                      <span className="font-semibold text-emerald-600">
-                        {totalReceivedNow.toLocaleString("id-ID")} /{" "}
-                        {totalOrdered.toLocaleString("id-ID")}
-                      </span>
+                {poItems.length > 0 && (
+                  <div className="bg-card p-6 rounded-xl border border-border space-y-4">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      <BarChart3 size={14} />
+                      {t("page.goodsReceipt.add.items.summaryTitle")}
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">
-                        {t("page.goodsReceipt.add.items.summaryRemaining")}
-                      </span>
-                      <span className="font-semibold text-amber-600">
-                        {Math.max(0, totalOrdered - totalReceivedNow).toLocaleString("id-ID")}
-                      </span>
-                    </div>
-                    {shippingCost > 0 && (
+                    <div className="space-y-3 text-sm">
                       <div className="flex items-center justify-between">
                         <span className="text-muted-foreground">
-                          {t("page.goodsReceipt.add.form.shippingCost")}
+                          {t("page.goodsReceipt.add.items.summaryTotalReceived")}
                         </span>
-                        <span className="font-semibold">{formatUnitCost(shippingCost)}</span>
+                        <span className="font-semibold text-emerald-600">
+                          {totalReceivedNow.toLocaleString("id-ID")} /{" "}
+                          {totalOrdered.toLocaleString("id-ID")}
+                        </span>
                       </div>
-                    )}
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">
+                          {t("page.goodsReceipt.add.items.summaryRemaining")}
+                        </span>
+                        <span className="font-semibold text-amber-600">
+                          {Math.max(0, totalOrdered - totalReceivedNow).toLocaleString("id-ID")}
+                        </span>
+                      </div>
+                      {shippingCost > 0 && (
+                        <div className="flex items-center justify-between">
+                          <span className="text-muted-foreground">
+                            {t("page.goodsReceipt.add.form.shippingCost")}
+                          </span>
+                          <span className="font-semibold">{formatUnitCost(shippingCost)}</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div className="bg-card p-6 rounded-xl border border-border">
                   <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-4">
@@ -532,7 +553,7 @@ const DetailGoodsReceipt = () => {
                       </p>
                       <p className="font-medium">
                         {receipt.createdAt
-                          ? new Date(receipt.createdAt).toLocaleDateString("id", {
+                          ? new Date(receipt.createdAt).toLocaleDateString(dateLocale(), {
                               day: "numeric",
                               month: "long",
                               year: "numeric",
@@ -548,7 +569,7 @@ const DetailGoodsReceipt = () => {
                       </p>
                       <p className="font-medium">
                         {receipt.updatedAt
-                          ? new Date(receipt.updatedAt).toLocaleDateString("id", {
+                          ? new Date(receipt.updatedAt).toLocaleDateString(dateLocale(), {
                               day: "numeric",
                               month: "long",
                               year: "numeric",

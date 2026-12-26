@@ -36,7 +36,7 @@ import { useFormExit } from "@/hooks/useLeaveGuard";
 import { useFieldErrors } from "@/hooks/useFieldErrors";
 import { FieldError } from "@/components/ui/field-error";
 import { createdId } from "@/utils/createdRecord";
-import { formatRupiah } from "@/lib/format";
+import { formatQty } from "@/lib/format";
 
 const icons = [
   { name: "star", component: Star, fill: true },
@@ -105,10 +105,10 @@ const AddMemberTier = () => {
     [t]
   );
 
-  const formatIDR = (value) => {
+  const formatPoints = (value) => {
     if (!value) return "";
     const num = Number(value);
-    return formatRupiah(num);
+    return formatQty(num);
   };
 
   const createMutation = useMutation(addMemberTier, {
@@ -242,7 +242,7 @@ const AddMemberTier = () => {
                     <input
                       id="add-member-tier-min-points"
                       type="text"
-                      value={formData.minPoints ? formatIDR(formData.minPoints) : ""}
+                      value={formData.minPoints ? formatPoints(formData.minPoints) : ""}
                       onChange={(e) => {
                         const value = e.target.value.replace(/\D/g, "");
                         handleInputChange("minPoints", value);
@@ -263,7 +263,7 @@ const AddMemberTier = () => {
                     <input
                       id="add-member-tier-max-points"
                       type="text"
-                      value={formData.maxPoints ? formatIDR(formData.maxPoints) : ""}
+                      value={formData.maxPoints ? formatPoints(formData.maxPoints) : ""}
                       onChange={(e) => {
                         const value = e.target.value.replace(/\D/g, "");
                         handleInputChange("maxPoints", value);

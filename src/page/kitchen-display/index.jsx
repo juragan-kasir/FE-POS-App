@@ -11,6 +11,7 @@ import NoStore from "@/components/ui/NoStore";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "react-i18next";
+import { paymentMethodName } from "@/utils/payment";
 import { toast } from "sonner";
 import { playNotificationSound } from "@/utils/notificationSound";
 import { useBeepOnNewIds } from "@/hooks/useBeepOnNewIds";
@@ -374,13 +375,16 @@ const KitchenDisplay = () => {
                                 </span>
                               </div>
                               <div className="px-3 pb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                                <span className="uppercase">{order.paymentMethod || "-"}</span>
+                                <span>{paymentMethodName(t, order.paymentMethod)}</span>
                                 <span
                                   className={`px-1.5 py-0.5 rounded-full font-semibold uppercase ${
                                     paymentStatusCfg[order.paymentStatus] ||
                                     paymentStatusCfg.pending
                                   }`}>
-                                  {order.paymentStatus || "-"}
+                                  {t(
+                                    `page.cashier.orderQueue.paymentStatus.${order.paymentStatus || "unpaid"}`,
+                                    { defaultValue: order.paymentStatus }
+                                  )}
                                 </span>
                               </div>
                             </div>

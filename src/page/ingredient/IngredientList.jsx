@@ -5,6 +5,8 @@ import { useQuery, useMutation, useQueryClient } from "react-query";
 import { useNavigate } from "react-router-dom";
 import { useCookies } from "react-cookie";
 import { useTranslation } from "react-i18next";
+import { hasTwoUnits } from "@/utils/ingredientProcessing";
+import { ingredientBaseUnitCost } from "@/lib/recipe-costing";
 import { toast } from "sonner";
 import {
   Plus,
@@ -148,41 +150,6 @@ const IngredientList = () => {
       render: (item) => <span className="font-medium">{item.name}</span>
     },
     {
-      header: t("page.ingredient.list.tableKategori"),
-      render: (item) => (
-        <span className="text-sm text-muted-foreground">{item.categoryData?.name || "-"}</span>
-      )
-    },
-    {
-      header: t("page.ingredient.list.tableStore"),
-      render: (item) => (
-        <span className="text-sm text-muted-foreground">{item.storeData?.name || "-"}</span>
-      )
-    },
-    {
-      header: t("page.ingredient.list.tableSupplier"),
-      render: (item) => (
-        <span className="text-sm text-muted-foreground">{item.supplierData?.name || "-"}</span>
-      )
-    },
-    {
-      header: t("page.ingredient.list.tableUnit"),
-      render: (item) => <span className="text-sm">{item.unit || "pcs"}</span>
-    },
-    {
-      header: t("page.ingredient.list.tableKonversi"),
-      className: "min-w-[200px]",
-      render: (item) => {
-        const base = item.baseUnit || item.unit || "pcs";
-        const factor = item.conversionFactor || 1;
-        return (
-          <span className="text-xs text-muted-foreground">
-            1 {item.unit || "pcs"} = {factor} {base}
-          </span>
-        );
-      }
-    },
-    {
       header: t("page.ingredient.list.tableStok"),
       align: "right",
       // Stock is held in the base unit (what recipes deduct). Never entered
@@ -216,18 +183,68 @@ const IngredientList = () => {
       }
     },
     {
+      header: t("page.ingredient.list.tableHargaBeli"),
+      align: "right",
+      className: "min-w-[160px]",
+      render: (item) => (
+        <span className="inline-flex flex-col items-end">
+          <span className="font-medium">
+            {formatUnitCost(item.costPrice)}
+            <span className="text-xs text-muted-foreground"> / {item.unit || "pcs"}</span>
+          </span>
+          {hasTwoUnits(item) && (
+            <span className="text-xs text-muted-foreground">
+              {formatUnitCost(ingredientBaseUnitCost(item))} / {item.baseUnit}
+            </span>
+          )}
+        </span>
+      )
+    },
+    {
+      header: t("page.ingredient.list.tableKategori"),
+      render: (item) => (
+        <span className="text-sm text-muted-foreground">{item.categoryData?.name || "-"}</span>
+      )
+    },
+    {
+      header: t("page.ingredient.list.tableStore"),
+      render: (item) => (
+        <span className="text-sm text-muted-foreground">{item.storeData?.name || "-"}</span>
+      )
+    },
+    {
+      header: t("page.ingredient.list.tableSupplier"),
+      render: (item) => (
+        <span className="text-sm text-muted-foreground">{item.supplierData?.name || "-"}</span>
+      )
+    },
+    {
+      header: t("page.ingredient.list.tableUnit"),
+      render: (item) => <span className="text-sm">{item.unit || "pcs"}</span>
+    },
+    {
+      header: t("page.ingredient.list.tableKonversi"),
+      className: "min-w-[200px]",
+      render: (item) => {
+        const base = item.baseUnit || item.unit || "pcs";
+        const factor = item.conversionFactor || 1;
+        return (
+          <span className="text-xs text-muted-foreground">
+            1 {item.unit || "pcs"} = {formatQuantity(factor)} {base}
+          </span>
+        );
+      }
+    },
+    {
       header: t("page.ingredient.list.tableMinStok"),
       align: "right",
       className: "min-w-[120px]",
       render: (item) => (
-        <span className="font-mono text-muted-foreground">{formatQuantity(item.minStock)}</span>
+        <span className="font-mono text-muted-foreground">
+          {formatQuantity(item.minStock)}{" "}
+          <span className="text-xs">{item.baseUnit || item.unit || "pcs"}</span>
+        </span>
       )
-    },
-    {
-      header: t("page.ingredient.list.tableHargaBeli"),
-      align: "right",
-      className: "min-w-[160px]",
-      render: (item) => <span className="font-medium">{formatUnitCost(item.costPrice)}</span>
     },
     {
       header: t("page.ingredient.list.tableStatus"),

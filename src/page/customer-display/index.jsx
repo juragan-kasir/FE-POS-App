@@ -107,7 +107,8 @@ const CustomerDisplay = () => {
                   </p>
                 </div>
                 <span className="px-3 py-1 rounded-full text-sm bg-orange-500/20 text-orange-400">
-                  {order.status === "pending" ? t("page.customerDisplay.inProgress") : order.status}
+                  {getStatusLabel(t)[order.status] ||
+                    t(`page.order.status.${order.status}`, { defaultValue: order.status })}
                 </span>
               </div>
 

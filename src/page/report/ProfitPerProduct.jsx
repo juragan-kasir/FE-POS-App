@@ -2,12 +2,12 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { DateInput } from "@/components/ui/date-input";
+import { DatePicker } from "@/components/ui/date-picker";
 import ExportButtons from "@/components/organism/ExportButtons";
 import ReportTable from "@/components/organism/ReportTable";
 import { useReportData } from "@/queries/useReportData";
 import { formatCurrency } from "@/utils/reportUtils";
-import { todayDateOnly } from "@/utils/dateOnly";
+import { formatDateOnly, parseDateOnly, todayDateOnly } from "@/utils/dateOnly";
 import PageHeader from "@/components/ui/PageHeader";
 
 const ProfitPerProduct = () => {
@@ -51,18 +51,14 @@ const ProfitPerProduct = () => {
         title={t("page.report.profitPerProduct.title")}
         description={t("page.report.profitPerProduct.description")}>
         <ExportButtons reportKey="profitPerProduct" buildParams={() => reportParams} />
-        <DateInput
-          type="date"
-          value={startDate}
-          onChange={(e) => setStartDate(e.target.value)}
-          className="w-40"
+        <DatePicker
+          date={parseDateOnly(startDate)}
+          setDate={(d) => setStartDate(formatDateOnly(d) || today)}
         />
-        <DateInput
-          type="date"
-          value={endDate}
-          onChange={(e) => setEndDate(e.target.value)}
-          min={startDate}
-          className="w-40"
+        <DatePicker
+          date={parseDateOnly(endDate)}
+          setDate={(d) => setEndDate(formatDateOnly(d) || today)}
+          minDate={parseDateOnly(startDate)}
         />
       </PageHeader>
 

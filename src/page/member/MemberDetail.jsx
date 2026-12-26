@@ -14,7 +14,6 @@ import {
   Phone,
   MapPin,
   Trophy,
-  BellRing,
   ReceiptText,
   ChevronLeft,
   CheckCircle,
@@ -92,7 +91,7 @@ const MemberDetail = () => {
   const currentTier = tiers.find((t) => t.id === member?.tier) || {};
   const level = {
     bg: "bg-primary/10 text-primary border border-primary/20",
-    label: currentTier.name || t("page.member.detail.levelSilver"),
+    label: currentTier.name || t("page.memberLoyalty.ui.noTier"),
     color: currentTier.color || "#f59e0b"
   };
 
@@ -219,10 +218,7 @@ const MemberDetail = () => {
     .filter((t) => t.status === "active")
     .sort((a, b) => a.minPoints - b.minPoints);
   const nextTierObj = sortedTiers.find((t) => t.id !== member?.tier && t.minPoints > points);
-  const nextTier = nextTierObj?.name || "-";
   const pointsRemaining = nextTierObj ? Math.max(0, nextTierObj.minPoints - points) : 0;
-  const expiringPoints = member.expiringPoints || 1200;
-  const expiringDate = member.expiringDate || "31 Dec 2023";
   const memberId = member.memberId || member.code || "-";
   const phone = member.phone || member.phoneNumber || "-";
   const email = member.email || "-";
@@ -244,13 +240,13 @@ const MemberDetail = () => {
       IconComponent: ReceiptText,
       iconBg: "bg-primary/10",
       iconColor: "text-primary",
-      trend: `${totalSpent > 0 ? formatCurrency(totalSpent) : "Rp 0"} total belanja`,
+      trend: t("page.member.detail.totalSpent", { amount: formatCurrency(totalSpent) }),
       TrendIconComponent: Banknote,
       trendColor: "text-foreground"
     },
     {
       label: t("page.member.detail.visitFrequency"),
-      value: `${visitFrequency} kali`,
+      value: t("page.member.detail.visits", { count: visitFrequency }),
       IconComponent: Calendar,
       iconBg: "bg-warning/10",
       iconColor: "text-amber-700",
@@ -385,30 +381,18 @@ const MemberDetail = () => {
                   <div
                     className="bg-primary h-2 rounded-full"
                     style={{
-                      width: `${Math.min(80, (points / (points + pointsRemaining)) * 100)}%`
+                      width: `${nextTierObj ? Math.min(100, (points / nextTierObj.minPoints) * 100) : 100}%`
                     }}
                   />
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {t("page.member.detail.nextTier", {
-                    tier: nextTier,
-                    points: formatQty(pointsRemaining)
-                  })}
+                  {nextTierObj
+                    ? t("page.member.detail.nextTier", {
+                        tier: nextTierObj.name,
+                        points: formatQty(pointsRemaining)
+                      })
+                    : t("page.member.detail.topTier")}
                 </p>
-              </div>
-              <div className="bg-destructive/10 border border-destructive/20 p-3 rounded-lg flex items-center gap-3">
-                <BellRing size={18} className="text-destructive text-base" />
-                <div>
-                  <p className="text-xs font-bold text-destructive">
-                    {t("page.member.detail.pointsExpiringSoon")}
-                  </p>
-                  <p className="text-xs text-destructive">
-                    {t("page.member.detail.pointsExpireOn", {
-                      count: formatQty(expiringPoints),
-                      date: expiringDate
-                    })}
-                  </p>
-                </div>
               </div>
             </div>
           </div>

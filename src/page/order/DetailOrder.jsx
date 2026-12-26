@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "react-query";
 import { useCookies } from "react-cookie";
 import { useTranslation } from "react-i18next";
+import { paymentMethodName } from "@/utils/payment";
 import { Undo2, Receipt, CreditCard, History, ShoppingBag, Ban, Scale } from "lucide-react";
 import { getOrderById } from "@/services/order";
 import { getSplitBillByOrder } from "@/services/split-bill";
@@ -59,6 +60,17 @@ const choiceLabel = (choice) =>
 
 export const canReturnOrder = (order) =>
   !!order && isReturnable(order.paymentStatus) && !["cancelled", "void"].includes(order.status);
+
+// The server stores "Paid by <cashier> via <method>" on the paid step.
+const historyNote = (t, note) => {
+  const paid = /^Paid by (.+) via (\S+)$/.exec(note);
+  return paid
+    ? t("page.order.detail.paidByVia", {
+        name: paid[1],
+        method: paymentMethodName(t, paid[2])
+      })
+    : note;
+};
 
 const DetailOrder = () => {
   const { t } = useTranslation();
@@ -155,7 +167,7 @@ const DetailOrder = () => {
   const paymentLabel = t(`page.cashier.orderQueue.paymentStatus.${order.paymentStatus}`, {
     defaultValue: t("page.cashier.orderQueue.paymentStatus.unknown")
   });
-  const methodLabel = (m) => (m ? t(`page.order.method.${m}`, { defaultValue: m }) : "-");
+  const methodLabel = (m) => paymentMethodName(t, m);
 
   const info = [
     [t("page.order.detail.date"), formatDateTime(order.createdAt)],
@@ -202,7 +214,9 @@ const DetailOrder = () => {
         t("page.order.detail.subtitle"),
         <>
           <span className={badgeClass(order.status)}>{statusLabel}</span>
-          <span className={badgeClass(order.paymentStatus)}>{paymentLabel}</span>
+          {paymentLabel !== statusLabel && (
+            <span className={badgeClass(order.paymentStatus)}>{paymentLabel}</span>
+          )}
           {canReturnOrder(order) && (
             <Link
               to={`/sales-return/create?orderId=${order.id}`}
@@ -432,7 +446,9 @@ const DetailOrder = () => {
                       {t(`page.order.status.${h.status}`, { defaultValue: h.status })}
                     </p>
                     <p className="text-xs text-muted-foreground">{formatDateTime(h.createdAt)}</p>
-                    {h.notes && <p className="text-xs text-muted-foreground">{h.notes}</p>}
+                    {h.notes && (
+                      <p className="text-xs text-muted-foreground">{historyNote(t, h.notes)}</p>
+                    )}
                   </li>
                 ))}
               </ol>

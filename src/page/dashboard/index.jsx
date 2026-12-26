@@ -48,7 +48,7 @@ import { Button } from "@/components/ui/button";
 import i18next from "i18next";
 import { dateLocale } from "@/lib/locale";
 import { useModuleOn } from "@/state/modules";
-import { formatRupiahShort } from "@/lib/format";
+import { formatQty, formatRupiahShort } from "@/lib/format";
 
 const PAYMENT_KIND_ICONS = Object.freeze({
   cash: Banknote,
@@ -611,7 +611,7 @@ const Dashboard = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-primary bg-primary/10 px-2 py-1 rounded shrink-0">
-                    {totalOrders} {t("page.dashboard.chartTotal", { count: totalOrders })}
+                    {t("page.dashboard.chartTotal", { count: totalOrders })}
                   </span>
                 </div>
               </div>
@@ -708,7 +708,7 @@ const Dashboard = () => {
                             {i + 1}
                           </span>
                           <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-1 rounded">
-                            {item.count || item.quantity || 0}x
+                            {formatQty(item.count || item.quantity || 0)}x
                           </span>
                         </div>
                       </div>

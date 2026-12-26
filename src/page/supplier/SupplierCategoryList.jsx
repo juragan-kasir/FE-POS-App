@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "react-query";
 import { toast } from "sonner";
 import { FolderOpen, Trash2, Edit, Plus, CheckCircle, XCircle, Tag, Eye } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { format } from "date-fns";
+import { formatDateTimeShort } from "@/lib/locale";
 import {
   getAllSupplierCategories,
   addSupplierCategory,
@@ -253,7 +253,7 @@ const SupplierCategoryList = () => {
       align: "center",
       render: (cat) => (
         <span className="text-sm text-muted-foreground whitespace-nowrap">
-          {cat.createdAt ? format(new Date(cat.createdAt), "dd MMM yyyy HH:mm") : "-"}
+          {cat.createdAt ? formatDateTimeShort(new Date(cat.createdAt)) : "-"}
         </span>
       )
     },
@@ -273,7 +273,7 @@ const SupplierCategoryList = () => {
       align: "center",
       render: (cat) => (
         <span className="text-sm text-muted-foreground whitespace-nowrap">
-          {cat.updatedAt ? format(new Date(cat.updatedAt), "dd MMM yyyy HH:mm") : "-"}
+          {cat.updatedAt ? formatDateTimeShort(new Date(cat.updatedAt)) : "-"}
         </span>
       )
     },

@@ -2,6 +2,8 @@ import React from "react";
 import { useQuery } from "react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { hasTwoUnits } from "@/utils/ingredientProcessing";
+import { ingredientBaseUnitCost } from "@/lib/recipe-costing";
 import {
   ClipboardList,
   Package,
@@ -28,7 +30,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import PropTypes from "prop-types";
 import { formatQuantity } from "@/utils/quantity";
 import { dateLocale } from "@/lib/locale";
-import { formatUnitCost } from "@/lib/format";
+import { formatRupiah, formatUnitCost } from "@/lib/format";
 
 const DetailRow = ({ icon: Icon, label, value }) => (
   <div className="flex items-start gap-3 py-3 border-b border-border last:border-b-0">
@@ -117,6 +119,10 @@ const DetailIngredient = () => {
       }
     : null;
 
+  // Stock is kept in the base unit; its value uses the exact average cost.
+  const stockUnit = ingredient?.baseUnit || ingredient?.unit || "pcs";
+  const unitCost = ingredientBaseUnitCost(ingredient);
+  const stockValue = Math.max(Number(ingredient?.stock) || 0, 0) * unitCost;
   const categoryName = ingredient?.categoryData?.name || "-";
   const supplierName = ingredient?.supplierData?.name || "-";
   const supplierPhone = ingredient?.supplierData?.phone || null;
@@ -227,19 +233,35 @@ const DetailIngredient = () => {
                     <DetailRow
                       icon={Package}
                       label={t("page.ingredient.detail.stokSaatIni")}
-                      value={formatQuantity(ingredient.stock)}
+                      value={`${formatQuantity(ingredient.stock)} ${stockUnit}`}
                     />
                     <DetailRow
                       icon={AlertTriangle}
                       label={t("page.ingredient.detail.minimalStok")}
-                      value={formatQuantity(ingredient.minStock)}
+                      value={`${formatQuantity(ingredient.minStock)} ${stockUnit}`}
                     />
                     <DetailRow
                       icon={DollarSign}
                       label={t("page.ingredient.detail.hargaBeli")}
                       value={
-                        ingredient.costPrice != null ? formatUnitCost(ingredient.costPrice) : "-"
+                        ingredient.costPrice != null
+                          ? `${formatUnitCost(ingredient.costPrice)} / ${ingredient.unit || "pcs"}`
+                          : "-"
                       }
+                    />
+                    {hasTwoUnits(ingredient) && (
+                      <DetailRow
+                        icon={DollarSign}
+                        label={t("page.ingredient.detail.baseUnitCost", {
+                          unit: ingredient.baseUnit
+                        })}
+                        value={formatUnitCost(unitCost)}
+                      />
+                    )}
+                    <DetailRow
+                      icon={DollarSign}
+                      label={t("page.ingredient.detail.stockValue")}
+                      value={formatRupiah(Math.round(stockValue))}
                     />
                   </div>
                 </div>
@@ -263,7 +285,7 @@ const DetailIngredient = () => {
                     <DetailRow
                       icon={Hash}
                       label={t("page.ingredient.detail.faktorKonversi")}
-                      value={ingredient.conversionFactor}
+                      value={formatQuantity(ingredient.conversionFactor)}
                     />
                   </div>
                 </div>

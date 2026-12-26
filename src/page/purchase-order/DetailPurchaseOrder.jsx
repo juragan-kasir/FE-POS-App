@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { formatDateShort, formatDateTimeShort } from "@/lib/locale";
 import { safeGet } from "@/lib/safe-lookup";
 import { getPurchaseOrderById } from "../../services/purchase-order";
 import { getPaymentsByPO, deletePayment, recordPayment } from "../../services/purchase-payment";
@@ -12,7 +13,6 @@ import { useQueryClient } from "react-query";
 import { invalidatePurchasePaymentCaches } from "@/utils/purchasePaymentCache";
 import { newPurchasePaymentKey } from "@/utils/paymentIdempotency";
 import { format } from "date-fns";
-import { id as localeId } from "date-fns/locale";
 import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
@@ -328,11 +328,11 @@ export default function DetailPurchaseOrder() {
         [t("page.purchaseOrder.detail.orderNumber"), po.orderNumber || "-"],
         [
           t("page.purchaseOrder.detail.poDate"),
-          po.orderDate ? format(new Date(po.orderDate), "dd MMM yyyy") : "-"
+          po.orderDate ? formatDateShort(new Date(po.orderDate)) : "-"
         ],
         [
           t("page.purchaseOrder.detail.dueDate"),
-          po.dueDate ? format(new Date(po.dueDate), "dd MMM yyyy") : "-"
+          po.dueDate ? formatDateShort(new Date(po.dueDate)) : "-"
         ],
         [
           t("page.purchaseOrder.detail.supplier"),
@@ -402,7 +402,7 @@ export default function DetailPurchaseOrder() {
           t("page.purchaseOrder.detail.amount")
         ];
         const payRows = payments.map((p) => [
-          p.paymentDate ? format(new Date(p.paymentDate), "dd MMM yyyy, HH:mm") : "-",
+          p.paymentDate ? formatDateTimeShort(new Date(p.paymentDate)) : "-",
           p.paymentMethod || "-",
           p.reference || "-",
           Number(p.amount || 0)
@@ -478,11 +478,11 @@ export default function DetailPurchaseOrder() {
         [t("page.purchaseOrder.detail.pic"), po.picData?.fullName || "-"],
         [
           t("page.purchaseOrder.detail.poDate"),
-          po.orderDate ? format(new Date(po.orderDate), "dd MMM yyyy") : "-"
+          po.orderDate ? formatDateShort(new Date(po.orderDate)) : "-"
         ],
         [
           t("page.purchaseOrder.detail.dueDate"),
-          po.dueDate ? format(new Date(po.dueDate), "dd MMM yyyy") : "-"
+          po.dueDate ? formatDateShort(new Date(po.dueDate)) : "-"
         ],
         [
           t("page.purchaseOrder.detail.paymentMethod"),
@@ -584,7 +584,7 @@ export default function DetailPurchaseOrder() {
         y += 4;
 
         const payRows = payments.map((p) => [
-          p.paymentDate ? format(new Date(p.paymentDate), "dd MMM yyyy, HH:mm") : "-",
+          p.paymentDate ? formatDateTimeShort(new Date(p.paymentDate)) : "-",
           p.paymentMethod || "-",
           p.reference || "-",
           formatUnitCost(p.amount)
@@ -843,7 +843,7 @@ export default function DetailPurchaseOrder() {
                     {t("page.purchaseOrder.detail.poDate")}:
                   </span>
                   <span className="font-medium">
-                    {po.orderDate ? format(new Date(po.orderDate), "dd MMM yyyy") : "-"}
+                    {po.orderDate ? formatDateShort(new Date(po.orderDate)) : "-"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
@@ -852,7 +852,7 @@ export default function DetailPurchaseOrder() {
                     {t("page.purchaseOrder.detail.dueDate")}:
                   </span>
                   <span className="font-medium">
-                    {po.dueDate ? format(new Date(po.dueDate), "dd MMM yyyy") : "-"}
+                    {po.dueDate ? formatDateShort(new Date(po.dueDate)) : "-"}
                   </span>
                 </div>
                 {po.supplierData?.phone && (
@@ -871,9 +871,7 @@ export default function DetailPurchaseOrder() {
                       {t("page.purchaseOrder.detail.receivedDate")}:
                     </span>
                     <span className="font-medium">
-                      {format(new Date(po.receivedDate), "dd MMM yyyy, HH:mm", {
-                        locale: localeId
-                      })}
+                      {formatDateTimeShort(new Date(po.receivedDate))}
                     </span>
                   </div>
                 )}
@@ -1064,7 +1062,7 @@ export default function DetailPurchaseOrder() {
                                 </p>
                               </td>
                               <td className="py-3 px-4 text-right font-mono">
-                                {Math.round(Number(item.quantity) || 0)}
+                                {formatQty(item.quantity)}
                                 <span className="text-xs text-muted-foreground ml-1">
                                   {item.unit || ""}
                                 </span>
@@ -1072,7 +1070,7 @@ export default function DetailPurchaseOrder() {
                                   <p className="text-xs text-muted-foreground">
                                     {t("page.purchaseOrder.detail.conversionHint", {
                                       unit: item.unit || "pcs",
-                                      qty: item.conversionToBase
+                                      qty: formatQty(item.conversionToBase)
                                     })}
                                   </p>
                                 )}
@@ -1084,17 +1082,18 @@ export default function DetailPurchaseOrder() {
                               <td className="py-3 px-4 text-right font-mono">
                                 <span
                                   className={
-                                    item.receivedQuantity >= item.quantity
+                                    Number(item.receivedQuantity) >= Number(item.quantity)
                                       ? "text-green-600"
                                       : "text-yellow-600"
                                   }>
-                                  {Math.round(Number(item.receivedQuantity) || 0)} /{" "}
-                                  {Math.round(Number(item.quantity) || 0)}
+                                  {formatQty(item.receivedQuantity)} / {formatQty(item.quantity)}
                                 </span>
                               </td>
                               <td className="py-3 px-4 text-right font-mono">
                                 {item.returnedQty > 0 ? (
-                                  <span className="text-red-500">{item.returnedQty}</span>
+                                  <span className="text-red-500">
+                                    {formatQty(item.returnedQty)}
+                                  </span>
                                 ) : (
                                   <span className="text-muted-foreground">-</span>
                                 )}
@@ -1162,9 +1161,7 @@ export default function DetailPurchaseOrder() {
                         </td>
                         <td className="py-3 px-4">
                           {gr.receivedDate || gr.createdAt
-                            ? format(new Date(gr.receivedDate || gr.createdAt), "dd MMM yyyy", {
-                                locale: localeId
-                              })
+                            ? formatDateShort(new Date(gr.receivedDate || gr.createdAt))
                             : "-"}
                         </td>
                         <td className="py-3 px-4">
@@ -1234,9 +1231,7 @@ export default function DetailPurchaseOrder() {
                       <tr key={payment.id} className="hover:bg-muted/30 transition-colors">
                         <td className="py-3 px-4">
                           {payment.paymentDate
-                            ? format(new Date(payment.paymentDate), "dd MMM yyyy, HH:mm", {
-                                locale: localeId
-                              })
+                            ? formatDateTimeShort(new Date(payment.paymentDate))
                             : "-"}
                         </td>
                         <td className="py-3 px-4">{payment.paymentMethod || "-"}</td>
@@ -1316,11 +1311,7 @@ export default function DetailPurchaseOrder() {
                         onClick={() => navigate(`/purchase-return/detail?id=${r.id}`)}>
                         <td className="py-3 px-4 font-medium">{r.returnNumber || "-"}</td>
                         <td className="py-3 px-4">
-                          {r.createdAt
-                            ? format(new Date(r.createdAt), "dd MMM yyyy, HH:mm", {
-                                locale: localeId
-                              })
-                            : "-"}
+                          {r.createdAt ? formatDateTimeShort(new Date(r.createdAt)) : "-"}
                         </td>
                         <td className="py-3 px-4">
                           {(() => {
@@ -1362,9 +1353,7 @@ export default function DetailPurchaseOrder() {
                       {t("page.purchaseOrder.detail.created")}
                     </td>
                     <td className="py-2 text-right">
-                      {po.createdAt
-                        ? format(new Date(po.createdAt), "dd MMM yyyy, HH:mm", { locale: localeId })
-                        : "-"}
+                      {po.createdAt ? formatDateTimeShort(new Date(po.createdAt)) : "-"}
                     </td>
                   </tr>
                   <tr>
@@ -1372,9 +1361,7 @@ export default function DetailPurchaseOrder() {
                       {t("page.purchaseOrder.detail.updated")}
                     </td>
                     <td className="py-2 text-right">
-                      {po.updatedAt
-                        ? format(new Date(po.updatedAt), "dd MMM yyyy, HH:mm", { locale: localeId })
-                        : "-"}
+                      {po.updatedAt ? formatDateTimeShort(new Date(po.updatedAt)) : "-"}
                     </td>
                   </tr>
                   {po.receivedDate && (
@@ -1383,9 +1370,7 @@ export default function DetailPurchaseOrder() {
                         {t("page.purchaseOrder.detail.receivedCol")}
                       </td>
                       <td className="py-2 text-right">
-                        {format(new Date(po.receivedDate), "dd MMM yyyy, HH:mm", {
-                          locale: localeId
-                        })}
+                        {formatDateTimeShort(new Date(po.receivedDate))}
                       </td>
                     </tr>
                   )}

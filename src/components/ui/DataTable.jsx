@@ -393,6 +393,7 @@ const DataTable = ({
     const { page, totalPages, total, pageSize, onPageChange, onPageSizeChange, showingText } =
       pagination;
     const tp = totalPages || 1;
+    const firstRow = ((Number(page) || 1) - 1) * (Number(pageSize) || data.length);
     const maxVisible = 5;
     let start = Math.max(1, page - Math.floor(maxVisible / 2));
     let end = Math.min(tp, start + maxVisible - 1);
@@ -426,7 +427,12 @@ const DataTable = ({
             </div>
           )}
           <span className="text-sm text-muted-foreground">
-            {showingText || `Menampilkan 1-${data.length} dari ${total || data.length}`}
+            {showingText ||
+              t("common.showing", {
+                start: data.length ? firstRow + 1 : 0,
+                end: data.length ? firstRow + data.length : 0,
+                total: total || data.length
+              })}
           </span>
         </div>
         <div className="flex gap-1">

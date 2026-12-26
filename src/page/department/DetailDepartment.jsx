@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Building2, Edit3, Calendar, Store, User, Users } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import { useTranslation } from "react-i18next";
+import { useLocations } from "@/queries/useLocations";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -46,6 +47,12 @@ const DetailDepartment = () => {
   );
 
   const department = data?.data || data;
+  const { data: locations } = useLocations("active");
+  // The row only holds the outlet's id; show its name.
+  const storeName = department?.store
+    ? (locations?.data || []).find((l) => String(l.id) === String(department.store))?.name ||
+      t("common.ui.storeNumber", { id: department.store })
+    : null;
 
   if (!id)
     return (
@@ -254,7 +261,7 @@ const DetailDepartment = () => {
                 </p>
               </div>
             </Card>
-            {department.store && (
+            {storeName && (
               <Card className="p-5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">
                   <Store size={14} />
@@ -262,7 +269,7 @@ const DetailDepartment = () => {
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                   <Store size={14} className="shrink-0 text-muted-foreground" />
-                  <span>{department.store}</span>
+                  <span>{storeName}</span>
                 </div>
               </Card>
             )}

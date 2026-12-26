@@ -128,7 +128,7 @@ const RoleManagement = () => {
             href: "/dashboard-super-admin",
             i18nKey: "breadcrumb.home"
           },
-          { label: t("breadcrumb.management") }
+          { label: t("breadcrumb.roleManagement") }
         ]}
         title={t("page.globalSetting.roleManagement.title")}
         description={t("page.globalSetting.roleManagement.description")}>

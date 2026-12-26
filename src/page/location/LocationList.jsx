@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "react-query";
 import { useNavigate } from "react-router-dom";
 import { useCookies } from "react-cookie";
 import { useTranslation } from "react-i18next";
+import { storeCategoryLabel } from "@/lib/store-category";
 import {
   Plus,
   Edit,
@@ -148,7 +149,7 @@ const LocationList = () => {
         <div>
           <p className="font-medium text-foreground">{loc.name}</p>
           <p className="text-xs text-muted-foreground">
-            {loc.description || loc.type || t("page.location.list.mainBranch")}
+            {loc.description || storeCategoryLabel(t, loc)}
           </p>
         </div>
       )
@@ -156,9 +157,7 @@ const LocationList = () => {
     {
       header: t("page.location.table.category"),
       render: (loc) => (
-        <span className="text-sm font-medium text-foreground">
-          {loc.category || t("page.location.list.mainBranch")}
-        </span>
+        <span className="text-sm font-medium text-foreground">{storeCategoryLabel(t, loc)}</span>
       )
     },
     {

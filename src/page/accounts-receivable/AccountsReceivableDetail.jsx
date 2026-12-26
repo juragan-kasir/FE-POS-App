@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "react-query";
 import { Receipt, Wallet, Clock, AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { paymentMethodName } from "@/utils/payment";
 import { getARById } from "@/services/accounts-receivable";
 
 import { Card } from "@/components/ui/card";
@@ -55,13 +56,14 @@ const AccountsReceivableDetail = () => {
   if (isError) return <AbortController refetch={refetch} />;
 
   const ar = data?.data;
-  const statusKey = ar?.status || "UNPAID";
+  // Stored in lower case; the map and the comparisons below are upper case.
+  const statusKey = String(ar?.status || "UNPAID").toUpperCase();
   const statusInfo = {
     ...safeGet(STATUS_MAP, statusKey),
     label: t(`page.accountsReceivable.detail.status.${statusKey?.toLowerCase()}`)
   };
   const payments = ar?.payments || [];
-  const isOverdue = ar?.overdueDays > 0 && ar?.status !== "PAID";
+  const isOverdue = ar?.overdueDays > 0 && statusKey !== "PAID";
 
   const paymentColumns = [
     {
@@ -81,7 +83,7 @@ const AccountsReceivableDetail = () => {
     },
     {
       header: t("page.accountsReceivable.detail.paymentTable.method"),
-      render: (p) => p.paymentMethod || "-"
+      render: (p) => paymentMethodName(t, p.paymentMethod)
     },
     { header: t("page.accountsReceivable.detail.paymentTable.note"), render: (p) => p.note || "-" }
   ];
@@ -259,14 +261,22 @@ const AccountsReceivableDetail = () => {
                     <span className="text-muted-foreground">
                       {t("page.accountsReceivable.detail.field.statusOrder")}
                     </span>
-                    <span>{ar.orderData?.status || "-"}</span>
+                    <span>
+                      {ar.orderData?.status
+                        ? t(`page.order.status.${ar.orderData.status}`, {
+                            defaultValue: ar.orderData.status
+                          })
+                        : "-"}
+                    </span>
                   </div>
                   <Separator />
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">
                       {t("page.accountsReceivable.detail.field.metodePembayaran")}
                     </span>
-                    <span>{ar.orderData?.paymentMethod || ar.paymentMethod || "-"}</span>
+                    <span>
+                      {paymentMethodName(t, ar.orderData?.paymentMethod || ar.paymentMethod)}
+                    </span>
                   </div>
                 </div>
               </Card>
