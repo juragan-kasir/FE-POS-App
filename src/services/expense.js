@@ -98,6 +98,17 @@ export const generateSalaryExpenses = async (payload) => {
   return data;
 };
 
+// Daily-paid employees of one outlet on one day, with clock-in and payment.
+export const getDailyWages = async (params) => {
+  const { data } = await axiosInstance.get("/expense/daily-wages", { params });
+  return data;
+};
+
+export const payDailyWages = async (payload) => {
+  const { data } = await axiosInstance.post("/expense/daily-wages", payload);
+  return data;
+};
+
 export const markExpensePaid = async (id, payload = {}) => {
   const { data, status } = await axiosInstance.put(`/expense/mark-paid/${id}`, payload);
   if (status !== 200 && status !== 201) throw Error(`${data.message}`);
