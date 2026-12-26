@@ -109,6 +109,17 @@ describe("Tutup Register from the history list is a blind count", () => {
     );
   });
 
+  test("the recap shows the expected cash the server returns", async () => {
+    closeCashRegister.mockResolvedValueOnce({ data: { summary: { expectedCash: 594350 } } });
+    renderPage();
+    const input = await openCloseDialog();
+    fireEvent.change(input, { target: { value: "594350" } });
+    fireEvent.click(confirmButton());
+
+    const label = await screen.findByText("page.cashRegister.recap.expected");
+    expect(label.parentElement).toHaveTextContent("Rp 594.350");
+  });
+
   test("an empty drawer can be closed by typing 0", async () => {
     renderPage();
     const input = await openCloseDialog();
