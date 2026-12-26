@@ -67,6 +67,7 @@ import {
 } from "@/components/ui/form";
 import PageHeader from "@/components/ui/PageHeader";
 import MissingFieldsModal from "@/components/organism/MissingFieldsModal";
+import OvertimeRateField from "@/components/organism/OvertimeRateField";
 import { getMissingFields } from "@/lib/validation";
 import { useLocations } from "@/queries/useLocations";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
@@ -106,7 +107,8 @@ const EditEmployee = () => {
     gender: "Jenis Kelamin",
     dateOfBirth: "Tanggal Lahir",
     employeeId: "ID Employee",
-    monthlySalary: "Gaji Pokok"
+    monthlySalary: "Gaji Pokok",
+    overtimeRate: "Tarif Lembur"
   };
 
   const [missingFieldsModal, setMissingFieldsModal] = useState(false);
@@ -143,7 +145,8 @@ const EditEmployee = () => {
       isActive: z.boolean().default(true),
       roleId: z.string().optional().or(z.literal("")),
       accessMenu: z.string().optional().or(z.literal("")),
-      monthlySalary: z.coerce.number().min(1, t("page.employee.edit.validation.salaryRequired"))
+      monthlySalary: z.coerce.number().min(1, t("page.employee.edit.validation.salaryRequired")),
+      overtimeRate: z.string().optional().or(z.literal(""))
     });
   }, []);
 
@@ -172,7 +175,8 @@ const EditEmployee = () => {
       isActive: true,
       roleId: "",
       accessMenu: "",
-      monthlySalary: ""
+      monthlySalary: "",
+      overtimeRate: ""
     }
   });
   const { request: requestLeave, leave } = useFormExit(
@@ -363,7 +367,8 @@ const EditEmployee = () => {
           : Array.isArray(employee.accessMenu)
             ? JSON.stringify(employee.accessMenu)
             : "",
-      monthlySalary: employee.monthlySalary || ""
+      monthlySalary: employee.monthlySalary || "",
+      overtimeRate: Number(employee.overtimeRate) ? String(Number(employee.overtimeRate)) : ""
     });
   }, [employee, form]);
 
@@ -1418,6 +1423,7 @@ const EditEmployee = () => {
                               {t("page.employee.form.dailySalaryHint", { days: daysInMonth })}
                             </p>
                           </FormItem>
+                          <OvertimeRateField control={form.control} dailySalary={dailySalary} />
                         </div>
                       </div>
                     </TabsContent>
