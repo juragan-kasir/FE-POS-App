@@ -1,3 +1,4 @@
+import { largerUnit } from "@/lib/recipe-unit";
 import { parseDecimalQuantity } from "@/utils/quantity";
 
 const round4 = (n) => Math.round(n * 1e4) / 1e4;
@@ -17,13 +18,24 @@ export const baseUnitCost = (ingredient) => {
 export const hasTwoUnits = (ingredient) =>
   Boolean(ingredient) && ingredient.unit !== ingredient.baseUnit && factorOf(ingredient) > 1;
 
+// Units a quantity can be typed in, with how many base units each holds: the
+// buying unit, the larger everyday one (10 liter of a drink kept in ml) and
+// the base unit itself.
+export const entryUnits = (ingredient) => {
+  if (!ingredient) return [];
+  const { unit, baseUnit } = ingredient;
+  const units = hasTwoUnits(ingredient) ? [{ unit, factor: factorOf(ingredient) }] : [];
+  const larger = largerUnit(baseUnit);
+  if (larger && !units.some((u) => u.unit.toLowerCase() === larger.unit)) units.push(larger);
+  return [...units, { unit: baseUnit, factor: 1 }];
+};
+
 // A typed quantity in the ingredient's base unit; null while unusable.
 export const toBaseQty = ({ qty, unit }, ingredient) => {
   const value = parseDecimalQuantity(qty);
   if (value === null || !ingredient) return null;
-  return round4(
-    hasTwoUnits(ingredient) && unit !== ingredient.baseUnit ? value * factorOf(ingredient) : value
-  );
+  const picked = entryUnits(ingredient).find((u) => u.unit === unit);
+  return round4(value * (picked?.factor ?? factorOf(ingredient)));
 };
 
 /**
@@ -37,6 +49,7 @@ export const previewProcessing = ({ inputs, outputs, extraCosts }) => {
     return {
       baseQty,
       cost,
+      stockAfter: baseQty === null ? null : round4(Number(row.ingredient.stock) - baseQty),
       short: baseQty !== null && baseQty > Number(row.ingredient.stock),
       unpriced: Boolean(row.ingredient) && !(baseUnitCost(row.ingredient) > 0)
     };
@@ -46,7 +59,8 @@ export const previewProcessing = ({ inputs, outputs, extraCosts }) => {
   const totalCost = materialCost + extraCost;
 
   const sized = outputs.map((row) => ({
-    qty: parseDecimalQuantity(row.qty) || 0,
+    qty: toBaseQty(row, row.ingredient) || 0,
+    rejectQty: toBaseQty({ ...row, qty: row.rejectQty }, row.ingredient) || 0,
     weight: (outputs.length > 1 && parseDecimalQuantity(row.weight)) || 1
   }));
   const shares = sized.reduce((sum, row) => sum + row.qty * row.weight, 0);
@@ -58,6 +72,10 @@ export const previewProcessing = ({ inputs, outputs, extraCosts }) => {
     const mixes = unitCost !== null && stock > 0 && before > 0;
     return {
       qty: row.qty,
+      rejectQty: row.rejectQty,
+      // Its part of the total cost.
+      cost: unitCost === null ? 0 : unitCost * row.qty,
+      stockAfter: stock + row.qty,
       unitCost,
       // What a piece costs once these join the ones still in stock.
       averageCost: mixes ? (stock * before + row.qty * unitCost) / (stock + row.qty) : unitCost

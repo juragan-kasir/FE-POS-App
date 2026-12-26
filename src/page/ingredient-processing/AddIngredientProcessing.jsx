@@ -26,7 +26,9 @@ import {
 import { formatQty, formatRupiah, formatUnitCost } from "@/lib/format";
 import { markSaved } from "@/lib/unsaved-changes-store";
 import { formatDateOnly } from "@/utils/dateOnly";
+import { largerUnit } from "@/lib/recipe-unit";
 import {
+  entryUnits,
   factorOf,
   findUsualYield,
   hasTwoUnits,
@@ -111,6 +113,33 @@ const AddIngredientProcessing = () => {
       .filter((item) => String(item.id) === id || !chosen.has(String(item.id)))
       .map((item) => ({ value: String(item.id), label: item.name }));
 
+  // Cost of one base unit, and of the larger unit people sell in.
+  const unitCostText = (cost, unit) => `${formatUnitCost(cost)} / ${unit}`;
+  const unitPicker = (kind, item, editRow) => {
+    const id = `${kind}-unit-${item.key}`;
+    const units = entryUnits(item.ingredient);
+    const many = units.length > 1;
+    return (
+      <>
+        <Label htmlFor={many ? id : undefined} className="text-xs">
+          {t("page.ingredientProcessing.unit")}
+        </Label>
+        {many ? (
+          <Combobox
+            id={id}
+            options={units.map(({ unit }) => ({ value: unit, label: unit }))}
+            value={item.unit}
+            onChange={(unit) => unit && editRow(item.key, { unit })}
+          />
+        ) : (
+          <span className="flex h-10 items-center text-sm font-medium">
+            {item.ingredient?.baseUnit || "-"}
+          </span>
+        )}
+      </>
+    );
+  };
+
   const inBuyingUnit = (ingredient, qty) =>
     hasTwoUnits(ingredient)
       ? formatQty(Number(qty) / factorOf(ingredient), ingredient.unit)
@@ -136,6 +165,7 @@ const AddIngredientProcessing = () => {
       last.outputs.map((line) =>
         row({
           id: byId.has(String(line.ingredientId)) ? String(line.ingredientId) : "",
+          unit: byId.get(String(line.ingredientId))?.unit || "",
           rejectQty: "",
           weight: last.outputs.length > 1 ? typed(line.weight) : ""
         })
@@ -199,7 +229,7 @@ const AddIngredientProcessing = () => {
       outputs: outputRows.map((item, i) => ({
         ingredientId: item.ingredient.id,
         qty: preview.outputs[i].qty,
-        rejectQty: Number(typed(item.rejectQty).replace(",", ".")) || 0,
+        rejectQty: preview.outputs[i].rejectQty,
         weight: (outputs.length > 1 && Number(typed(item.weight).replace(",", "."))) || 1
       })),
       extraCosts: extraCosts.map(({ name, amount }) => ({ name: name.trim(), amount })),
@@ -225,6 +255,21 @@ const AddIngredientProcessing = () => {
       onClick={() => remove(setRows, key)}>
       <Trash2 size={16} />
     </Button>
+  );
+  const withUnit = (label, unit) => (unit ? `${label} (${unit})` : label);
+  const qtyField = (item, field, label) => (
+    <div className="space-y-1">
+      <Label htmlFor={`output-${field}-${item.key}`} className="text-xs">
+        {label}
+      </Label>
+      <Input
+        id={`output-${field}-${item.key}`}
+        inputMode="decimal"
+        placeholder={field === "weight" ? "1" : "0"}
+        value={item[field]}
+        onChange={(e) => editOutput(item.key, { [field]: e.target.value.replace(/[^\d.,]/g, "") })}
+      />
+    </div>
   );
   const outputUnit = outputRows[0].ingredient?.baseUnit || t("page.ingredientProcessing.piece");
 
@@ -318,23 +363,7 @@ const AddIngredientProcessing = () => {
                         onChange={(e) => editInput(item.key, { qty: e.target.value })}
                       />
                     </div>
-                    <div className="w-28">
-                      {hasTwoUnits(item.ingredient) ? (
-                        <Combobox
-                          id={`input-unit-${item.key}`}
-                          options={[item.ingredient.unit, item.ingredient.baseUnit].map((unit) => ({
-                            value: unit,
-                            label: unit
-                          }))}
-                          value={item.unit}
-                          onChange={(unit) => unit && editInput(item.key, { unit })}
-                        />
-                      ) : (
-                        <span className="flex h-10 items-center text-sm text-muted-foreground">
-                          {item.ingredient?.baseUnit}
-                        </span>
-                      )}
-                    </div>
+                    <div className="w-28 space-y-1">{unitPicker("input", item, editInput)}</div>
                     {inputs.length > 1 && removeButton(setInputs, item.key)}
                   </div>
                   {item.ingredient && (
@@ -346,6 +375,11 @@ const AddIngredientProcessing = () => {
                         ? ` · ${t("page.ingredientProcessing.noPrice")}`
                         : preview.inputs[i].cost > 0 &&
                           ` · ${formatRupiah(preview.inputs[i].cost)}`}
+                      {preview.inputs[i].stockAfter >= 0 &&
+                        preview.inputs[i].baseQty > 0 &&
+                        ` · ${t("page.ingredientProcessing.stockLeft", {
+                          stock: inBuyingUnit(item.ingredient, preview.inputs[i].stockAfter)
+                        })}`}
                     </p>
                   )}
                   {problem((showErrors || preview.inputs[i].short) && inputError(item, i))}
@@ -370,9 +404,15 @@ const AddIngredientProcessing = () => {
                 </p>
               </div>
               {outputRows.map((item, i) => (
-                <div key={item.key} className="space-y-1">
-                  <div className="flex flex-wrap sm:flex-nowrap items-end gap-2">
-                    <div className="w-full sm:flex-1 min-w-0 space-y-1">
+                <div
+                  key={item.key}
+                  className={
+                    outputs.length > 1
+                      ? "space-y-2 rounded-lg border border-border p-3"
+                      : "space-y-2"
+                  }>
+                  <div className="flex items-end gap-2">
+                    <div className="flex-1 min-w-0 space-y-1">
                       <div className="flex items-center justify-between">
                         <Label htmlFor={`output-${item.key}`} className="text-xs">
                           {t("page.ingredientProcessing.result")}
@@ -391,36 +431,57 @@ const AddIngredientProcessing = () => {
                         value={item.id}
                         loading={loadingIngredients}
                         disabled={!ready}
-                        onChange={(id) => editOutput(item.key, { id: id || "" })}
+                        onChange={(id) =>
+                          editOutput(item.key, { id: id || "", unit: byId.get(id)?.unit || "" })
+                        }
                         placeholder={t("page.ingredientProcessing.pick")}
                       />
                     </div>
-                    {[
-                      ["qty", t("page.ingredientProcessing.good")],
-                      ["rejectQty", t("page.ingredientProcessing.reject")],
-                      ...(outputs.length > 1
-                        ? [["weight", t("page.ingredientProcessing.weight")]]
-                        : [])
-                    ].map(([field, label]) => (
-                      <div key={field} className="w-28 space-y-1">
-                        <Label htmlFor={`output-${field}-${item.key}`} className="text-xs">
-                          {label}
-                        </Label>
-                        <Input
-                          id={`output-${field}-${item.key}`}
-                          inputMode="decimal"
-                          placeholder={field === "weight" ? "1" : "0"}
-                          value={item[field]}
-                          onChange={(e) =>
-                            editOutput(item.key, {
-                              [field]: e.target.value.replace(/[^\d.,]/g, "")
-                            })
-                          }
-                        />
-                      </div>
-                    ))}
                     {outputs.length > 1 && removeButton(setOutputs, item.key)}
                   </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 items-end gap-2">
+                    {qtyField(item, "qty", t("page.ingredientProcessing.good"))}
+                    <div className="space-y-1">{unitPicker("output", item, editOutput)}</div>
+                    {qtyField(
+                      item,
+                      "rejectQty",
+                      withUnit(t("page.ingredientProcessing.reject"), item.unit)
+                    )}
+                    {outputs.length > 1 &&
+                      qtyField(
+                        item,
+                        "weight",
+                        t("page.ingredientProcessing.weight", {
+                          unit: item.ingredient?.baseUnit || t("page.ingredientProcessing.piece")
+                        })
+                      )}
+                  </div>
+                  {preview.outputs[i].qty > 0 && item.ingredient && (
+                    <p className="text-xs text-muted-foreground">
+                      {[
+                        t("page.ingredientProcessing.stockBecomes", {
+                          before: formatQty(item.ingredient.stock, item.ingredient.baseUnit),
+                          after: formatQty(preview.outputs[i].stockAfter, item.ingredient.baseUnit)
+                        }),
+                        preview.outputs[i].cost > 0 &&
+                          t("page.ingredientProcessing.carries", {
+                            cost: formatRupiah(preview.outputs[i].cost)
+                          }),
+                        preview.outputs[i].rejectQty > 0 &&
+                          t("page.ingredientProcessing.rejectShare", {
+                            percent: formatQty(
+                              Math.round(
+                                (preview.outputs[i].rejectQty /
+                                  (preview.outputs[i].qty + preview.outputs[i].rejectQty)) *
+                                  1000
+                              ) / 10
+                            )
+                          })
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  )}
                   {problem(showErrors && outputError(item, i))}
                 </div>
               ))}
@@ -546,7 +607,22 @@ const AddIngredientProcessing = () => {
                 </p>
                 <p className="text-2xl font-bold">
                   {preview.outputs[i].unitCost ? formatUnitCost(preview.outputs[i].unitCost) : "-"}
+                  {preview.outputs[i].unitCost > 0 && (
+                    <span className="text-sm font-medium text-muted-foreground">
+                      {" "}
+                      / {item.ingredient.baseUnit}
+                    </span>
+                  )}
                 </p>
+                {preview.outputs[i].unitCost > 0 && largerUnit(item.ingredient.baseUnit) && (
+                  <p className="text-xs text-muted-foreground">
+                    ={" "}
+                    {unitCostText(
+                      preview.outputs[i].unitCost * largerUnit(item.ingredient.baseUnit).factor,
+                      largerUnit(item.ingredient.baseUnit).unit
+                    )}
+                  </p>
+                )}
                 {preview.outputs[i].averageCost !== preview.outputs[i].unitCost && (
                   <p className="text-xs text-muted-foreground">
                     {t("page.ingredientProcessing.mixed", {
@@ -584,7 +660,7 @@ const AddIngredientProcessing = () => {
           onClose={() => setCreatingFor(null)}
           onCreated={async (created) => {
             await queryClient.invalidateQueries(ingredientsKey);
-            editOutput(creatingFor, { id: String(created.id) });
+            editOutput(creatingFor, { id: String(created.id), unit: created.unit || "" });
             setCreatingFor(null);
           }}
         />

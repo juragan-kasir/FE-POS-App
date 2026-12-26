@@ -27,7 +27,7 @@ const Table = ({ head, rows }) => (
       <thead>
         <tr className="border-b border-border text-left text-xs text-muted-foreground">
           {head.map((label, i) => (
-            <th key={label} className={`py-2 font-medium ${i ? "text-right" : ""}`}>
+            <th key={label} className={`py-2 font-medium ${i ? "pl-4 text-right" : ""}`}>
               {label}
             </th>
           ))}
@@ -37,7 +37,9 @@ const Table = ({ head, rows }) => (
         {rows.map(({ key, cells }) => (
           <tr key={key} className="border-b border-border last:border-0">
             {cells.map((cell, i) => (
-              <td key={i} className={`py-2 ${i ? "text-right" : "font-medium"}`}>
+              <td
+                key={i}
+                className={`py-2 ${i ? "pl-4 text-right whitespace-nowrap" : "font-medium"}`}>
                 {cell}
               </td>
             ))}
@@ -81,6 +83,7 @@ const DetailIngredientProcessing = () => {
       ? formatQty(line.qty / line.conversionFactor, line.purchaseUnit)
       : formatQty(line.qty, line.baseUnit);
   const unit = run.outputs[0].baseUnit;
+  const perUnit = (cost, line) => `${formatUnitCost(cost)} / ${line.baseUnit}`;
 
   return (
     <div className="space-y-6">
@@ -120,7 +123,13 @@ const DetailIngredientProcessing = () => {
               t("page.ingredientProcessing.failed", { qty: formatQty(run.rejectQty, unit) })
           ],
           [t("page.ingredientProcessing.totalCost"), formatRupiah(run.totalCost)],
-          [t("page.ingredientProcessing.unitCost"), formatUnitCost(run.costPerPiece)]
+          [
+            // Two sizes in one run: this is only their average.
+            run.outputs.length > 1
+              ? t("page.ingredientProcessing.averageCost", { unit })
+              : t("page.ingredientProcessing.costPer", { name: unit }),
+            formatUnitCost(run.costPerPiece)
+          ]
         ].map(([label, value, note]) => (
           <div key={label} className="rounded-xl border border-border bg-card p-4">
             <p className="text-xs text-muted-foreground">{label}</p>
@@ -163,7 +172,8 @@ const DetailIngredientProcessing = () => {
             head={[
               t("page.ingredientProcessing.result"),
               t("page.ingredientProcessing.good"),
-              t("page.ingredientProcessing.unitCost"),
+              t("page.ingredientProcessing.cost"),
+              "HPP",
               t("page.ingredientProcessing.costAfter")
             ]}
             rows={run.outputs.map((line) => ({
@@ -171,8 +181,9 @@ const DetailIngredientProcessing = () => {
               cells: [
                 line.ingredientName,
                 formatQty(line.qty, line.baseUnit),
-                formatUnitCost(line.unitCost),
-                formatUnitCost(line.costAfter)
+                formatRupiah(line.cost),
+                perUnit(line.unitCost, line),
+                line.costAfter > 0 ? formatUnitCost(line.costAfter) : "-"
               ]
             }))}
           />
