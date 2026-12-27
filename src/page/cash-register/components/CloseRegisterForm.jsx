@@ -57,14 +57,16 @@ const CloseRegisterForm = ({ data, register, user, storeId, onClosed }) => {
   const closeMut = useMutation(
     () => closeCashRegister(register?.id, { storeId, closedBy: user?.id, closingBalance }),
     {
-      onSuccess: () => {
+      onSuccess: (res) => {
+        // The server's figure includes sales made after this page was loaded.
+        const expected = Number(res?.data?.summary?.expectedCash ?? expectedCash);
         setCloseModal(false);
         queryClient.invalidateQueries(["cash-register"]);
         queryClient.invalidateQueries(["cash-register-current"]);
         onClosed({
-          expected: expectedCash,
+          expected,
           counted: closingBalance,
-          variance,
+          variance: closingBalance - expected,
           registerId: register?.id
         });
         toast.success(t("page.cashRegister.current.success"), {

@@ -106,14 +106,17 @@ const CashRegisterHistory = () => {
         closingBalance
       }),
     {
-      onSuccess: () => {
-        const expected = Number(closeTarget?.expectedCash) || 0;
-        setRecap({
-          expected,
-          counted: closingBalance,
-          variance: closingBalance - expected,
-          registerId: closeTarget?.id
-        });
+      onSuccess: (res) => {
+        // An open row has no expected cash yet: only the close response knows it.
+        const expected = res?.data?.summary?.expectedCash;
+        if (expected != null) {
+          setRecap({
+            expected: Number(expected),
+            counted: closingBalance,
+            variance: closingBalance - Number(expected),
+            registerId: closeTarget?.id
+          });
+        }
         toast.success(t("page.cashRegister.history.closeSuccess"));
         queryClient.invalidateQueries(["cash-register-history"]);
         queryClient.invalidateQueries(["cash-register-current"]);
