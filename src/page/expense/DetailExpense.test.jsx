@@ -10,7 +10,10 @@ jest.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: () => {} }
 }));
 jest.mock("@/lib/locale", () => ({ dateLocale: () => "id-ID" }));
-jest.mock("@/components/ui/PageHeader", () => ({ description }) => <p>{description}</p>);
+jest.mock("@/components/ui/PageHeader", () => {
+  const PageHeader = ({ description }) => <p>{description}</p>;
+  return PageHeader;
+});
 jest.mock("@/services/expense", () => ({
   getExpenseById: jest.fn(),
   markExpensePaid: jest.fn(),
