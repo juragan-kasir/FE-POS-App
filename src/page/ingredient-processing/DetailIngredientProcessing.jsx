@@ -18,6 +18,7 @@ import {
 } from "@/services/ingredient-processing";
 import { formatDate, formatQty, formatRupiah, formatUnitCost } from "@/lib/format";
 import { canAccess } from "@/utils/permission";
+import LargerUnitCost from "./LargerUnitCost";
 
 const card = "rounded-xl border border-border bg-card p-5 space-y-3";
 
@@ -84,7 +85,12 @@ const DetailIngredientProcessing = () => {
       ? formatQty(line.qty / line.conversionFactor, line.purchaseUnit)
       : formatQty(line.qty, line.baseUnit);
   const unit = run.outputs[0].baseUnit;
-  const perUnit = (cost, line) => `${formatUnitCost(cost)} / ${line.baseUnit}`;
+  const perUnit = (cost, line) => (
+    <>
+      {`${formatUnitCost(cost)} / ${line.baseUnit}`}
+      <LargerUnitCost cost={cost} unit={line.baseUnit} />
+    </>
+  );
 
   return (
     <div className="space-y-6">
@@ -129,12 +135,15 @@ const DetailIngredientProcessing = () => {
             run.outputs.length > 1
               ? t("page.ingredientProcessing.averageCost", { unit })
               : t("page.ingredientProcessing.costPer", { name: unit }),
-            formatUnitCost(run.costPerPiece)
+            formatUnitCost(run.costPerPiece),
+            null,
+            <LargerUnitCost key="larger" cost={run.costPerPiece} unit={unit} />
           ]
-        ].map(([label, value, note]) => (
+        ].map(([label, value, note, extra]) => (
           <div key={label} className="rounded-xl border border-border bg-card p-4">
             <p className="text-xs text-muted-foreground">{label}</p>
             <p className="text-xl font-bold">{value}</p>
+            {extra}
             {note && <p className="text-xs text-destructive">{note}</p>}
           </div>
         ))}
