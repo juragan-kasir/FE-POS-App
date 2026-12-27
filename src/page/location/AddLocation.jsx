@@ -538,7 +538,9 @@ const AddLocation = () => {
     const { latitude, longitude, category, isActive: _lifecycleFlag, ...rest } = values;
     const payload = {
       ...rest,
-      store: Number(String(values.storeId).replace(/^ST-/i, "")) || null,
+      // Edit only: for a new outlet this is a preview of its id, and the server
+      // reads `store` as "act on this store" and refuses one it does not know.
+      ...(isEdit ? { store: Number(String(values.storeId).replace(/^ST-/i, "")) || null } : {}),
       locationId: values.locationId,
       mainBranch: category === "Main Branch",
       category: category || null,
