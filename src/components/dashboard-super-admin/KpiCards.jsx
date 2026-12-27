@@ -30,8 +30,7 @@ const growthBadge = (growth) => {
   );
 };
 
-// `compare` off: there is no earlier period to compare "all time" with.
-const KpiCards = ({ summary, compare = true }) => {
+const KpiCards = ({ summary }) => {
   const { t, i18n } = useTranslation();
   const modules = useModulesStore((s) => s.modules);
   const netProfit = selectNetProfit(summary, "netRevenue");
@@ -123,7 +122,7 @@ const KpiCards = ({ summary, compare = true }) => {
             </div>
             <h2 className="text-xl font-bold text-foreground leading-tight">{card.value}</h2>
             <div className="flex items-center gap-2 mt-1.5">
-              {compare && card.growth !== undefined && growthBadge(card.growth)}
+              {card.growth !== undefined && growthBadge(card.growth)}
               {card.sub && <span className="text-xs text-muted-foreground">{card.sub}</span>}
             </div>
           </div>

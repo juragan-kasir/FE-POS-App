@@ -35,10 +35,7 @@ import { useModuleOn } from "@/state/modules";
 import { hasMenuAccess } from "@/utils/permission";
 
 const SHORT_DATE = { day: "numeric", month: "short", year: "numeric" };
-const PRESETS = ["today", "7d", "30d", "thisMonth", "lastMonth", "all", "custom"];
-// The server falls back to the current month when no range is sent, so "all"
-// sends a start before the first possible sale.
-const FIRST_DAY = new Date(2000, 0, 1).toISOString();
+const PRESETS = ["today", "7d", "thisMonth", "custom"];
 
 const customRange = (from, to) => ({
   startDate: new Date(from.getFullYear(), from.getMonth(), from.getDate()).toISOString(),
@@ -68,25 +65,10 @@ const getRange = (key) => {
       endDate: todayEnd
     };
   }
-  if (key === "30d") {
-    return {
-      startDate: new Date(todayStart.getTime() - 29 * 86400000).toISOString(),
-      endDate: todayEnd
-    };
-  }
-  if (key === "thisMonth") {
-    return {
-      startDate: new Date(now.getFullYear(), now.getMonth(), 1).toISOString(),
-      endDate: todayEnd
-    };
-  }
-  if (key === "lastMonth") {
-    return {
-      startDate: new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString(),
-      endDate: new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999).toISOString()
-    };
-  }
-  return { startDate: FIRST_DAY, endDate: todayEnd };
+  return {
+    startDate: new Date(now.getFullYear(), now.getMonth(), 1).toISOString(),
+    endDate: todayEnd
+  };
 };
 
 const DashboardSuperAdmin = () => {
@@ -97,8 +79,8 @@ const DashboardSuperAdmin = () => {
   // Owner/super admin lands here (getDashboardHref), not on /dashboard-admin.
   const user = useUserSession();
   const canBackup = isGlobalSuperAdmin(user) && hasMenuAccess(user, "/backup", ["view"]);
-  const [preset, setPreset] = useState("thisMonth");
-  const [dateRange, setDateRange] = useState(() => getRange("thisMonth"));
+  const [preset, setPreset] = useState("today");
+  const [dateRange, setDateRange] = useState(() => getRange("today"));
 
   const storeFilter = activeStoreId ? String(activeStoreId) : null;
 
@@ -169,7 +151,6 @@ const DashboardSuperAdmin = () => {
   const startText = new Date(dateRange.startDate).toLocaleDateString(locale, SHORT_DATE);
   const endText = new Date(dateRange.endDate).toLocaleDateString(locale, SHORT_DATE);
   const datesLabel = startText === endText ? startText : `${startText} – ${endText}`;
-  const periodLabel = preset === "all" ? t("page.dashboardSuperAdmin.meta.allTime") : datesLabel;
   // The period label follows the active language, so it is derived here
   // instead of being stored with the range.
   const rangeLabel = t(`page.dashboardSuperAdmin.range.${preset}`, {
@@ -191,11 +172,7 @@ const DashboardSuperAdmin = () => {
   const handlePreset = (key) => {
     setPreset(key);
     // "Pilih Tanggal" starts from the dates on screen, so nothing jumps.
-    if (key === "custom") {
-      if (preset === "all") setDateRange(getRange("thisMonth"));
-      return;
-    }
-    setDateRange(getRange(key));
+    if (key !== "custom") setDateRange(getRange(key));
   };
 
   const fromDate = new Date(dateRange.startDate);
@@ -203,12 +180,15 @@ const DashboardSuperAdmin = () => {
   const pickFrom = (day) => day && setDateRange(customRange(day, day > toDate ? day : toDate));
   const pickTo = (day) => day && setDateRange(customRange(day < fromDate ? day : fromDate, day));
   const afterToday = (day) => day > new Date();
+  // What "Catat Pengeluaran" starts with: the dates of the chosen tab. "Hari
+  // Ini" sends none, so the form keeps to today.
+  const expensePeriod = preset === "today" ? undefined : { from: fromDate, to: toDate };
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={t("page.dashboardSuperAdmin.title")}
-        description={`${scopeLabel} · ${periodLabel}`}
+        description={`${scopeLabel} · ${datesLabel}`}
         dynamicInfo={false}>
         <PrinterDialogButton />
         <div className="flex w-full items-center gap-2 lg:w-auto">
@@ -253,6 +233,7 @@ const DashboardSuperAdmin = () => {
               date={fromDate}
               setDate={pickFrom}
               disabledDates={afterToday}
+              clearable={false}
             />
           </div>
           <div className="space-y-1.5 sm:w-52">
@@ -262,12 +243,13 @@ const DashboardSuperAdmin = () => {
               date={toDate}
               setDate={pickTo}
               disabledDates={afterToday}
+              clearable={false}
             />
           </div>
         </div>
       )}
 
-      <QuickExpense />
+      <QuickExpense period={expensePeriod} />
 
       {upcomingCount > 0 && (
         <div className="flex flex-col sm:flex-row sm:items-start gap-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
@@ -313,7 +295,7 @@ const DashboardSuperAdmin = () => {
         <AbortController refetch={refetch} error={error} />
       ) : (
         <>
-          <KpiCards summary={summary} compare={preset !== "all"} />
+          <KpiCards summary={summary} />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <SalesTrendChart kpiTrend={d.kpiTrend} filterLabel={rangeLabel} />

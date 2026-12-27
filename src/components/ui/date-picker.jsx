@@ -27,6 +27,8 @@ function DatePicker({
   toYear = 2999,
   captionLayout = "dropdown",
   minDate,
+  // Off for a date that must always have a value.
+  clearable = true,
   ...rest
 }) {
   const isValidDate = date instanceof Date && !isNaN(date.getTime());
@@ -92,7 +94,7 @@ function DatePicker({
           />
         </PopoverContent>
       </Popover>
-      {isValidDate && !disabled && (
+      {clearable && isValidDate && !disabled && (
         <button
           aria-label={i18next.t("common.clear")}
           type="button"

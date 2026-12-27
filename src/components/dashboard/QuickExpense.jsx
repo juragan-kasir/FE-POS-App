@@ -8,6 +8,7 @@ import { Plus, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CashPurchaseButton from "@/components/purchase/CashPurchaseButton";
 import CurrencyInput from "@/components/ui/currency-input";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Dialog,
   DialogContent,
@@ -20,6 +21,7 @@ import { useStore } from "@/contexts/StoreContext";
 import { useUserSession } from "@/hooks/useUserSession";
 import { buildSingleExpensePayload, newExpenseStatus } from "@/lib/expense-payload";
 import { formatRupiah } from "@/lib/format";
+import { formatDateShort } from "@/lib/locale";
 import { isSalaryCategoryName } from "@/lib/salary-category";
 import { useLocations } from "@/queries/useLocations";
 import {
@@ -40,7 +42,9 @@ const normalizeName = (name) =>
   String(name || "")
     .trim()
     .toLowerCase();
-const today = () => format(new Date(), "yyyy-MM-dd");
+const isoDay = (date) => format(date, "yyyy-MM-dd");
+const today = () => isoDay(new Date());
+const afterToday = (day) => isoDay(day) > today();
 const errorText = (err) => err?.response?.data?.message || err?.message;
 
 const Chip = ({ selected, onClick, children }) => (
@@ -57,7 +61,7 @@ const Chip = ({ selected, onClick, children }) => (
   </button>
 );
 
-const QuickExpenseForm = ({ user, stores, initialStore, onDone, onFullForm }) => {
+const QuickExpenseForm = ({ user, stores, initialStore, period, onDone, onFullForm }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [store, setStore] = useState(initialStore);
@@ -65,6 +69,20 @@ const QuickExpenseForm = ({ user, stores, initialStore, onDone, onFullForm }) =>
   const [choice, setChoice] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [from, setFrom] = useState(() => period?.from || new Date());
+  const [to, setTo] = useState(() => period?.to || new Date());
+  // An end before the start moves the other date along.
+  const pickFrom = (day) => {
+    if (!day) return;
+    setFrom(day);
+    if (isoDay(day) > isoDay(to)) setTo(day);
+  };
+  const pickTo = (day) => {
+    if (!day) return;
+    setTo(day);
+    if (isoDay(day) < isoDay(from)) setFrom(day);
+  };
+  const manyDays = !!period && isoDay(from) !== isoDay(to);
 
   const categoriesQuery = useQuery(
     ["expense-categories", "quick", store],
@@ -95,6 +113,9 @@ const QuickExpenseForm = ({ user, stores, initialStore, onDone, onFullForm }) =>
     if (!picked) return setError(t("page.expense.quick.needCategory"));
     setError("");
     setSaving(true);
+    const description = manyDays
+      ? `${picked.name} (${formatDateShort(from)} – ${formatDateShort(to)})`
+      : picked.name;
     try {
       let categoryId = picked.key;
       if (picked.key.startsWith("new:")) {
@@ -112,12 +133,13 @@ const QuickExpenseForm = ({ user, stores, initialStore, onDone, onFullForm }) =>
         buildSingleExpensePayload({
           base: {
             store: Number(store),
-            date: today(),
+            // One expense, on the last day of its period.
+            date: period ? isoDay(to) : today(),
             status: newExpenseStatus(user),
             frequency: "once",
             paymentMethod: "cash"
           },
-          values: { categoryId, description: picked.name, amount: Number(amount) }
+          values: { categoryId, description, amount: Number(amount) }
         })
       );
       queryClient.invalidateQueries(["expenses"]);
@@ -154,6 +176,48 @@ const QuickExpenseForm = ({ user, stores, initialStore, onDone, onFullForm }) =>
             ))}
           </div>
         </fieldset>
+      )}
+      {period ? (
+        <div className="space-y-2">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="quick-expense-from" className="mb-2 block text-sm font-semibold">
+                {t("page.expense.quick.from")}
+              </label>
+              <DatePicker
+                id="quick-expense-from"
+                date={from}
+                setDate={pickFrom}
+                disabledDates={afterToday}
+                clearable={false}
+              />
+            </div>
+            <div>
+              <label htmlFor="quick-expense-to" className="mb-2 block text-sm font-semibold">
+                {t("page.expense.quick.to")}
+              </label>
+              <DatePicker
+                id="quick-expense-to"
+                date={to}
+                setDate={pickTo}
+                disabledDates={afterToday}
+                clearable={false}
+              />
+            </div>
+          </div>
+          {manyDays && (
+            <p className="text-xs text-muted-foreground">
+              {t("page.expense.quick.periodHint", { date: formatDateShort(to) })}
+            </p>
+          )}
+        </div>
+      ) : (
+        <div>
+          <label htmlFor="quick-expense-date" className="mb-2 block text-sm font-semibold">
+            {t("page.expense.quick.date")}
+          </label>
+          <DatePicker id="quick-expense-date" date={from} setDate={() => {}} disabled />
+        </div>
       )}
       <div>
         <label htmlFor="quick-expense-amount" className="mb-2 block text-sm font-semibold">
@@ -208,7 +272,7 @@ const QuickExpenseForm = ({ user, stores, initialStore, onDone, onFullForm }) =>
   );
 };
 
-const QuickExpenseBar = ({ user }) => {
+const QuickExpenseBar = ({ user, period }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { activeStoreId } = useStore();
@@ -267,6 +331,7 @@ const QuickExpenseBar = ({ user }) => {
             user={user}
             stores={stores}
             initialStore={initialStore}
+            period={period}
             onDone={() => setOpen(false)}
             onFullForm={() => navigate("/add-expense")}
           />
@@ -276,14 +341,15 @@ const QuickExpenseBar = ({ user }) => {
   );
 };
 
-// Dashboard shortcut: amount, category, save. Date is today and payment is
-// cash; anything else goes through the full form.
-const QuickExpense = () => {
+// Dashboard shortcut: amount, category, save. Payment is cash; anything else
+// goes through the full form. `period` = { from, to } of the dashboard: the
+// form then asks which days the money was for. Without it the date is today.
+const QuickExpense = ({ period }) => {
   const user = useUserSession();
   const financeOn = useModuleOn("finance");
   const allowed =
     financeOn && EXPENSE_ROLES.includes(user?.roleType) && canAccess(user, "/expense", "add");
-  return allowed ? <QuickExpenseBar user={user} /> : null;
+  return allowed ? <QuickExpenseBar user={user} period={period} /> : null;
 };
 
 export default QuickExpense;
