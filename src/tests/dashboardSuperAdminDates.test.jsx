@@ -1,12 +1,11 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "react-query";
 import DashboardSuperAdmin from "@/page/dashboard-super-admin";
 import { getSuperAdminDashboard } from "@/services/dashboard";
 
-// The owner looks at one day, or at the days they pick. "Semua" used to send
-// no dates, which the server reads as "this month".
+// The owner looks at one day, or at the days they pick.
 
 globalThis.ResizeObserver = class {
   observe() {}
@@ -35,7 +34,14 @@ jest.mock("@/services/product", () => ({
   getAllProductTable: jest.fn(() => Promise.resolve({ stats: { total: 3 } }))
 }));
 jest.mock("@/services/dashboard", () => ({ getSuperAdminDashboard: jest.fn() }));
-jest.mock("@/components/dashboard/QuickExpense", () => ({ __esModule: true, default: () => null }));
+const mockPeriod = { value: undefined };
+jest.mock("@/components/dashboard/QuickExpense", () => {
+  const QuickExpense = ({ period }) => {
+    mockPeriod.value = period;
+    return null;
+  };
+  return { __esModule: true, default: QuickExpense };
+});
 jest.mock("@/components/ui/date-picker", () => ({
   DatePicker: ({ id, date, setDate }) => (
     <input
@@ -110,10 +116,34 @@ test("an end before the start moves the start along", async () => {
   );
 });
 
-test("all really asks for everything and compares with nothing", async () => {
+test("four choices, and the dashboard opens on today", async () => {
   open();
-  expect((await screen.findAllByText("+100%")).length).toBeGreaterThan(0);
-  fireEvent.click(preset("all"));
-  await waitFor(() => expect(lastQuery().startDate).toBe(local(2000, 1, 1)));
-  await waitFor(() => expect(screen.queryAllByText("+100%")).toHaveLength(0));
+  const names = within(screen.getByRole("group")).getAllByRole("button");
+  expect(names.map((b) => b.textContent.split(".").pop())).toEqual([
+    "today",
+    "7d",
+    "thisMonth",
+    "custom"
+  ]);
+  expect(preset("today").getAttribute("aria-pressed")).toBe("true");
+  await waitFor(() => expect(getSuperAdminDashboard).toHaveBeenCalled());
+});
+
+test("the expense form starts with the dates of the chosen tab", async () => {
+  open();
+  expect(mockPeriod.value).toBeUndefined();
+  const now = new Date();
+  const days = () => [mockPeriod.value.from, mockPeriod.value.to].map((d) => d.toDateString());
+  const back = (n) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - n);
+
+  fireEvent.click(preset("7d"));
+  expect(days()).toEqual([back(6).toDateString(), now.toDateString()]);
+  fireEvent.click(preset("thisMonth"));
+  expect(days()).toEqual([
+    new Date(now.getFullYear(), now.getMonth(), 1).toDateString(),
+    now.toDateString()
+  ]);
+  fireEvent.click(preset("today"));
+  expect(mockPeriod.value).toBeUndefined();
+  await waitFor(() => expect(getSuperAdminDashboard).toHaveBeenCalled());
 });

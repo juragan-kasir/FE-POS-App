@@ -52,12 +52,12 @@ const CATEGORIES = [
   { id: 5, name: "Sewa", status: "inactive" }
 ];
 
-const renderBar = () =>
+const renderBar = (props) =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter>
-        <QuickExpense />
+        <QuickExpense {...props} />
       </MemoryRouter>
     </QueryClientProvider>
   );
@@ -117,6 +117,40 @@ describe("quick expense on the dashboard", () => {
     expect(Number(body.categoryId)).toBe(3);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(getAllExpenses).toHaveBeenCalledTimes(2);
+  });
+
+  test("on today the date is shown but cannot be changed", () => {
+    renderBar();
+    openForm();
+    expect(screen.getByLabelText(`${K}.date`)).toBeDisabled();
+    expect(screen.queryByLabelText(`${K}.from`)).toBeNull();
+  });
+
+  test("on a period the dates are filled in and saved as one expense on the last day", async () => {
+    renderBar({ period: { from: new Date(2026, 10, 3), to: new Date(2026, 10, 9, 23, 59) } });
+    openForm();
+    expect(screen.getByLabelText(`${K}.from`)).toHaveTextContent("3 Nov 2026");
+    expect(screen.getByLabelText(`${K}.to`)).toHaveTextContent("9 Nov 2026");
+    expect(screen.getByLabelText(`${K}.from`)).toBeEnabled();
+    typeAmount("70000");
+    fireEvent.click(await screen.findByRole("button", { name: "Gas" }));
+    press(`${K}.save`);
+    await waitFor(() => expect(addExpense).toHaveBeenCalledTimes(1));
+    const body = addExpense.mock.calls[0][0];
+    expect(body.date).toBe("2026-11-09");
+    expect(body.description).toMatch(/^Gas \(0?3 Nov 2026 – 0?9 Nov 2026\)$/);
+    expect(Number(body.amount)).toBe(70000);
+  });
+
+  test("a period of one day needs no note in the description", async () => {
+    const day = new Date(2026, 10, 9);
+    renderBar({ period: { from: day, to: day } });
+    openForm();
+    typeAmount("5000");
+    fireEvent.click(await screen.findByRole("button", { name: "Gas" }));
+    press(`${K}.save`);
+    await waitFor(() => expect(addExpense).toHaveBeenCalledTimes(1));
+    expect(addExpense.mock.calls[0][0]).toMatchObject({ date: "2026-11-09", description: "Gas" });
   });
 
   test("a cashier's expense still waits for the owner", async () => {
