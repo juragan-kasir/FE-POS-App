@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "react-query";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
@@ -10,9 +10,12 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { transferStock } from "@/services/stock-transfer";
 import { getAllProduct } from "@/services/product";
+import { getAllIngredients } from "@/services/ingredient";
+import { useStore } from "@/contexts/StoreContext";
 import { Combobox } from "@/components/ui/combobox";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Button } from "@/components/ui/button";
+import { DecimalInput } from "@/components/ui/decimal-input";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -20,6 +23,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import {
   Command,
   CommandEmpty,
+  CommandGroup,
   CommandInput,
   CommandItem,
   CommandList
@@ -37,6 +41,40 @@ import { useSingleStore } from "@/hooks/useSingleStore";
 import { markSaved } from "@/lib/unsaved-changes-store";
 import { formatQty } from "@/lib/format";
 import { toQuantity } from "@/utils/quantity";
+import { formatDateOnly } from "@/utils/dateOnly";
+
+const PRODUCT_UNITS = ["pcs", "kg", "liter", "box"];
+const EMPTY_ITEM = { itemKey: "", qty: 0, unit: "pcs", notes: "" };
+
+// One list for the picker: what is cooked or bought (ingredients) next to
+// ready-made products. A key says which of the two a line is.
+const toChoices = (ingredients, products) => ({
+  ingredients: ingredients.map((i) => {
+    const baseUnit = i.baseUnit || i.unit || "pcs";
+    return {
+      key: `i${i.id}`,
+      ingredientId: i.id,
+      name: i.name,
+      stock: toQuantity(i.stock),
+      stockUnit: baseUnit,
+      units: [...new Set([i.unit || baseUnit, baseUnit])],
+      perUnit: { [i.unit]: Number(i.conversionFactor) || 1, [baseUnit]: 1 }
+    };
+  }),
+  products: products.map((p) => ({
+    key: `p${p.id}`,
+    productId: p.id,
+    name: p.nameProduct,
+    barcode: p.barcode,
+    stock: toQuantity(p.stock),
+    stockUnit: "",
+    units: PRODUCT_UNITS,
+    perUnit: {}
+  }))
+});
+
+// Quantity in the unit the stock is counted in (2 kg = 2.000 gram).
+const inStockUnit = (choice, item) => Number(item.qty) * (choice.perUnit[item.unit] || 1);
 
 const AddStockTransfer = () => {
   const { t } = useTranslation();
@@ -62,11 +100,8 @@ const AddStockTransfer = () => {
       items: z
         .array(
           z.object({
-            productId: z.string().min(1, t("page.stockTransfer.add.validation.productRequired")),
-            qty: z.string().refine((v) => {
-              const n = parseInt(v, 10);
-              return !isNaN(n) && n > 0;
-            }, t("page.stockTransfer.add.validation.qtyRequired")),
+            itemKey: z.string().min(1, t("page.stockTransfer.add.validation.productRequired")),
+            qty: z.number().positive(t("page.stockTransfer.add.validation.qtyRequired")),
             unit: z.string().min(1),
             notes: z.string().optional()
           })
@@ -83,17 +118,18 @@ const AddStockTransfer = () => {
       }
     });
 
+  const { activeStoreId } = useStore();
   const form = useForm({
     resolver: zodResolver(transferSchema),
     mode: "onChange",
     defaultValues: {
-      fromStore: isSuperAdmin ? "" : user?.store || "",
+      fromStore: String((isSuperAdmin ? activeStoreId : user?.store) || ""),
       toStore: "",
       transferredBy: user?.name || "",
       reason: "",
       expectedArrival: null,
       notes: "",
-      items: [{ productId: "", qty: "", unit: "pcs", notes: "" }]
+      items: [EMPTY_ITEM]
     }
   });
   const { request: requestLeave, leave } = useFormExit(
@@ -136,40 +172,75 @@ const AddStockTransfer = () => {
     () => getAllProduct({ location: fromStore, status: "active" }),
     { enabled: !!fromStore }
   );
-  const products = prodData?.data || [];
+  const { data: ingredientData } = useQuery(
+    ["ingredients-for-transfer", fromStore],
+    () => getAllIngredients({ store: fromStore, limit: 1000, status: "active" }),
+    { enabled: !!fromStore }
+  );
+  const choices = useMemo(
+    () => toChoices(ingredientData?.data || [], prodData?.data || []),
+    [ingredientData, prodData]
+  );
+  const choiceOf = (key) =>
+    [...choices.ingredients, ...choices.products].find((choice) => choice.key === key);
 
-  // The product list is scoped to `fromStore` (query key above), so a
-  // product already picked from the previous store no longer exists in the
+  // The lists are scoped to `fromStore` (query keys above), so an
+  // item already picked from the previous store no longer exists in the
   // new one's options — without this, the field silently kept holding an
   // id from the wrong store's inventory instead of forcing a fresh pick.
   useEffect(() => {
-    fields.forEach((_, idx) => setValue(`items.${idx}.productId`, ""));
+    fields.forEach((_, idx) => setValue(`items.${idx}.itemKey`, ""));
   }, [fromStore]);
 
-  const addItem = () => append({ productId: "", qty: "", unit: "pcs", notes: "" });
+  const addItem = () => append(EMPTY_ITEM);
   const removeItem = (idx) => {
     if (fields.length > 1) remove(idx);
   };
 
+  // The same delivery sent again after a lost answer must not leave twice.
+  const attempt = useRef({ body: "", key: "" });
+
   const onSubmit = async (data) => {
+    const short = data.items.findIndex((item) => {
+      const choice = choiceOf(item.itemKey);
+      return choice && inStockUnit(choice, item) > choice.stock;
+    });
+    if (short >= 0) {
+      form.setError(`items.${short}.qty`, {
+        message: t("page.stockTransfer.add.validation.notEnough")
+      });
+      return;
+    }
+    const keys = data.items.map((item) => item.itemKey);
+    const twice = keys.findIndex((key, i) => keys.indexOf(key) !== i);
+    if (twice >= 0) {
+      form.setError(`items.${twice}.itemKey`, {
+        message: t("page.stockTransfer.add.validation.twice")
+      });
+      return;
+    }
     setIsSubmitting(true);
     try {
-      await transferStock({
+      const payload = {
         fromStore: parseInt(data.fromStore),
         toStore: parseInt(data.toStore),
         notes: data.notes,
         reason: data.reason,
-        expectedArrival: data.expectedArrival || null,
+        expectedArrival: data.expectedArrival ? formatDateOnly(data.expectedArrival) : null,
         transferredBy: data.transferredBy,
-        items: data.items
-          .filter((it) => it.productId && parseInt(it.qty) > 0)
-          .map((it) => ({
-            productId: parseInt(it.productId),
-            qty: parseInt(it.qty),
-            unit: it.unit,
-            notes: it.notes
-          }))
-      });
+        items: data.items.map((item) => {
+          const { ingredientId, productId } = choiceOf(item.itemKey);
+          return {
+            ...(ingredientId ? { ingredientId } : { productId }),
+            qty: item.qty,
+            unit: item.unit,
+            notes: item.notes
+          };
+        })
+      };
+      const body = JSON.stringify(payload);
+      if (attempt.current.body !== body) attempt.current = { body, key: crypto.randomUUID() };
+      await transferStock({ ...payload, idempotencyKey: attempt.current.key });
       // Saved: the way back to the list must not ask "Batalkan Perubahan?".
       markSaved();
       toast.success(t("page.stockTransfer.add.toast.success"), {
@@ -350,9 +421,7 @@ const AddStockTransfer = () => {
                 <tbody>
                   {fields.map((field, idx) => {
                     const item = (watchedItems || []).at(idx) || {};
-                    const selectedProduct = products.find(
-                      (p) => String(p.id) === String(item.productId)
-                    );
+                    const selected = choiceOf(item.itemKey);
                     const error = (errors?.items || []).at(idx);
                     return (
                       <tr
@@ -369,9 +438,9 @@ const AddStockTransfer = () => {
                                     size={14}
                                     className="shrink-0 text-muted-foreground/40"
                                   />
-                                  {selectedProduct ? (
+                                  {selected ? (
                                     <span className="flex-1 truncate font-medium">
-                                      {selectedProduct.nameProduct}
+                                      {selected.name}
                                     </span>
                                   ) : (
                                     <span className="flex-1 text-muted-foreground">
@@ -386,69 +455,79 @@ const AddStockTransfer = () => {
                                   <CommandInput placeholder={t("common.search")} />
                                   <CommandList>
                                     <CommandEmpty>
-                                      {t("page.stockTransfer.add.table.productNotFound")}
+                                      {t(
+                                        fromStore
+                                          ? "page.stockTransfer.add.table.productNotFound"
+                                          : "page.stockTransfer.add.table.pickStoreFirst"
+                                      )}
                                     </CommandEmpty>
-                                    {products.map((p) => (
-                                      <CommandItem
-                                        key={p.id}
-                                        value={p.nameProduct}
-                                        onSelect={() =>
-                                          setValue(`items.${idx}.productId`, String(p.id), {
-                                            shouldValidate: true
-                                          })
-                                        }>
-                                        <div className="flex items-center justify-between w-full gap-3">
-                                          <div className="flex flex-col min-w-0">
-                                            <span className="text-sm font-medium truncate">
-                                              {p.nameProduct}
-                                            </span>
-                                            {p.barcode && (
-                                              <span className="text-xs text-muted-foreground truncate">
-                                                {p.barcode}
-                                              </span>
-                                            )}
-                                          </div>
-                                          <span className="shrink-0 text-xs font-mono text-muted-foreground bg-muted/50 px-2 py-0.5 rounded">
-                                            {t("page.stockTransfer.add.table.stock")}:{" "}
-                                            {formatQty(p.stock)}
-                                          </span>
-                                        </div>
-                                      </CommandItem>
-                                    ))}
+                                    {[
+                                      ["ingredients", choices.ingredients],
+                                      ["products", choices.products]
+                                    ].map(
+                                      ([group, list]) =>
+                                        list.length > 0 && (
+                                          <CommandGroup
+                                            key={group}
+                                            heading={t(`page.stockTransfer.add.table.${group}`)}>
+                                            {list.map((choice) => (
+                                              <CommandItem
+                                                key={choice.key}
+                                                value={`${choice.name} ${choice.key}`}
+                                                onSelect={() => {
+                                                  setValue(`items.${idx}.itemKey`, choice.key, {
+                                                    shouldValidate: true
+                                                  });
+                                                  setValue(`items.${idx}.unit`, choice.units[0]);
+                                                }}>
+                                                <div className="flex items-center justify-between w-full gap-3">
+                                                  <div className="flex flex-col min-w-0">
+                                                    <span className="text-sm font-medium truncate">
+                                                      {choice.name}
+                                                    </span>
+                                                    {choice.barcode && (
+                                                      <span className="text-xs text-muted-foreground truncate">
+                                                        {choice.barcode}
+                                                      </span>
+                                                    )}
+                                                  </div>
+                                                  <span className="shrink-0 text-xs text-muted-foreground bg-muted/50 px-2 py-0.5 rounded">
+                                                    {t("page.stockTransfer.add.table.stock")}:{" "}
+                                                    {formatQty(choice.stock)} {choice.stockUnit}
+                                                  </span>
+                                                </div>
+                                              </CommandItem>
+                                            ))}
+                                          </CommandGroup>
+                                        )
+                                    )}
                                   </CommandList>
                                 </Command>
                               </PopoverContent>
                             </Popover>
-                            {selectedProduct && (
+                            {selected && (
                               <span className="shrink-0 text-xs font-mono text-muted-foreground bg-muted/40 px-2 py-1 rounded-md border border-border/50">
                                 {t("page.stockTransfer.add.table.stock")}:{" "}
-                                {formatQty(selectedProduct.stock)}
+                                {formatQty(selected.stock)} {selected.stockUnit}
                               </span>
                             )}
                           </div>
-                          {error?.productId && (
-                            <p className="text-xs text-destructive mt-1">
-                              {error.productId.message}
-                            </p>
+                          {error?.itemKey && (
+                            <p className="text-xs text-destructive mt-1">{error.itemKey.message}</p>
                           )}
                         </td>
                         <td className="px-4 py-3 w-[100px]">
-                          <Input
-                            type="number"
-                            min="1"
-                            max={toQuantity(selectedProduct?.stock)}
-                            {...form.register(`items.${idx}.qty`)}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              const max = toQuantity(selectedProduct?.stock);
-                              if (val && parseInt(val) > max) {
-                                setValue(`items.${idx}.qty`, String(max), { shouldValidate: true });
-                              } else {
-                                setValue(`items.${idx}.qty`, val, { shouldValidate: true });
-                              }
-                            }}
-                            className="h-9 text-xs text-right"
-                            placeholder="0"
+                          <Controller
+                            control={control}
+                            name={`items.${idx}.qty`}
+                            render={({ field: qtyField }) => (
+                              <DecimalInput
+                                aria-label={t("page.stockTransfer.add.table.qty")}
+                                value={qtyField.value}
+                                onChange={qtyField.onChange}
+                                className="h-9 text-xs text-right"
+                              />
+                            )}
                           />
                           {error?.qty && (
                             <p className="text-xs text-destructive mt-1">{error.qty.message}</p>
@@ -460,12 +539,10 @@ const AddStockTransfer = () => {
                             name={`items.${idx}.unit`}
                             render={({ field: unitField }) => (
                               <Combobox
-                                options={[
-                                  { value: "pcs", label: "pcs" },
-                                  { value: "kg", label: "kg" },
-                                  { value: "liter", label: "liter" },
-                                  { value: "box", label: "box" }
-                                ]}
+                                options={(selected?.units || PRODUCT_UNITS).map((unit) => ({
+                                  value: unit,
+                                  label: unit
+                                }))}
                                 value={unitField.value}
                                 onChange={unitField.onChange}
                                 placeholder="pcs"
