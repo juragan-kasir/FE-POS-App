@@ -109,6 +109,17 @@ export const payDailyWages = async (payload) => {
   return data;
 };
 
+// The same people over the seven days up to payday.
+export const getWeeklyWages = async (params) => {
+  const { data } = await axiosInstance.get("/expense/weekly-wages", { params });
+  return data;
+};
+
+export const payWeeklyWages = async (payload) => {
+  const { data } = await axiosInstance.post("/expense/weekly-wages", payload);
+  return data;
+};
+
 export const markExpensePaid = async (id, payload = {}) => {
   const { data, status } = await axiosInstance.put(`/expense/mark-paid/${id}`, payload);
   if (status !== 200 && status !== 201) throw Error(`${data.message}`);

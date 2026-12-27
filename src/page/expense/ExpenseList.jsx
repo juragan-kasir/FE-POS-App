@@ -75,6 +75,9 @@ const ExpenseList = () => {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [confirmAction, setConfirmAction] = useState(null);
   const [salaryModal, setSalaryModal] = useState(false);
+  // "cash" lowers the drawer of the open shift by the whole payroll, so it is
+  // never the silent default.
+  const [salaryMethod, setSalaryMethod] = useState("bank");
   const [wageModal, setWageModal] = useState(false);
 
   const user = cookie?.user;
@@ -264,7 +267,7 @@ const ExpenseList = () => {
     salaryMutation.mutate({
       store: locationParam,
       month: currentMonth,
-      paymentMethod: "cash",
+      paymentMethod: salaryMethod,
       employeeIds: []
     });
     setSalaryModal(false);
@@ -913,7 +916,7 @@ const ExpenseList = () => {
       )}
 
       <Modal
-        type="confirm"
+        type="form"
         open={salaryModal}
         onOpenChange={setSalaryModal}
         title={t("page.expense.list.confirmSalaryTitle")}
@@ -924,8 +927,25 @@ const ExpenseList = () => {
         confirmVariant="default"
         loading={salaryMutation.isLoading}
         onConfirm={handleGenerateSalary}
-        onCancel={() => setSalaryModal(false)}
-      />
+        onCancel={() => setSalaryModal(false)}>
+        <div className="flex flex-col gap-1.5 text-left">
+          <label
+            htmlFor="salary-method"
+            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {t("page.expense.dailyWage.method")}
+          </label>
+          <Combobox
+            id="salary-method"
+            options={["bank", "cash", "e-wallet"].map((value) => ({
+              value,
+              label: t(`page.expense.list.salaryMethods.${value}`)
+            }))}
+            value={salaryMethod}
+            onChange={(value) => setSalaryMethod(value || "bank")}
+            searchPlaceholder={t("common.search")}
+          />
+        </div>
+      </Modal>
     </div>
   );
 };

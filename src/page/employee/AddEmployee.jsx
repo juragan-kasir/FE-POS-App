@@ -65,7 +65,7 @@ import {
 import PageHeader from "@/components/ui/PageHeader";
 import UserGuide from "@/components/organism/UserGuide";
 import MissingFieldsModal from "@/components/organism/MissingFieldsModal";
-import OvertimeRateField from "@/components/organism/OvertimeRateField";
+import SalaryFields, { salaryPayload } from "@/components/organism/SalaryFields";
 import { getMissingFields } from "@/lib/validation";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useLocations } from "@/queries/useLocations";
@@ -102,7 +102,7 @@ const AddEmployee = () => {
     gender: "Jenis Kelamin",
     dateOfBirth: "Tanggal Lahir",
     employeeId: "ID Employee",
-    monthlySalary: "Gaji Pokok",
+    salaryAmount: "Gaji Pokok",
     overtimeRate: "Tarif Lembur"
   };
 
@@ -140,7 +140,8 @@ const AddEmployee = () => {
       isActive: z.boolean().default(true),
       roleId: z.string().optional().or(z.literal("")),
       accessMenu: z.string().optional().or(z.literal("")),
-      monthlySalary: z.coerce.number().min(1, t("page.employee.form.salaryRequired")),
+      salaryType: z.enum(["daily", "monthly"]).default("monthly"),
+      salaryAmount: z.coerce.number().min(1, t("page.employee.form.salaryRequired")),
       overtimeRate: z.string().optional().or(z.literal(""))
     });
   }, [t]);
@@ -170,7 +171,8 @@ const AddEmployee = () => {
       isActive: true,
       roleId: "",
       accessMenu: "",
-      monthlySalary: "",
+      salaryType: "monthly",
+      salaryAmount: "",
       overtimeRate: ""
     }
   });
@@ -216,8 +218,8 @@ const AddEmployee = () => {
     {
       value: "salary",
       title: t("page.employee.add.salarySection"),
-      mandatory: ["monthlySalary"],
-      group: ["monthlySalary"]
+      mandatory: ["salaryAmount"],
+      group: ["salaryAmount"]
     },
     {
       value: "account",
@@ -288,17 +290,6 @@ const AddEmployee = () => {
     { value: "48", label: t("page.employee.form.contractDuration.4years") },
     { value: "60", label: t("page.employee.form.contractDuration.5years") }
   ];
-
-  const getDaysInMonth = () => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  };
-
-  const monthlySalary = form.watch("monthlySalary");
-  const daysInMonth = getDaysInMonth();
-  const dailySalary = monthlySalary
-    ? Math.round((Number(monthlySalary) / daysInMonth) * 100) / 100
-    : 0;
 
   useEffect(() => {
     if (startDate && contractDuration && ["contract", "internship"].includes(employmentType)) {
@@ -518,10 +509,9 @@ const AddEmployee = () => {
     if (documents.length > 0) {
       payload.documents = documents.map((d) => d.file);
     }
-    if (values.monthlySalary) {
-      payload.monthlySalary = Number(values.monthlySalary);
-      payload.dailySalary = dailySalary;
-    }
+    delete payload.salaryType;
+    delete payload.salaryAmount;
+    Object.assign(payload, salaryPayload(values));
     if (!payload.employeeId) {
       delete payload.employeeId;
     }
@@ -1247,60 +1237,7 @@ const AddEmployee = () => {
                                 {t("page.employee.add.salarySection")}
                               </h4>
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                              <FormField
-                                control={form.control}
-                                name="monthlySalary"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                      {t("page.employee.form.monthlySalary")}{" "}
-                                      <span className="text-destructive">*</span>
-                                    </FormLabel>
-                                    <div className="relative">
-                                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-                                        {t("page.employee.add.currencyPrefix")}
-                                      </span>
-                                      <Input
-                                        type="text"
-                                        className="pl-10"
-                                        placeholder={t("page.employee.add.salaryPlaceholder")}
-                                        value={
-                                          field.value
-                                            ? Number(field.value).toLocaleString("id-ID")
-                                            : ""
-                                        }
-                                        onChange={(e) => {
-                                          const raw = e.target.value.replace(/\D/g, "");
-                                          field.onChange(raw ? parseInt(raw) : "");
-                                        }}
-                                      />
-                                    </div>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
-                              <FormItem>
-                                <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                  {t("page.employee.form.dailySalary")}
-                                </FormLabel>
-                                <div className="relative">
-                                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-                                    {t("page.employee.add.currencyPrefix")}
-                                  </span>
-                                  <Input
-                                    value={dailySalary ? dailySalary.toLocaleString("id-ID") : ""}
-                                    readOnly
-                                    className="pl-10 bg-muted/50 text-muted-foreground"
-                                    placeholder={t("page.employee.add.autoCalculated")}
-                                  />
-                                </div>
-                                <p className="text-xs text-muted-foreground mt-1">
-                                  {t("page.employee.add.dailySalaryHint", { days: daysInMonth })}
-                                </p>
-                              </FormItem>
-                              <OvertimeRateField control={form.control} dailySalary={dailySalary} />
-                            </div>
+                            <SalaryFields form={form} />
                           </div>
                         </TabsContent>
 
