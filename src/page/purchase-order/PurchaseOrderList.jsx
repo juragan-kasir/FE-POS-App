@@ -37,6 +37,7 @@ import {
 import { useTranslation } from "react-i18next";
 import UploadExcelModal from "@/components/organism/UploadExcelModal";
 import StatCard from "@/components/ui/StatCard";
+import { DecimalInput } from "@/components/ui/decimal-input";
 import { canAccess } from "@/utils/permission";
 import {
   getAllPurchaseOrder,
@@ -1449,24 +1450,17 @@ const PurchaseOrderList = () => {
                                     {item.unit || "pcs"}
                                   </td>
                                   <td className="px-3 py-2.5 text-center">
-                                    <input
-                                      type="text"
-                                      inputMode="numeric"
-                                      value={item.returnQty ?? ""}
-                                      onChange={(e) => {
-                                        const raw = e.target.value;
-                                        if (!/^[0-9]*\.?[0-9]*$/.test(raw)) return;
-                                        const maxQty = item.available ?? item.quantity ?? 0;
-                                        const val = parseFloat(raw);
-                                        const capped =
-                                          !isNaN(val) && val > maxQty ? String(maxQty) : raw;
-                                        const normalized = capped
-                                          .replace(/^0+(\d)/, "$1")
-                                          .replace(/^0+(\.)/, "0$1")
-                                          .replace(/^0+$/, "0");
+                                    <DecimalInput
+                                      value={item.returnQty}
+                                      aria-label={`${t("page.purchaseOrder.list.returInfo.return")} ${item.ingredientName || item.productName || ""}`}
+                                      onChange={(qty) => {
+                                        const returnQty = Math.min(
+                                          qty,
+                                          item.available ?? item.quantity ?? 0
+                                        );
                                         setReturItems((prev) =>
                                           prev.map((it, i) =>
-                                            i === idx ? { ...it, returnQty: normalized } : it
+                                            i === idx ? { ...it, returnQty } : it
                                           )
                                         );
                                       }}
@@ -1479,10 +1473,12 @@ const PurchaseOrderList = () => {
                                     />
                                   </td>
                                   <td className="px-3 py-2.5 text-center text-sm font-semibold">
-                                    {Math.max(
-                                      0,
-                                      (item.available ?? item.quantity ?? 0) -
-                                        (parseFloat(item.returnQty) || 0)
+                                    {formatQty(
+                                      Math.max(
+                                        0,
+                                        (item.available ?? item.quantity ?? 0) -
+                                          (parseFloat(item.returnQty) || 0)
+                                      )
                                     )}
                                   </td>
                                   <td className="px-3 py-2.5">

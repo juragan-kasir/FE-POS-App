@@ -152,3 +152,28 @@ test("a cash refund keeps the plain confirmation", async () => {
   );
   await waitFor(() => expect(approveSalesReturn).toHaveBeenCalledWith(9));
 });
+
+test("the original payment asks for a reference only when the server needs one", async () => {
+  approveSalesReturn.mockRejectedValueOnce({
+    response: { status: 422, data: { code: "REFERENCE_REQUIRED", message: "x" } }
+  });
+  renderList([row({ id: 10, refundMethod: "original" })]);
+  const dialog = await clickApprove(10);
+  // Paid in cash: nothing to fill in.
+  expect(within(dialog).queryByRole("textbox")).not.toBeInTheDocument();
+  fireEvent.click(
+    within(dialog).getByRole("button", { name: "page.salesReturn.list.modal.approveConfirm" })
+  );
+  await waitFor(() => expect(approveSalesReturn).toHaveBeenCalledWith(10));
+
+  // Paid by QRIS: the server refuses, the same dialog comes back with the field.
+  fireEvent.change(await screen.findByLabelText(/page.salesReturn.list.modal.referenceLabel/), {
+    target: { value: "QR-9" }
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "page.salesReturn.list.modal.approveConfirm" })
+  );
+  await waitFor(() =>
+    expect(approveSalesReturn).toHaveBeenLastCalledWith({ id: 10, refundReference: "QR-9" })
+  );
+});

@@ -24,7 +24,11 @@ import { useLocations } from "@/queries/useLocations";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { Input } from "@/components/ui/input";
 import { dateLocale } from "@/lib/locale";
-import { normalizeRefundMethod, refundMethodLabel as methodLabel } from "@/utils/salesReturnRefund";
+import {
+  normalizeRefundMethod,
+  ORIGINAL_REFUND_METHOD,
+  refundMethodLabel as methodLabel
+} from "@/utils/salesReturnRefund";
 import { formatRupiah } from "@/lib/format";
 
 const statusCfg = {
@@ -42,9 +46,16 @@ const statusCfg = {
 const SalesReturnList = () => {
   const { t } = useTranslation();
   const refundMethodLabel = (m) => methodLabel(m, t);
+  // "Same as the original payment" may well be cash, which only the server
+  // knows: it is approved without a reference first and asked for one when
+  // the server says a transfer or QRIS part needs it.
+  const [referenceFor, setReferenceFor] = useState(null);
   const needsRefundReference = (item) =>
     Number(item?.refundAmount) > 0 &&
-    !["cash", "points"].includes(normalizeRefundMethod(item?.refundMethod || "cash"));
+    (referenceFor === item?.id ||
+      !["cash", "points", ORIGINAL_REFUND_METHOD].includes(
+        normalizeRefundMethod(item?.refundMethod || "cash")
+      ));
   const isOtherRefund = (item) => normalizeRefundMethod(item?.refundMethod) === "other";
   const isCashRefund = (item) => normalizeRefundMethod(item?.refundMethod || "cash") === "cash";
   const refundAmountText = (item) => formatRupiah(Number(item?.refundAmount) || 0);
@@ -130,8 +141,11 @@ const SalesReturnList = () => {
       queryClient.invalidateQueries(["sales-returns"]);
       setActionTarget(null);
     },
-    onError: (err) => {
+    onError: (err, approved) => {
       if (err?.response?.status === 422 && err?.response?.data?.code === "REFERENCE_REQUIRED") {
+        const id = approved?.id ?? approved;
+        setReferenceFor(id);
+        setActionTarget(id);
         setReferenceError(true);
       }
       const { title, description } = describeMutationError(err);
