@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   connectPrinter,
+  detectDevice,
   disconnectPrinter,
   isPrinterConnected,
   loadPrinter,
@@ -43,10 +44,15 @@ export function PrinterSettings() {
   const [settings, setSettings] = React.useState(
     () => loadPrinter() ?? { mode: "browser", paper: "58mm", name: "" }
   );
-  const [mode, setMode] = React.useState(settings.mode);
   const [busy, setBusy] = React.useState(false);
   const support = printerSupport();
   const supported = (id) => id === "browser" || support[id];
+  // Hanya cara yang bisa dipakai di perangkat dan browser ini yang ditawarkan.
+  const modes = MODES.filter(({ id }) => supported(id));
+  const deviceId = detectDevice();
+  const device = t(`printer.device.${deviceId}`);
+  const isApple = deviceId === "iphone" || deviceId === "ipad";
+  const [mode, setMode] = React.useState(supported(settings.mode) ? settings.mode : "browser");
   const saved = settings.mode === mode && mode !== "browser";
   const update = (next) => {
     savePrinter(next);
@@ -79,29 +85,36 @@ export function PrinterSettings() {
   };
   return (
     <div className="space-y-4">
+      <p className="text-sm font-medium">{t("printer.thisDevice", { device })}</p>
       <div
         role="radiogroup"
         aria-label={t("printer.modeLabel")}
         className="grid gap-2 sm:grid-cols-2">
-        {MODES.map(({ id, icon: Icon }) => (
+        {modes.map(({ id, icon: Icon }) => (
           <button
             key={id}
             type="button"
             role="radio"
             aria-checked={mode === id}
-            disabled={busy || !supported(id)}
+            disabled={busy}
             onClick={() => chooseMode(id)}
             className={optionClass(mode === id)}>
             <Icon size={18} className="shrink-0" aria-hidden="true" />
             <span className="min-w-0">
               <span className="block font-semibold">{t(`printer.mode.${id}`)}</span>
               <span className="block text-xs text-muted-foreground">
-                {supported(id) ? t(`printer.modeDesc.${id}`) : t("printer.unsupported")}
+                {t(`printer.modeDesc.${id}`)}
               </span>
             </span>
           </button>
         ))}
       </div>
+
+      {modes.length === 1 && (
+        <p role="note" className="rounded-xl border bg-muted/40 p-3 text-sm">
+          {t(isApple ? "printer.hintApple" : "printer.hintBrowser", { device })}
+        </p>
+      )}
 
       {mode !== "browser" && (
         <>
@@ -151,7 +164,13 @@ export function PrinterSettings() {
 
           <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
             <li>{t("printer.tipBlank")}</li>
-            <li>{t("printer.tipBluetooth")}</li>
+            {mode === "bluetooth" && (
+              <li>
+                {t(support.serial ? "printer.tipBluetooth" : "printer.tipBluetoothMobile", {
+                  device
+                })}
+              </li>
+            )}
           </ul>
         </>
       )}

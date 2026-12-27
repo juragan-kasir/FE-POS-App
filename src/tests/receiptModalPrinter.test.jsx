@@ -132,5 +132,5 @@ test("no printer set up: printing works as before", async () => {
 test("the cashier can open the printer settings from the receipt", () => {
   openModal();
   fireEvent.click(screen.getByRole("button", { name: "printer.open" }));
-  expect(screen.getByRole("radio", { name: /printer\.mode\.bluetooth/ })).toBeInTheDocument();
+  expect(screen.getByRole("radio", { name: /printer\.mode\.browser/ })).toBeInTheDocument();
 });

@@ -57,6 +57,19 @@ export const savePrinter = (settings) => {
 
 const nav = () => (typeof navigator === "undefined" ? {} : navigator);
 
+/** Perangkat yang sedang dipakai, untuk nama dan petunjuk yang pas. */
+export const detectDevice = () => {
+  const { userAgent: ua = "", maxTouchPoints = 0 } = nav();
+  if (/iPhone|iPod/.test(ua)) return "iphone";
+  // iPad mengaku sebagai Mac; Mac asli tidak punya layar sentuh.
+  if (/iPad/.test(ua) || (/Macintosh/.test(ua) && maxTouchPoints > 1)) return "ipad";
+  if (/Android/.test(ua)) return /Mobile/.test(ua) ? "androidPhone" : "androidTablet";
+  if (/CrOS/.test(ua)) return "chromebook";
+  if (/Macintosh/.test(ua)) return "mac";
+  if (/Windows/.test(ua)) return "windows";
+  return "other";
+};
+
 export const printerSupport = () => ({
   bluetooth: Boolean(nav().bluetooth),
   usb: Boolean(nav().usb),
