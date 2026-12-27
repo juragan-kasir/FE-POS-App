@@ -45,6 +45,7 @@ import { storeIdsEqual } from "@/utils/storeId";
 import { isAdminWithoutStore } from "@/utils/role";
 import { useStore } from "@/contexts/StoreContext";
 import { useLocations } from "@/queries/useLocations";
+import BusinessSwitcher, { SwitchBusinessDialog } from "@/components/layout/BusinessSwitcher";
 import FullscreenButton from "@/components/ui/FullscreenButton";
 import FontSizeButton from "@/components/ui/FontSizeButton";
 import ModeBadge from "@/components/ui/ModeBadge";
@@ -56,6 +57,7 @@ const StoreSelector = ({ cookie }) => {
   const [open, setOpen] = useState(false);
   // Outlet chosen in the list, waiting for the user to confirm the move.
   const [pending, setPending] = useState(null);
+  const [pendingBusiness, setPendingBusiness] = useState(null);
   const { activeStoreId, activeStoreName: ctxStoreName, setActiveStore } = useStore();
 
   const ref = useRef(null);
@@ -106,6 +108,11 @@ const StoreSelector = ({ cookie }) => {
   const selectAll = () => {
     setOpen(false);
     setActiveStore("", "");
+  };
+
+  const pickBusiness = (business) => {
+    setOpen(false);
+    setPendingBusiness(business);
   };
 
   const selectStore = (loc) => {
@@ -160,7 +167,8 @@ const StoreSelector = ({ cookie }) => {
         <div
           role="menu"
           aria-label={t("header.selectStore")}
-          className="absolute left-0 top-full z-50 mt-1 max-h-80 w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-border bg-card py-1 shadow-lg">
+          className="absolute left-0 top-full z-50 mt-1 max-h-[26rem] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-border bg-card py-1 shadow-lg">
+          <BusinessSwitcher option={option} onPick={pickBusiness} />
           <p className="px-3 py-2 text-xs font-medium text-muted-foreground">
             {t("header.selectStore")}
           </p>
@@ -210,6 +218,11 @@ const StoreSelector = ({ cookie }) => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <SwitchBusinessDialog
+        user={user}
+        business={pendingBusiness}
+        onClose={() => setPendingBusiness(null)}
+      />
     </div>
   );
 };

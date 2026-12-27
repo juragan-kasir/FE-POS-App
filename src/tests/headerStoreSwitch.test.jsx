@@ -33,6 +33,10 @@ jest.mock("@/services/socket", () => ({ useSocket: () => ({}) }));
 jest.mock("@/services", () => ({ axiosInstance: {} }));
 jest.mock("@/services/notification", () => ({ getUnreadCount: jest.fn() }));
 jest.mock("@/components/onboarding/SetupProgressButton", () => () => null);
+// The business list has its own test (switchBusiness.test.jsx).
+jest.mock("@/hooks/useBusinesses", () => ({
+  useBusinesses: () => ({ businesses: [], active: null })
+}));
 
 import { StoreSelector } from "@/components/layout/Header";
 

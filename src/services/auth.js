@@ -62,3 +62,14 @@ export const getAuthContext = async () => {
   if (status !== 200) throw Error(data?.message || data?.error);
   return data;
 };
+
+// "Ganti usaha": moves this login to another business of the same owner.
+// Returns { activeTenantId, storeId, storeName, ... }.
+export const openBusiness = async (tenantId) => {
+  const { data } = await axiosInstance.post(
+    "/auth/context/tenant",
+    { tenantId },
+    { skipStoreInjection: true }
+  );
+  return data?.data;
+};

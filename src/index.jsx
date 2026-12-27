@@ -18,9 +18,11 @@ import { StoreProvider } from "@/contexts/StoreContext";
 import { shouldRetryQuery } from "@/lib/query-retry";
 import { markSaved } from "@/lib/unsaved-changes-store";
 import { restoreTabSession } from "@/lib/tab-session";
+import { followBusinessSwitch } from "@/lib/switch-business";
 
 // A new tab gets the menu permissions of the login before anything renders.
 restoreTabSession();
+followBusinessSwitch();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
