@@ -74,7 +74,6 @@ const AddExpense = () => {
   const [missingFieldsModal, setMissingFieldsModal] = useState(false);
   const [missingFields, setMissingFields] = useState([]);
   const [selectedStore, setSelectedStore] = useState([]);
-  const [allStores, setAllStores] = useState(false);
   const [selectedSalaryIds, setSelectedSalaryIds] = useState([]);
   const [salaryBasis, setSalaryBasis] = useState("monthly");
   const [expenseMode, setExpenseMode] = useState("single");
@@ -114,7 +113,6 @@ const AddExpense = () => {
   );
   const employees = (employeesData?.data || employeesData?.employees || []).filter((emp) => {
     if (!isSuperAdmin) return true;
-    if (allStores) return true;
     const storeId = Number(selectedStore[0] || 0);
     return !storeId || Number(emp.store) === storeId;
   });
@@ -301,16 +299,12 @@ const AddExpense = () => {
   };
 
   const onSubmit = (values, saveAsDraft = false) => {
-    if (isSuperAdmin && !allStores && selectedStore.length === 0 && !saveAsDraft) {
+    if (isSuperAdmin && selectedStore.length === 0) {
       form.setError("store", { message: t("page.expense.add.validation.storeRequired") });
       return;
     }
     form.clearErrors("store");
-    const storeValue = isSuperAdmin
-      ? allStores
-        ? ""
-        : selectedStore[0] || ""
-      : cookie?.user?.store || "";
+    const storeValue = isSuperAdmin ? selectedStore[0] || "" : cookie?.user?.store || "";
     const base = {
       store: storeValue ? Number(storeValue) : null,
       date: values.date ? format(values.date, "yyyy-MM-dd") : "",
@@ -422,11 +416,7 @@ const AddExpense = () => {
                           noStoreLabel={t("page.expense.form.storeSection.noStore")}
                           addStoreLabel={t("page.expense.form.storeSection.addStore")}
                           storeInfoLabel={t("page.expense.form.storeInfo")}
-                          allStores={allStores}
-                          onAllStoresChange={(val) => {
-                            setAllStores(val);
-                            form.clearErrors("store");
-                          }}
+                          single
                           navigate={navigate}
                           mandatory={true}
                           locationsLoading={locsLoading || locsFetching}

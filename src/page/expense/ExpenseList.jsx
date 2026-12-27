@@ -374,6 +374,14 @@ const ExpenseList = () => {
       header: t("page.expense.table.category"),
       render: (item) => item.categoryData?.name || item.category?.name || "-"
     },
+    ...(locData?.data?.length > 1
+      ? [
+          {
+            header: t("page.expense.table.store"),
+            render: (item) => item.storeData?.name || "-"
+          }
+        ]
+      : []),
     {
       header: t("page.expense.table.amount"),
       accessor: "amount",

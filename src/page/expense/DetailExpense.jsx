@@ -266,6 +266,14 @@ const DetailExpense = () => {
                       {item.categoryData?.name || "-"}
                     </p>
                   </div>
+                  {item.storeData?.name && (
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+                        {t("page.expense.table.store")}
+                      </p>
+                      <p className="text-sm font-medium">{item.storeData.name}</p>
+                    </div>
+                  )}
                   <div>
                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
                       {t("page.expense.detail.amount")}

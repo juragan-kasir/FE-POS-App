@@ -127,6 +127,13 @@ const JOURNAL_SOURCES = [
   "expense",
   "order_reversal",
   "cogs_reversal",
+  "ingredient_waste",
+  "ingredient_processing",
+  "ingredient_processing_reversal",
+  "consignment",
+  "stock_transfer_out",
+  "stock_transfer_in",
+  "stock_transfer_cancel",
   "manual",
   "manual_reversal"
 ];
