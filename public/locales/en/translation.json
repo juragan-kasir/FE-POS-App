@@ -10742,7 +10742,7 @@
   "page.expense.dailyWage.amountOf": "Wage of {{name}}",
   "page.expense.dailyWage.save": "Pay {{total}}",
   "page.expense.dailyWage.saveEmpty": "Choose employees",
-  "page.expense.dailyWage.empty": "This outlet has no daily-paid employees yet. In the employee's Salary tab, choose \"Daily / weekly\" and fill in the daily wage.",
+  "page.expense.dailyWage.empty": "This outlet has no daily-paid employees yet. In the employee's payroll tab, choose \"Daily / weekly\" and fill in the daily wage.",
   "page.expense.dailyWage.openEmployees": "Open Employees",
   "page.expense.dailyWage.loadError": "Could not load the employees. Tap to try again.",
   "page.expense.dailyWage.toastSaved": "Wages of {{count}} employees recorded, total {{total}}",

@@ -10522,7 +10522,7 @@
   "page.expense.dailyWage.amountOf": "Upah {{name}}",
   "page.expense.dailyWage.save": "Bayar {{total}}",
   "page.expense.dailyWage.saveEmpty": "Pilih karyawan",
-  "page.expense.dailyWage.empty": "Belum ada karyawan harian di toko ini. Di data karyawan, tab Gaji, pilih \"Harian / mingguan\" lalu isi upah per hari.",
+  "page.expense.dailyWage.empty": "Belum ada karyawan harian di toko ini. Di data karyawan, tab Penggajian, pilih \"Harian / mingguan\" lalu isi upah per hari.",
   "page.expense.dailyWage.openEmployees": "Buka Data Karyawan",
   "page.expense.dailyWage.loadError": "Gagal memuat karyawan. Ketuk untuk coba lagi.",
   "page.expense.dailyWage.toastSaved": "Upah {{count}} karyawan tercatat, total {{total}}",
