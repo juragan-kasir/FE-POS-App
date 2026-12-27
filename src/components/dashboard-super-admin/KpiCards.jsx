@@ -30,8 +30,9 @@ const growthBadge = (growth) => {
   );
 };
 
-const KpiCards = ({ summary }) => {
-  const { t } = useTranslation();
+// `compare` off: there is no earlier period to compare "all time" with.
+const KpiCards = ({ summary, compare = true }) => {
+  const { t, i18n } = useTranslation();
   const modules = useModulesStore((s) => s.modules);
   const netProfit = selectNetProfit(summary, "netRevenue");
   const cards = [
@@ -65,7 +66,11 @@ const KpiCards = ({ summary }) => {
       value: formatCurrencyRupiah(netProfit),
       icon: PiggyBank,
       color: netProfit >= 0 ? "text-emerald-600" : "text-destructive",
-      sub: t("page.dashboardSuperAdmin.kpi.margin", { value: selectProfitMargin(summary) })
+      sub: t("page.dashboardSuperAdmin.kpi.margin", {
+        value: selectProfitMargin(summary).toLocaleString(
+          i18n.language === "en" ? "en-US" : "id-ID"
+        )
+      })
     },
     {
       key: "expense",
@@ -118,7 +123,7 @@ const KpiCards = ({ summary }) => {
             </div>
             <h2 className="text-xl font-bold text-foreground leading-tight">{card.value}</h2>
             <div className="flex items-center gap-2 mt-1.5">
-              {card.growth !== undefined && growthBadge(card.growth)}
+              {compare && card.growth !== undefined && growthBadge(card.growth)}
               {card.sub && <span className="text-xs text-muted-foreground">{card.sub}</span>}
             </div>
           </div>

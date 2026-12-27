@@ -9,6 +9,8 @@ import { getAllProductTable } from "@/services/product";
 import { useTranslation } from "react-i18next";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Label } from "@/components/ui/label";
 import AbortController from "@/components/organism/abort-controller";
 import { isGlobalSuperAdmin } from "@/utils/role";
 import KpiCards from "@/components/dashboard-super-admin/KpiCards";
@@ -33,7 +35,15 @@ import { useModuleOn } from "@/state/modules";
 import { hasMenuAccess } from "@/utils/permission";
 
 const SHORT_DATE = { day: "numeric", month: "short", year: "numeric" };
-const PRESETS = ["7d", "30d", "thisMonth", "lastMonth", "all"];
+const PRESETS = ["today", "7d", "30d", "thisMonth", "lastMonth", "all", "custom"];
+// The server falls back to the current month when no range is sent, so "all"
+// sends a start before the first possible sale.
+const FIRST_DAY = new Date(2000, 0, 1).toISOString();
+
+const customRange = (from, to) => ({
+  startDate: new Date(from.getFullYear(), from.getMonth(), from.getDate()).toISOString(),
+  endDate: new Date(to.getFullYear(), to.getMonth(), to.getDate(), 23, 59, 59, 999).toISOString()
+});
 
 const getRange = (key) => {
   const now = new Date();
@@ -49,6 +59,9 @@ const getRange = (key) => {
     59,
     999
   ).toISOString();
+  if (key === "today") {
+    return { startDate: todayStart.toISOString(), endDate: todayEnd };
+  }
   if (key === "7d") {
     return {
       startDate: new Date(todayStart.getTime() - 6 * 86400000).toISOString(),
@@ -73,7 +86,7 @@ const getRange = (key) => {
       endDate: new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999).toISOString()
     };
   }
-  return { startDate: null, endDate: null };
+  return { startDate: FIRST_DAY, endDate: todayEnd };
 };
 
 const DashboardSuperAdmin = () => {
@@ -153,17 +166,17 @@ const DashboardSuperAdmin = () => {
   );
   const selectedStoreName = locations.find((l) => String(l.id) === String(storeFilter))?.name;
 
+  const startText = new Date(dateRange.startDate).toLocaleDateString(locale, SHORT_DATE);
+  const endText = new Date(dateRange.endDate).toLocaleDateString(locale, SHORT_DATE);
+  const datesLabel = startText === endText ? startText : `${startText} – ${endText}`;
+  const periodLabel = preset === "all" ? t("page.dashboardSuperAdmin.meta.allTime") : datesLabel;
   // The period label follows the active language, so it is derived here
   // instead of being stored with the range.
   const rangeLabel = t(`page.dashboardSuperAdmin.range.${preset}`, {
-    month: new Date().toLocaleDateString(locale, { month: "long", year: "numeric" })
+    month: new Date().toLocaleDateString(locale, { month: "long", year: "numeric" }),
+    dates: datesLabel
   });
 
-  const periodLabel = dateRange.startDate
-    ? `${new Date(dateRange.startDate).toLocaleDateString(locale, SHORT_DATE)} – ${new Date(
-        dateRange.endDate
-      ).toLocaleDateString(locale, SHORT_DATE)}`
-    : t("page.dashboardSuperAdmin.meta.allTime");
   // The outlet is chosen in the app header; the page only says which one.
   const scopeLabel = storeFilter
     ? selectedStoreName ||
@@ -177,8 +190,19 @@ const DashboardSuperAdmin = () => {
 
   const handlePreset = (key) => {
     setPreset(key);
+    // "Pilih Tanggal" starts from the dates on screen, so nothing jumps.
+    if (key === "custom") {
+      if (preset === "all") setDateRange(getRange("thisMonth"));
+      return;
+    }
     setDateRange(getRange(key));
   };
+
+  const fromDate = new Date(dateRange.startDate);
+  const toDate = new Date(dateRange.endDate);
+  const pickFrom = (day) => day && setDateRange(customRange(day, day > toDate ? day : toDate));
+  const pickTo = (day) => day && setDateRange(customRange(day < fromDate ? day : fromDate, day));
+  const afterToday = (day) => day > new Date();
 
   return (
     <div className="space-y-6">
@@ -219,6 +243,29 @@ const DashboardSuperAdmin = () => {
           </Button>
         </div>
       </PageHeader>
+
+      {preset === "custom" && (
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-end">
+          <div className="space-y-1.5 sm:w-52">
+            <Label htmlFor="dashboard-from">{t("page.dashboardSuperAdmin.custom.from")}</Label>
+            <DatePicker
+              id="dashboard-from"
+              date={fromDate}
+              setDate={pickFrom}
+              disabledDates={afterToday}
+            />
+          </div>
+          <div className="space-y-1.5 sm:w-52">
+            <Label htmlFor="dashboard-to">{t("page.dashboardSuperAdmin.custom.to")}</Label>
+            <DatePicker
+              id="dashboard-to"
+              date={toDate}
+              setDate={pickTo}
+              disabledDates={afterToday}
+            />
+          </div>
+        </div>
+      )}
 
       <QuickExpense />
 
@@ -266,7 +313,7 @@ const DashboardSuperAdmin = () => {
         <AbortController refetch={refetch} error={error} />
       ) : (
         <>
-          <KpiCards summary={summary} />
+          <KpiCards summary={summary} compare={preset !== "all"} />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <SalesTrendChart kpiTrend={d.kpiTrend} filterLabel={rangeLabel} />
