@@ -13,6 +13,7 @@ import { usePageParam } from "@/hooks/usePageParam";
 import { getIngredientProcessings } from "@/services/ingredient-processing";
 import { formatDate, formatQty, formatUnitCost } from "@/lib/format";
 import { canAccess } from "@/utils/permission";
+import LargerUnitCost from "./LargerUnitCost";
 import ProductionTabs from "./ProductionTabs";
 
 const MENU_KEY = "/production-order";
@@ -78,7 +79,10 @@ const IngredientProcessingList = () => {
       header: t("page.ingredientProcessing.unitCost"),
       align: "right",
       render: (item) => (
-        <span className="font-semibold">{`${formatUnitCost(item.costPerPiece)} / ${item.outputs[0]?.baseUnit}`}</span>
+        <span className="font-semibold">
+          {`${formatUnitCost(item.costPerPiece)} / ${item.outputs[0]?.baseUnit}`}
+          <LargerUnitCost cost={item.costPerPiece} unit={item.outputs[0]?.baseUnit} />
+        </span>
       )
     },
     {
@@ -166,6 +170,7 @@ const IngredientProcessingList = () => {
                         {t("page.ingredientProcessing.averageCost", { unit: group.outputUnit })}
                       </p>
                       <p className="text-lg font-bold">{formatUnitCost(group.costPerPiece)}</p>
+                      <LargerUnitCost cost={group.costPerPiece} unit={group.outputUnit} />
                       {group.rejectQty > 0 && (
                         <p className="text-xs text-destructive">
                           {t("page.ingredientProcessing.failed", {
