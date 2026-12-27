@@ -87,6 +87,7 @@ import { getMissingFields } from "@/lib/validation";
 import { resolveSubmitStatus } from "@/lib/store-lifecycle";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import TenantSelectField, { tenantErrorMessage } from "@/components/organism/TenantSelectField";
+import OwnBusinessSelectField from "@/components/organism/OwnBusinessSelectField";
 import { useTenantManagePermission } from "@/hooks/useTenantManagePermission";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { useFormExit } from "@/hooks/useLeaveGuard";
@@ -432,6 +433,7 @@ const AddLocation = () => {
   // empty for tenant/store admins, whose tenant comes from their context.
   const [tenantId, setTenantId] = useState("");
   const [tenantError, setTenantError] = useState(null);
+  const [madeInOtherBusiness, setMadeInOtherBusiness] = useState(false);
   const { canManageTenants } = useTenantManagePermission();
 
   const addSocialRow = () => setSocialLinks([...socialLinks, { platform: "", account: "" }]);
@@ -498,7 +500,10 @@ const AddLocation = () => {
         setSuccessModal(true);
         return;
       }
-      setCreatedRecordId(createdId(res));
+      // A store of another own business is out of reach until that one is opened.
+      const inOtherBusiness = !canManageTenants && Boolean(tenantId);
+      setMadeInOtherBusiness(inOtherBusiness);
+      setCreatedRecordId(inOtherBusiness ? null : createdId(res));
       queryClient.invalidateQueries();
       setIsSubmitting(false);
       setSuccessModal(true);
@@ -821,6 +826,9 @@ const AddLocation = () => {
                         setTenantError(null);
                       }}
                     />
+                    {!isEdit && !canManageTenants && (
+                      <OwnBusinessSelectField value={tenantId} onChange={setTenantId} />
+                    )}
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <FormField
@@ -1878,6 +1886,7 @@ const AddLocation = () => {
         title={
           isEdit ? t("page.location.add.successEditTitle") : t("page.location.add.successAddTitle")
         }
+        description={madeInOtherBusiness ? t("page.location.business.created") : undefined}
         onConfirm={() =>
           // Full page load: menus, store and socket start again as the owner.
           firstOutletMade

@@ -18,6 +18,9 @@ jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (k) => k })
 }));
 jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
+jest.mock("@/hooks/useBusinesses", () => ({
+  useBusinesses: () => ({ businesses: [], active: null })
+}));
 jest.mock("@/hooks/useTenantManagePermission", () => ({
   useTenantManagePermission: () => ({ canManageTenants: false, isLoading: false, isError: false })
 }));
