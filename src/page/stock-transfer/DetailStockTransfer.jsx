@@ -84,7 +84,7 @@ const DetailStockTransfer = () => {
       toast.success(t("page.stockTransfer.detail.receiveSuccess"));
       queryClient.invalidateQueries("stock-transfer-detail");
     },
-    onError: (err) => toast.error(err.message)
+    onError: (err) => toast.error(err?.response?.data?.message || err.message)
   });
 
   const cancelMutation = useMutation(cancelStockTransfer, {
@@ -92,7 +92,7 @@ const DetailStockTransfer = () => {
       toast.success(t("page.stockTransfer.detail.cancelSuccess"));
       queryClient.invalidateQueries("stock-transfer-detail");
     },
-    onError: (err) => toast.error(err.message)
+    onError: (err) => toast.error(err?.response?.data?.message || err.message)
   });
 
   if (isError) return <AbortController refetch={refetch} />;
@@ -244,7 +244,10 @@ const DetailStockTransfer = () => {
                       transfer.items.map((item, i) => (
                         <tr key={i} className="border-b border-muted/20">
                           <td className="py-2">
-                            {item.productData?.nameProduct || item.product?.nameProduct || "-"}
+                            {item.ingredientName ||
+                              item.productData?.nameProduct ||
+                              item.product?.nameProduct ||
+                              "-"}
                           </td>
                           <td className="py-2 text-right font-mono">{formatQty(item.qty)}</td>
                           <td className="py-2 text-center">{item.unit || "pcs"}</td>
