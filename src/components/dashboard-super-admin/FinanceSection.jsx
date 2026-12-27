@@ -138,7 +138,9 @@ const FinanceSection = ({ finance, summary }) => {
               t("page.dashboardSuperAdmin.finance.netProfit"),
               formatCurrencyRupiah(netProfit),
               [
-                t("page.dashboardSuperAdmin.kpi.margin", { value: selectProfitMargin(summary) }),
+                t("page.dashboardSuperAdmin.kpi.margin", {
+                  value: selectProfitMargin(summary).toLocaleString(locale)
+                }),
                 summary.waste
                   ? t("page.dashboardSuperAdmin.finance.waste", {
                       value: formatCurrencyRupiah(summary.waste)
