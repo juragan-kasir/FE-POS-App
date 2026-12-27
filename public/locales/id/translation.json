@@ -4544,9 +4544,9 @@
   "page.expense.list.confirmRejectDesc": "Apakah Anda yakin ingin menolak pengeluaran ini?",
   "page.expense.list.confirmReject": "Ya, Tolak",
   "page.expense.list.generateSalary": "Bayar Gaji Bulanan",
-  "page.expense.list.confirmSalaryTitle": "Generate Gaji Karyawan?",
-  "page.expense.list.confirmSalaryDesc": "Buat pengeluaran gaji otomatis dari data master karyawan untuk {{month}}. Karyawan yang sudah dicatat akan dilewati.",
-  "page.expense.list.confirmSalaryButton": "Ya, Generate",
+  "page.expense.list.confirmSalaryTitle": "Bayar gaji bulanan?",
+  "page.expense.list.confirmSalaryDesc": "Gaji semua karyawan bulanan untuk {{month}} dicatat sebagai pengeluaran. Yang sudah dicatat dilewati.",
+  "page.expense.list.confirmSalaryButton": "Bayar",
   "page.expense.list.toast.salarySuccess": "{{count}} gaji dibuat, {{skipped}} dilewati",
   "page.expense.list.toast.salarySkipped": "Semua gaji bulan ini sudah tercatat ({{skipped}} dilewati)",
   "page.expense.list.filter.startDate": "Dari Tanggal",
@@ -10789,5 +10789,8 @@
   "page.employee.form.salaryTypes.monthly": "Bulanan",
   "page.employee.form.salaryTypes.monthlyHint": "Nominal tetap sebulan sekali",
   "page.employee.form.dailyWage": "Upah per hari",
-  "page.employee.form.salaryPerDay": "Setara Rp {{amount}} per hari"
+  "page.employee.form.salaryPerDay": "Setara Rp {{amount}} per hari",
+  "page.expense.list.salaryMethods.bank": "Transfer, atau uang di luar laci",
+  "page.expense.list.salaryMethods.cash": "Tunai dari laci kasir",
+  "page.expense.list.salaryMethods.e-wallet": "E-Wallet"
 }

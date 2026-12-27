@@ -4807,9 +4807,9 @@
   "page.expense.list.confirmRejectDesc": "Are you sure you want to reject this expense?",
   "page.expense.list.confirmReject": "Yes, Reject",
   "page.expense.list.generateSalary": "Pay Monthly Salaries",
-  "page.expense.list.confirmSalaryTitle": "Generate Employee Salaries?",
-  "page.expense.list.confirmSalaryDesc": "Create salary expenses automatically from employee master data for {{month}}. Employees already recorded will be skipped.",
-  "page.expense.list.confirmSalaryButton": "Yes, Generate",
+  "page.expense.list.confirmSalaryTitle": "Pay monthly salaries?",
+  "page.expense.list.confirmSalaryDesc": "Records the {{month}} salary of every monthly employee as an expense. Anyone already recorded is skipped.",
+  "page.expense.list.confirmSalaryButton": "Pay",
   "page.expense.list.toast.salarySuccess": "{{count}} salaries created, {{skipped}} skipped",
   "page.expense.list.toast.salarySkipped": "All salaries for this month are already recorded ({{skipped}} skipped)",
   "page.expense.list.filter.startDate": "From Date",
@@ -10569,5 +10569,8 @@
   "page.employee.form.salaryTypes.monthly": "Monthly",
   "page.employee.form.salaryTypes.monthlyHint": "A fixed amount once a month",
   "page.employee.form.dailyWage": "Wage per day",
-  "page.employee.form.salaryPerDay": "About Rp {{amount}} per day"
+  "page.employee.form.salaryPerDay": "About Rp {{amount}} per day",
+  "page.expense.list.salaryMethods.bank": "Bank transfer, or money outside the drawer",
+  "page.expense.list.salaryMethods.cash": "Cash from the drawer",
+  "page.expense.list.salaryMethods.e-wallet": "E-Wallet"
 }
