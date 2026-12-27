@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "react-query";
+import { useCookies } from "react-cookie";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -15,6 +16,7 @@ import {
   getProductionOrderById
 } from "@/services/production-order";
 import { getAllProduct } from "@/services/product";
+import { useLocations } from "@/queries/useLocations";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
@@ -44,6 +46,16 @@ const AddProductionOrder = () => {
   const [modalMessage, setModalMessage] = useState("");
   const [cancelModal, setCancelModal] = useState(false);
   const [draftModal, setDraftModal] = useState(false);
+
+  // An owner of several stores says which one produces: ingredients leave and
+  // the product enters that store. An existing order keeps its own.
+  const [cookies] = useCookies();
+  const isSuperAdmin = cookies?.user?.roleType === "super_admin";
+  const { data: locationsData } = useLocations("active", { enabled: isSuperAdmin && !id });
+  const locations = locationsData?.data || [];
+  const asksStore = isSuperAdmin && !id && locations.length > 1;
+  const [storeId, setStoreId] = useState("");
+  const [storeError, setStoreError] = useState(false);
 
   const poSchema = z.object({
     productId: z.string().min(1, t("page.productionOrder.add.validation.productRequired")),
@@ -81,7 +93,9 @@ const AddProductionOrder = () => {
     watch
   } = form;
 
-  const { data: productsData } = useQuery(["products-for-po"], () => getAllProduct({}), {});
+  const { data: productsData } = useQuery(["products-for-po", storeId], () =>
+    getAllProduct(storeId ? { location: storeId } : {})
+  );
   const products = productsData?.data || [];
 
   const { data: editData } = useQuery(["production-order", id], () => getProductionOrderById(id), {
@@ -103,6 +117,10 @@ const AddProductionOrder = () => {
   const selectedProduct = products.find((p) => p.id === parseInt(watch("productId")));
 
   const doSubmit = async (data, saveAsDraft = false) => {
+    if (asksStore && !storeId) {
+      setStoreError(true);
+      return;
+    }
     setIsSubmitting(true);
     try {
       const payload = {
@@ -110,6 +128,7 @@ const AddProductionOrder = () => {
         plannedQty: parseInt(data.plannedQty),
         scheduledDate: formatDateOnly(data.scheduledDate),
         notes: data.notes,
+        ...(asksStore && { store: Number(storeId) }),
         ...(saveAsDraft && { status: "draft" })
       };
       const saved = id ? await editProductionOrder(id, payload) : await addProductionOrder(payload);
@@ -174,6 +193,31 @@ const AddProductionOrder = () => {
       <form
         onSubmit={handleSubmit((data) => doSubmit(data, false))}
         className="bg-card p-6 rounded-xl border border-border space-y-6 max-w-2xl">
+        {asksStore && (
+          <div className="space-y-2">
+            <Label htmlFor="production-order-store">
+              {t("page.productionOrder.add.labelStore")} <span className="text-destructive">*</span>
+            </Label>
+            <Combobox
+              id="production-order-store"
+              options={locations.map((loc) => ({ value: loc.id, label: loc.name }))}
+              value={storeId}
+              onChange={(value) => {
+                setStoreId(value);
+                setStoreError(false);
+                // The product list belongs to the store.
+                form.setValue("productId", "");
+              }}
+              placeholder={t("page.productionOrder.add.placeholderStore")}
+              searchPlaceholder={t("common.search")}
+            />
+            {storeError && (
+              <p className="text-xs text-destructive">
+                {t("page.productionOrder.add.validation.storeRequired")}
+              </p>
+            )}
+          </div>
+        )}
         <div className="space-y-2">
           <Label htmlFor="production-order-product">
             {t("page.productionOrder.add.labelProduk")} <span className="text-destructive">*</span>

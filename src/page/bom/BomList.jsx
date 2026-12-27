@@ -103,6 +103,14 @@ const BomList = () => {
         </div>
       )
     },
+    ...(locData?.data?.length > 1
+      ? [
+          {
+            header: t("page.bom.add.form.store"),
+            render: (item) => <span className="text-sm">{item.storeData?.name || "-"}</span>
+          }
+        ]
+      : []),
     {
       header: t("page.bom.list.table.status"),
       render: (item) => (

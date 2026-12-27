@@ -28,7 +28,8 @@ const StoreSelectCard = ({
   onAllStoresChange,
   navigate,
   mandatory,
-  locationsLoading
+  locationsLoading,
+  single = false
 }) => {
   // A super_admin with exactly one store has nothing to pick: an empty
   // choice becomes that store, while a record already set to "Semua Toko"
@@ -103,7 +104,7 @@ const StoreSelectCard = ({
           </p>
           <p className="text-xs text-muted-foreground">{description}</p>
         </div>
-        {locations.length > 0 && !allStores && (
+        {locations.length > 0 && !allStores && !single && (
           <span className="text-xs text-muted-foreground shrink-0">
             {t("page.product.add.storeSection.selected", { count: selectedStores.length })}
           </span>
@@ -126,41 +127,43 @@ const StoreSelectCard = ({
       ) : (
         <div className="space-y-3">
           {/* ponytail: tab segmented — Semua Toko vs pilih spesifik, state ikut allStores */}
-          <div className="grid grid-cols-2 gap-1 p-1 bg-muted rounded-lg">
-            {[
-              { id: "all", label: t("page.category.form.storeSection.allStores"), icon: Store },
-              {
-                id: "specific",
-                label: t("page.category.form.storeSection.specificTab"),
-                icon: LayoutGrid
-              }
-            ].map((tab) => {
-              const isActive = allStores ? tab.id === "all" : tab.id === "specific";
-              const TabIcon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    if (isActive) return;
-                    if (tab.id === "all") {
-                      onAllStoresChange?.(true);
-                      onChange([]);
-                    } else {
-                      onAllStoresChange?.(false);
-                    }
-                  }}
-                  className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-background text-primary shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}>
-                  <TabIcon size={14} />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          {!single && (
+            <div className="grid grid-cols-2 gap-1 p-1 bg-muted rounded-lg">
+              {[
+                { id: "all", label: t("page.category.form.storeSection.allStores"), icon: Store },
+                {
+                  id: "specific",
+                  label: t("page.category.form.storeSection.specificTab"),
+                  icon: LayoutGrid
+                }
+              ].map((tab) => {
+                const isActive = allStores ? tab.id === "all" : tab.id === "specific";
+                const TabIcon = tab.icon;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      if (isActive) return;
+                      if (tab.id === "all") {
+                        onAllStoresChange?.(true);
+                        onChange([]);
+                      } else {
+                        onAllStoresChange?.(false);
+                      }
+                    }}
+                    className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-background text-primary shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}>
+                    <TabIcon size={14} />
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {allStores ? (
             <div className="flex items-start gap-2 p-3 rounded-lg bg-muted/40 border border-border/50">
@@ -171,7 +174,7 @@ const StoreSelectCard = ({
             </div>
           ) : (
             <div className="space-y-2">
-              {locations.length > 1 && (
+              {locations.length > 1 && !single && (
                 <button
                   type="button"
                   onClick={handleSelectAll}
@@ -194,11 +197,14 @@ const StoreSelectCard = ({
                     <button
                       key={loc.id}
                       type="button"
+                      aria-pressed={isChecked}
                       onClick={() =>
                         onChange(
-                          isChecked
-                            ? selectedStores.filter((id) => id !== loc.id)
-                            : [...selectedStores, loc.id]
+                          single
+                            ? [loc.id]
+                            : isChecked
+                              ? selectedStores.filter((id) => id !== loc.id)
+                              : [...selectedStores, loc.id]
                         )
                       }
                       className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${
@@ -238,7 +244,9 @@ StoreSelectCard.propTypes = {
   onAllStoresChange: PropTypes.func,
   navigate: PropTypes.func.isRequired,
   mandatory: PropTypes.bool,
-  locationsLoading: PropTypes.bool
+  locationsLoading: PropTypes.bool,
+  // One record belongs to one store: picking a store replaces the other.
+  single: PropTypes.bool
 };
 
 export default StoreSelectCard;
