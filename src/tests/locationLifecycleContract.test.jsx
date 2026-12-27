@@ -17,6 +17,9 @@ jest.mock("react-i18next", () => ({
 }));
 jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 // Platform tenant field (TenantSelectField): not exercised here — a non-platform actor.
+jest.mock("@/hooks/useBusinesses", () => ({
+  useBusinesses: () => ({ businesses: [], active: null })
+}));
 jest.mock("@/hooks/useTenantManagePermission", () => ({
   useTenantManagePermission: () => ({ canManageTenants: false, isLoading: false, isError: false })
 }));
