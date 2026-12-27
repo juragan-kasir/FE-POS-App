@@ -365,11 +365,13 @@ const DetailEmployee = () => {
                     {t("page.employee.add.salarySection")}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-y-5 gap-x-6 text-sm">
-                    <InfoRow label={t("page.employee.form.monthlySalary")}>
-                      <span className="font-medium tabular-nums">
-                        {formatCurrency(employee.monthlySalary)}
-                      </span>
-                    </InfoRow>
+                    {Number(employee.monthlySalary) > 0 && (
+                      <InfoRow label={t("page.employee.form.monthlySalary")}>
+                        <span className="font-medium tabular-nums">
+                          {formatCurrency(employee.monthlySalary)}
+                        </span>
+                      </InfoRow>
+                    )}
                     <InfoRow label={t("page.employee.form.dailySalary")}>
                       <span className="font-medium tabular-nums">
                         {formatCurrency(employee.dailySalary)}
