@@ -19,6 +19,7 @@ const PurchasePaymentList = React.lazy(() => import("@/page/purchase-order/Purch
 const PurchasePaymentDetail = React.lazy(
   () => import("@/page/purchase-order/PurchasePaymentDetail")
 );
+const ConsignmentList = React.lazy(() => import("@/page/consignment/ConsignmentList"));
 const DashboardUtang = React.lazy(() => import("@/page/purchase-order/DashboardUtang"));
 
 // Purchase Return
@@ -54,6 +55,7 @@ export const purchasingRoutes = (
     <Route path="/edit-purchase-order" element={<EditPurchaseOrder />} />
     <Route path="/purchase-payment" element={<PurchasePaymentList />} />
     <Route path="/purchase-payment-detail" element={<PurchasePaymentDetail />} />
+    <Route path="/consignment" element={<ConsignmentList />} />
     <Route path="/ap-dashboard" element={<DashboardUtang />} />
 
     <Route path="/purchase-return" element={<PurchaseReturnList />} />

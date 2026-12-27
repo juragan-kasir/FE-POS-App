@@ -37,6 +37,7 @@ import {
 import { useTranslation } from "react-i18next";
 import UploadExcelModal from "@/components/organism/UploadExcelModal";
 import StatCard from "@/components/ui/StatCard";
+import PurchaseTabs from "@/components/purchase/PurchaseTabs";
 import { canAccess } from "@/utils/permission";
 import {
   getAllPurchaseOrder,
@@ -958,6 +959,7 @@ const PurchaseOrderList = () => {
           </Button>
         )}
       </PageHeader>
+      <PurchaseTabs />
 
       <Tabs
         value={sourceFilter}

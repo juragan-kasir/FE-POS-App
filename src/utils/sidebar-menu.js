@@ -264,6 +264,7 @@ export const sidebarMenuSuperAdmin = [
         i18nKey: "sidebar.purchaseOrder",
         href: "/purchase-order",
         icon: ShoppingCart,
+        activePaths: ["/consignment"],
         actions: ["add", "edit", "view"]
       },
       {
@@ -778,6 +779,7 @@ export const sidebarMenuAdmin = [
         i18nKey: "sidebar.purchaseOrder",
         href: "/purchase-order",
         icon: ShoppingCart,
+        activePaths: ["/consignment"],
         actions: ["add", "edit", "view"]
       },
       {

@@ -72,6 +72,7 @@ export const SUBPAGES = [
   ["/add-purchase-order", "/purchase-order", "add"],
   ["/edit-purchase-order", "/purchase-order", "edit"],
   ["/purchase-order/detail", "/purchase-order", "view"],
+  ["/consignment", "/purchase-order", "view"],
   ["/add-goods-request", "/goods-request", "add"],
   ["/edit-goods-request", "/goods-request", "edit"],
   ["/goods-request/detail", "/goods-request", "view"],
