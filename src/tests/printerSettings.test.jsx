@@ -129,3 +129,33 @@ test("panel: pilih USB, sambungkan, lalu tes cetak", async () => {
   fireEvent.click(test);
   await waitFor(() => expect(printer.text()).toContain("TES PRINTER"));
 });
+
+const useDevice = (userAgent, maxTouchPoints) => {
+  Object.defineProperty(navigator, "userAgent", { value: userAgent, configurable: true });
+  Object.defineProperty(navigator, "maxTouchPoints", { value: maxTouchPoints, configurable: true });
+};
+
+describe("petunjuk sesuai perangkat", () => {
+  beforeEach(() => {
+    Reflect.deleteProperty(navigator, "usb");
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "userAgent");
+    Reflect.deleteProperty(navigator, "maxTouchPoints");
+  });
+
+  test("iPad: hanya dialog print, tidak disuruh pindah ke Chrome", () => {
+    useDevice("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/18.0 Safari/605.1.15", 5);
+    render(<PrinterSettings />);
+    expect(screen.getAllByRole("radio")).toHaveLength(1);
+    expect(screen.getByText("printer.hintApple")).toBeTruthy();
+    expect(screen.queryByText("printer.hintBrowser")).toBeNull();
+  });
+
+  test("Safari di Mac: disarankan Chrome atau Edge", () => {
+    useDevice("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/18.0 Safari/605.1.15", 0);
+    render(<PrinterSettings />);
+    expect(screen.getByText("printer.hintBrowser")).toBeTruthy();
+    expect(screen.queryByText("printer.hintApple")).toBeNull();
+  });
+});
