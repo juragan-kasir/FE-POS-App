@@ -23,7 +23,7 @@ import { toast } from "sonner";
 import { getExpenseById, markExpensePaid, markExpenseUnpaid } from "@/services/expense";
 import { getEmployeeById } from "@/services/employee";
 import { parseSalary } from "@/lib/utils";
-import { todayDateOnly } from "@/utils/dateOnly";
+import { parseDateOnly, todayDateOnly } from "@/utils/dateOnly";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -60,16 +60,19 @@ const getStatusLabel = (t) => ({
   rejected: t("page.expense.detail.statusRejected")
 });
 
-const fmtDate = (date) =>
+const DATE_PARTS = { year: "numeric", month: "long", day: "numeric" };
+
+const fmtDateTime = (date) =>
   date
     ? new Date(date).toLocaleDateString(dateLocale(), {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
+        ...DATE_PARTS,
         hour: "2-digit",
         minute: "2-digit"
       })
     : "-";
+
+// Expense and payment dates are calendar days without a time.
+const fmtDay = (date) => parseDateOnly(date)?.toLocaleDateString(dateLocale(), DATE_PARTS) ?? "-";
 
 const fmtRp = (val) => {
   const n = parseSalary(val);
@@ -191,7 +194,7 @@ const DetailExpense = () => {
               : item?.description || t("page.expense.detail.fallbackTitle")
           }
           description={
-            item?.expenseNumber ? `${item.expenseNumber} — ${fmtDate(item?.date)}` : undefined
+            item?.expenseNumber ? `${item.expenseNumber} — ${fmtDay(item?.date)}` : undefined
           }
           backLink="/expense"
           dynamicInfo={false}>
@@ -313,7 +316,7 @@ const DetailExpense = () => {
                     </p>
                     <p className="text-sm font-medium flex items-center gap-1">
                       <Calendar size={14} className="text-muted-foreground" />
-                      {fmtDate(item.date)}
+                      {fmtDay(item.date)}
                     </p>
                   </div>
                 </div>
@@ -463,7 +466,7 @@ const DetailExpense = () => {
                         <div className="min-w-0">
                           <p className="text-sm font-bold text-foreground">{fmtRp(p.amount)}</p>
                           <p className="text-xs text-muted-foreground mt-0.5">
-                            {fmtDate(p.paymentDate)}
+                            {fmtDay(p.paymentDate)}
                           </p>
                           {p.note && (
                             <p className="text-xs text-muted-foreground mt-0.5 truncate">
@@ -501,13 +504,13 @@ const DetailExpense = () => {
                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
                       {t("page.expense.detail.created")}
                     </p>
-                    <p className="text-sm">{fmtDate(item.createdAt)}</p>
+                    <p className="text-sm">{fmtDateTime(item.createdAt)}</p>
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
                       {t("page.expense.detail.updated")}
                     </p>
-                    <p className="text-sm">{fmtDate(item.updatedAt)}</p>
+                    <p className="text-sm">{fmtDateTime(item.updatedAt)}</p>
                   </div>
                 </div>
               </div>
