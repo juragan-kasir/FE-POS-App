@@ -31,6 +31,8 @@ const PromoStoreSection = ({ storeScope }) => {
       </div>
       <div className="p-6">
         <StoreSelectCard
+          oneStore
+          defaultStoreId={storeScope.defaultStoreId}
           locations={locationsData?.data || []}
           selectedStores={storeScope.selectedStores}
           onChange={storeScope.handleStoreChange}

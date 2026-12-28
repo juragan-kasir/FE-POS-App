@@ -1,3 +1,4 @@
+import { useOptionalStore } from "@/contexts/StoreContext";
 import React, { useState, useMemo, useRef } from "react";
 import { useMutation, useQueryClient, useQuery } from "react-query";
 import { useNavigate } from "react-router-dom";
@@ -61,6 +62,7 @@ const AddBundle = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [cookie] = useCookies();
+  const activeStoreId = useOptionalStore()?.activeStoreId;
   const user = cookie?.user;
   const isSuperAdmin = user?.roleType === "super_admin";
 
@@ -345,6 +347,8 @@ const AddBundle = () => {
           />
           <div className="p-6">
             <StoreSelectCard
+              oneStore
+              defaultStoreId={activeStoreId}
               locations={locations}
               selectedStores={selectedStores}
               onChange={handleStoreChange}

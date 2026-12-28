@@ -510,6 +510,7 @@ const EditDiscount = () => {
                     <FormItem>
                       <FormControl>
                         <StoreSelectCard
+                          oneStore
                           locations={locations}
                           selectedStores={selectedStores}
                           onChange={(stores) => {

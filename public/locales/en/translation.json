@@ -260,6 +260,7 @@
   "page.member.list.totalMembers": "Total Registered Members",
   "page.member.list.growth": "Monthly Growth",
   "page.member.list.showing": "Showing {{count}} of {{total}} Members",
+  "page.member.add.title": "Add Member",
   "page.member.add.description": "Register new customer to loyalty program",
   "page.member.add.selectTier": "-- Select Tier --",
   "page.member.table.id": "Member ID",

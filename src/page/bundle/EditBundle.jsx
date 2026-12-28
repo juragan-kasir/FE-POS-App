@@ -414,6 +414,7 @@ const EditBundle = () => {
             />
             <div className="p-6">
               <StoreSelectCard
+                oneStore
                 locations={locations}
                 selectedStores={selectedStores}
                 onChange={handleStoreChange}

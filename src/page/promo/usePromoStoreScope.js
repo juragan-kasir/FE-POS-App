@@ -1,6 +1,11 @@
 import { useState } from "react";
 
-export const usePromoStoreScope = ({ isSuperAdmin, fallbackStore, onScopeChange }) => {
+export const usePromoStoreScope = ({
+  isSuperAdmin,
+  fallbackStore,
+  prefill = false,
+  onScopeChange
+}) => {
   const [selectedStores, setSelectedStores] = useState([]);
   const [allStores, setAllStores] = useState(false);
   const effectiveStore = allStores ? null : selectedStores[0] || fallbackStore || null;
@@ -31,6 +36,7 @@ export const usePromoStoreScope = ({ isSuperAdmin, fallbackStore, onScopeChange 
 
   return {
     selectedStores,
+    defaultStoreId: prefill ? fallbackStore : null,
     allStores,
     effectiveStore,
     isStoreReady,
