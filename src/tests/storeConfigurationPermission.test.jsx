@@ -70,6 +70,7 @@ const renderSidebar = () =>
 beforeEach(() => {
   mockGetAuthContext.mockReset();
   mockUser = { id: 1, userName: "ani", roleType: "admin", store: 1 };
+  localStorage.setItem("showAllMenus:1", "1"); // the entry is in the full menu
 });
 
 describe("useStoreManagePermission", () => {
