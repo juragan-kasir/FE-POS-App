@@ -22,6 +22,7 @@ export const usePromoEditor = ({ form, schema, isSuperAdmin, fallbackStore, camp
   const storeScope = usePromoStoreScope({
     isSuperAdmin,
     fallbackStore,
+    prefill: !campaignId,
     onScopeChange: clearApplicableIds
   });
   const schedule = usePromoSchedule(form);

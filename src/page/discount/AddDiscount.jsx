@@ -1,3 +1,4 @@
+import { useOptionalStore } from "@/contexts/StoreContext";
 import { safeGet } from "@/lib/safe-lookup";
 import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
@@ -70,6 +71,7 @@ const AddDiscount = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [cookie] = useCookies();
+  const activeStoreId = useOptionalStore()?.activeStoreId;
   const user = cookie?.user;
   const role = user?.roleType || "";
   const isSuperAdmin = role === "super_admin";
@@ -479,6 +481,8 @@ const AddDiscount = () => {
                     <FormItem>
                       <FormControl>
                         <StoreSelectCard
+                          oneStore
+                          defaultStoreId={activeStoreId}
                           locations={locations}
                           selectedStores={selectedStores}
                           onChange={(stores) => {

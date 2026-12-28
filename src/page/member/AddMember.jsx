@@ -156,7 +156,7 @@ const AddMember = () => {
           { label: t("breadcrumb.management") },
           { label: t("breadcrumb.add") }
         ]}
-        title={t("breadcrumb.add")}
+        title={t("page.member.add.title")}
         description={t("page.member.add.description")}
         backLink="/member-list"
         onBack={requestLeave}>

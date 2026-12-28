@@ -251,6 +251,7 @@
   "page.member.list.totalMembers": "Total Member Terdaftar",
   "page.member.list.growth": "+12% Bulan ini",
   "page.member.list.showing": "Menampilkan {{count}} dari {{total}} Member",
+  "page.member.add.title": "Tambah Member",
   "page.member.add.description": "Daftarkan pelanggan baru ke dalam program loyalitas",
   "page.member.add.selectTier": "-- Pilih Tier --",
   "page.member.table.id": "ID Member",

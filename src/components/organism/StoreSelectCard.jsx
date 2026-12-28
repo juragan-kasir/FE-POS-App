@@ -29,8 +29,14 @@ const StoreSelectCard = ({
   navigate,
   mandatory,
   locationsLoading,
-  single = false
+  single = false,
+  // The record holds one outlet or all of them: choosing another outlet
+  // replaces the choice, because a second one would never be saved.
+  oneStore = false,
+  // Add forms: the outlet open in the header, picked while nothing else is.
+  defaultStoreId = null
 }) => {
+  const pickOne = single || oneStore;
   // A super_admin with exactly one store has nothing to pick: an empty
   // choice becomes that store, while a record already set to "Semua Toko"
   // (global, also covers stores added later) keeps that meaning.
@@ -41,6 +47,17 @@ const StoreSelectCard = ({
       onChange([singleStoreId]);
     }
   }, [singleStoreId, allStores, selectedStores.length, onChange]);
+
+  const defaultStore =
+    isSuperAdmin && !locationsLoading && locations.length > 1 && defaultStoreId
+      ? locations.find((l) => String(l.id) === String(defaultStoreId))
+      : null;
+  const prefilled = React.useRef(false);
+  React.useEffect(() => {
+    if (!defaultStore || prefilled.current) return;
+    prefilled.current = true;
+    if (!allStores && selectedStores.length === 0) onChange([defaultStore.id]);
+  }, [defaultStore, allStores, selectedStores.length, onChange]);
 
   if (singleStore) {
     return (
@@ -104,7 +121,7 @@ const StoreSelectCard = ({
           </p>
           <p className="text-xs text-muted-foreground">{description}</p>
         </div>
-        {locations.length > 0 && !allStores && !single && (
+        {locations.length > 0 && !allStores && !pickOne && (
           <span className="text-xs text-muted-foreground shrink-0">
             {t("page.product.add.storeSection.selected", { count: selectedStores.length })}
           </span>
@@ -174,7 +191,7 @@ const StoreSelectCard = ({
             </div>
           ) : (
             <div className="space-y-2">
-              {locations.length > 1 && !single && (
+              {locations.length > 1 && !pickOne && (
                 <button
                   type="button"
                   onClick={handleSelectAll}
@@ -200,7 +217,7 @@ const StoreSelectCard = ({
                       aria-pressed={isChecked}
                       onClick={() =>
                         onChange(
-                          single
+                          pickOne
                             ? [loc.id]
                             : isChecked
                               ? selectedStores.filter((id) => id !== loc.id)
@@ -246,7 +263,9 @@ StoreSelectCard.propTypes = {
   mandatory: PropTypes.bool,
   locationsLoading: PropTypes.bool,
   // One record belongs to one store: picking a store replaces the other.
-  single: PropTypes.bool
+  single: PropTypes.bool,
+  oneStore: PropTypes.bool,
+  defaultStoreId: PropTypes.oneOfType([PropTypes.string, PropTypes.number])
 };
 
 export default StoreSelectCard;
