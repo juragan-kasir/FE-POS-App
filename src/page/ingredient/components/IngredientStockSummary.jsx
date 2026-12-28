@@ -36,10 +36,7 @@ const IngredientStockSummary = ({
   const { t } = useTranslation();
   const [startDate, setStartDate] = useState(todayDateOnly());
   const [endDate, setEndDate] = useState(todayDateOnly());
-  const isFiltered =
-    (isSuperAdmin && storeFilter !== "all") ||
-    startDate !== todayDateOnly() ||
-    endDate !== todayDateOnly();
+  const isFiltered = startDate !== todayDateOnly() || endDate !== todayDateOnly();
 
   // With one store the summary uses it directly: the store filter is hidden
   // then (nothing to choose), so asking to pick one would be a dead end.

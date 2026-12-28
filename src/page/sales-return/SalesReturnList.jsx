@@ -93,7 +93,7 @@ const SalesReturnList = () => {
 
   const locationParam = storeFilter !== "all" ? storeFilter : undefined;
 
-  const isFiltered = search !== "" || storeFilter !== "all" || statusFilter !== "all";
+  const isFiltered = search !== "" || statusFilter !== "all";
 
   const resetFilters = () => {
     setSearch("");

@@ -93,11 +93,7 @@ const MemberList = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   const isFiltered =
-    search !== "" ||
-    storeFilter !== "all" ||
-    statusFilter !== null ||
-    tierFilter !== null ||
-    sortBy !== "terbaru";
+    search !== "" || statusFilter !== null || tierFilter !== null || sortBy !== "terbaru";
 
   const resetFilters = () => {
     setSearch("");
@@ -443,7 +439,7 @@ const MemberList = () => {
               <div>
                 <div
                   data-tour="member-search"
-                  className="bg-card rounded-xl border border-border p-5">
+                  className="bg-card rounded-xl border border-border p-5 empty:hidden">
                   {tiersLoading ? (
                     <div className="space-y-3">
                       <div className="flex items-center gap-2">

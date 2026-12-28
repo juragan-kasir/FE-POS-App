@@ -1,3 +1,4 @@
+import { announceFormErrors } from "@/utils/announceFormErrors";
 import { safeGet } from "@/lib/safe-lookup";
 import React, { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -288,8 +289,7 @@ const AddGoodsRequest = () => {
     handleSubmit,
     watch,
     getValues,
-    setValue,
-    trigger
+    setValue
   } = form;
 
   const {
@@ -593,11 +593,7 @@ const AddGoodsRequest = () => {
               type="button"
               className="w-full sm:w-auto justify-center"
               disabled={isSubmitting}
-              onClick={async () => {
-                const ok = await trigger();
-                if (!ok) return;
-                setConfirmModal(true);
-              }}>
+              onClick={handleSubmit(() => setConfirmModal(true), announceFormErrors)}>
               <Save size={16} className="mr-1" />{" "}
               {isSubmitting
                 ? t("page.goodsRequest.add.form.saving")

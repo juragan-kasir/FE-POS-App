@@ -77,7 +77,7 @@ const IngredientList = () => {
   const [view, setView] = useState("list");
   const pageSize = 10;
 
-  const isFiltered = storeFilter !== "all" || search !== "" || statusFilter !== "all";
+  const isFiltered = search !== "" || statusFilter !== "all";
 
   const resetFilters = () => {
     setGlobalStoreFilter("all");

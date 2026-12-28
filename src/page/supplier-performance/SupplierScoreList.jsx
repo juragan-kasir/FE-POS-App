@@ -126,8 +126,7 @@ const SupplierScoreList = () => {
   });
   const [storeFilter, setGlobalStoreFilter] = useGlobalStoreFilter();
 
-  const isFiltered =
-    storeFilter !== "all" || search !== "" || periodFilter !== "all" || gradeFilter !== "all";
+  const isFiltered = search !== "" || periodFilter !== "all" || gradeFilter !== "all";
 
   const resetFilters = () => {
     setGlobalStoreFilter("all");

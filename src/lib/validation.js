@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 /**
  * Validate values against a zod schema and return deduplicated list of missing field labels.
  * @param {object} values - form values
@@ -80,3 +82,10 @@ export function getFieldErrors(values, schema, t) {
   });
   return errors;
 }
+
+/**
+ * Forms that render zod's own message (FormMessage) get the same short text,
+ * instead of "Expected date, received null". A schema's own message still wins.
+ */
+export const setFriendlyZodErrors = (t) =>
+  z.setErrorMap((issue, ctx) => ({ message: fieldMessage(issue, t) || ctx.defaultError }));

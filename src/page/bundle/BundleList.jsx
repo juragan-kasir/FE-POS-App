@@ -80,7 +80,7 @@ const BundleList = () => {
     return d;
   };
 
-  const isFiltered = search !== "" || statusFilter !== "all" || storeFilter !== "all";
+  const isFiltered = search !== "" || statusFilter !== "all";
 
   const resetFilters = () => {
     setSearch("");

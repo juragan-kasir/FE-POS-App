@@ -108,7 +108,8 @@ const EditBundle = () => {
   const saveSchema = z.object({
     name: z.string().min(1, "Nama Bundle harus diisi"),
     bundlePrice: z.coerce.number().min(1, "Harga Bundle harus diisi"),
-    store: z.string().min(1, "Toko harus dipilih")
+    // Outlet ids are numbers; "all" stands for every outlet.
+    store: z.union([z.string().min(1), z.number()])
   });
   const { errors: fieldErrors, showErrors } = useFieldErrors(
     { ...formData, store: allStores ? "all" : formData.store },

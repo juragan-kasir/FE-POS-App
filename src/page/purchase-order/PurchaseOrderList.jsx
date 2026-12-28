@@ -275,11 +275,7 @@ const PurchaseOrderList = () => {
   const locationParam = storeFilter !== "all" ? storeFilter : isSuperAdmin ? "" : user?.store || "";
 
   const isFiltered =
-    storeFilter !== "all" ||
-    statusFilter !== "all" ||
-    sourceFilter !== "all" ||
-    !!dateFilter ||
-    search !== "";
+    statusFilter !== "all" || sourceFilter !== "all" || !!dateFilter || search !== "";
 
   const resetFilters = () => {
     setGlobalStoreFilter("all");

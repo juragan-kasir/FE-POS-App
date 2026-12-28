@@ -46,7 +46,6 @@ jest.mock("@/queries/useLocations", () => ({ useLocations: () => ({ data: { data
 jest.mock("@/assets/logo-sidebar.png", () => "logo.png");
 jest.mock("@/components/layout/Header", () => () => null);
 jest.mock("@/components/layout/SignOutConfirm", () => () => null);
-jest.mock("@/components/organism/FloatingTourButton", () => () => null);
 jest.mock("@/components/ui/OfflineIndicator", () => ({ OfflineBanner: () => null }));
 
 import DashboardLayout from "@/components/layout/DashboardLayout";

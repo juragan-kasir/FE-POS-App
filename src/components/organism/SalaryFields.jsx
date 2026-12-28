@@ -78,8 +78,7 @@ const SalaryFields = ({ form }) => {
         render={({ field }) => (
           <FormItem>
             <FormLabel className={labelClass}>
-              {t(daily ? "page.employee.form.dailyWage" : "page.employee.form.monthlySalary")}{" "}
-              <span className="text-destructive">*</span>
+              {t(daily ? "page.employee.form.dailyWage" : "page.employee.form.monthlySalary")}
             </FormLabel>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">

@@ -1,3 +1,4 @@
+import { announceFormErrors } from "@/utils/announceFormErrors";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -95,15 +96,15 @@ const AddBusinessTrip = () => {
           })
         )
         .optional(),
-      destination: z.string().min(1, t("common.validation")),
+      destination: z.string().min(1, t("fieldError.required")),
       tripPurpose: z.string().optional(),
-      departureDate: z.date({ required_error: t("common.validation") }),
-      returnDate: z.date({ required_error: t("common.validation") }),
+      departureDate: z.date({ required_error: t("fieldError.required") }),
+      returnDate: z.date({ required_error: t("fieldError.required") }),
       notes: z.string().optional()
     })
     .refine((d) => !d.departureDate || !d.returnDate || d.returnDate >= d.departureDate, {
       path: ["returnDate"],
-      message: t("common.validation")
+      message: t("fieldError.required")
     });
 
   const form = useForm({
@@ -127,8 +128,7 @@ const AddBusinessTrip = () => {
     formState: { errors },
     handleSubmit,
     getValues,
-    watch,
-    trigger
+    watch
   } = form;
 
   const employeeFields = useFieldArray({ control, name: "employees" });
@@ -744,11 +744,7 @@ const AddBusinessTrip = () => {
               type="button"
               className="w-full sm:w-auto justify-center"
               disabled={isSubmitting}
-              onClick={async () => {
-                const ok = await trigger();
-                if (!ok) return;
-                setConfirmModal(true);
-              }}>
+              onClick={handleSubmit(() => setConfirmModal(true), announceFormErrors)}>
               <Save size={16} className="mr-1" /> {t("page.businessTrip.add.form.save")}
             </Button>
           </div>

@@ -20,26 +20,20 @@ import {
 } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { dateLocale } from "@/lib/locale";
 import { buttonVariants } from "./button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
 import { ScrollArea } from "./scroll-area";
 
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December"
-];
-
-const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+// Month and day names follow the UI language (2023-01-01 is a Sunday).
+const monthNames = () =>
+  Array.from({ length: 12 }, (_, m) =>
+    new Date(2023, m, 1).toLocaleDateString(dateLocale(), { month: "long" })
+  );
+const weekdayNames = () =>
+  Array.from({ length: 7 }, (_, d) =>
+    new Date(2023, 0, 1 + d).toLocaleDateString(dateLocale(), { weekday: "short" })
+  );
 
 function generateYears(fromYear, toYear) {
   const years = [];
@@ -167,6 +161,8 @@ function CalendarMonth({
     return isSameDay(day, selected.to);
   };
 
+  const MONTHS = monthNames();
+  const WEEKDAYS = weekdayNames();
   const captionLabel = `${MONTHS.at(currentMonthIdx)} ${currentYear}`;
 
   return (

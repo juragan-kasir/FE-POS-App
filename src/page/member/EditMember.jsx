@@ -30,8 +30,8 @@ const editSchema = z.object({
   name: z.string().min(1),
   phoneNumber: z.string().min(1).max(16, "Max 16 characters"),
   email: z.string().email().optional().or(z.literal("")),
-  birthDate: z.date().optional(),
-  gender: z.enum(["male", "female"]),
+  birthDate: z.date().nullish(),
+  gender: z.enum(["male", "female"]).or(z.literal("")),
   address: z.string().optional().default(""),
   tier: z.number().nullable().optional().default(null)
 });
@@ -92,9 +92,9 @@ const EditMember = () => {
       email: member.email || "",
       phoneNumber: member.phoneNumber || member.phone || "",
       birthDate: member.dateOfBirth ? new Date(member.dateOfBirth) : undefined,
-      gender: member.gender || "male",
+      gender: member.gender || "",
       address: member.address || "",
-      tier: member.tier || ""
+      tier: member.tier || null
     });
   }
 
@@ -132,7 +132,7 @@ const EditMember = () => {
       nameMember: form.name,
       phoneNumber: form.phoneNumber,
       email: form.email,
-      birthDate: form.birthDate ? format(form.birthDate, "yyyy-MM-dd") : "",
+      birthDate: form.birthDate ? format(form.birthDate, "yyyy-MM-dd") : null,
       gender: form.gender,
       address: form.address,
       tier: form.tier,
@@ -522,7 +522,7 @@ const EditMember = () => {
             nameMember: form.name,
             phoneNumber: form.phoneNumber,
             email: form.email,
-            birthDate: form.birthDate ? format(form.birthDate, "yyyy-MM-dd") : "",
+            birthDate: form.birthDate ? format(form.birthDate, "yyyy-MM-dd") : null,
             gender: form.gender,
             address: form.address,
             tier: form.tier,

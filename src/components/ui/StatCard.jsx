@@ -117,13 +117,13 @@ const StatCard = ({
   return (
     <div
       data-tour={dataTour}
-      className={`${s.card} p-6 rounded-xl flex justify-between items-start gap-4 group hover:shadow-md transition-shadow ${className}`}>
+      className={`${s.card} px-4 py-3 rounded-xl flex justify-between items-center gap-3 group hover:shadow-md transition-shadow ${className}`}>
       <div>
         <p className={`text-xs font-semibold ${s.label} uppercase tracking-wider`}>{label}</p>
         {isLoading ? (
           <Skeleton className="h-8 w-24 my-1.5" />
         ) : (
-          <h3 className={`text-3xl font-bold ${s.value}`}>{value}</h3>
+          <h3 className={`text-2xl font-bold ${s.value}`}>{value}</h3>
         )}
         {isLoading ? (
           <Skeleton className="h-3 w-32 mt-1" />
@@ -136,7 +136,7 @@ const StatCard = ({
         )}
       </div>
       <div
-        className={`w-14 h-14 rounded-2xl ${s.iconBg} flex items-center justify-center ${s.iconColor} group-hover:scale-110 transition-transform`}>
+        className={`w-10 h-10 shrink-0 rounded-xl ${s.iconBg} flex items-center justify-center ${s.iconColor} group-hover:scale-110 transition-transform`}>
         {isLoading ? (
           <Skeleton className="w-7 h-7 rounded-lg" />
         ) : (

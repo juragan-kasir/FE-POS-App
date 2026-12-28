@@ -130,8 +130,7 @@ const QueueList = () => {
   const [cancelTarget, setCancelTarget] = useState(null);
   const [storeFilter, setGlobalStoreFilter] = useGlobalStoreFilter();
 
-  const isFiltered =
-    storeFilter !== "all" || search !== "" || statusFilter !== "all" || priorityFilter !== "all";
+  const isFiltered = search !== "" || statusFilter !== "all" || priorityFilter !== "all";
 
   const resetFilters = () => {
     setGlobalStoreFilter("all");

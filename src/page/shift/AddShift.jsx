@@ -957,7 +957,7 @@ const AddShift = () => {
         onSecondary={() => navigate(`/detail-shift?id=${createdRecordId}`)}
         onOpenChange={setSuccessModal}
         title={t("page.shift.edit.modal.successTitle")}
-        description={t("page.shift.edit.modal.successDesc")}
+        description={t("page.shift.add.modal.successDesc")}
         confirmText={t("page.shift.edit.modal.successConfirm")}
         onConfirm={() => setTimeout(() => navigate("/shift-list"), 150)}
       />

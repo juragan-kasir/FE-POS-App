@@ -184,12 +184,12 @@ describe("Super Admin dashboard language", () => {
     );
     await findByText("Total Revenue");
     const text = container.textContent;
-    expect(text).toContain("Super Admin Dashboard");
+    expect(text).toContain("Dashboard");
     expect(text).toContain("This Month");
     expect(container.querySelector('[aria-label="Reload"]')).not.toBeNull();
     expect(text).toContain("All Stores");
     expect(text).toContain("12 orders · 30 items sold · 5 members");
     INDONESIAN.forEach((word) => expect(text).not.toContain(word));
-    expect(document.title).toBe("Super Admin Dashboard - POS");
+    expect(document.title).toBe("Dashboard - POS");
   });
 });

@@ -1,3 +1,4 @@
+import { announceFormErrors } from "@/utils/announceFormErrors";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -182,7 +183,6 @@ const AddGoodsReceipt = () => {
     control,
     formState: { errors },
     handleSubmit,
-    trigger,
     getValues,
     setValue,
     watch,
@@ -1409,11 +1409,7 @@ const AddGoodsReceipt = () => {
                 type="button"
                 className="w-full sm:w-auto justify-center"
                 disabled={isSubmitting}
-                onClick={async () => {
-                  const ok = await trigger();
-                  if (!ok) return;
-                  setConfirmModal(true);
-                }}>
+                onClick={handleSubmit(() => setConfirmModal(true), announceFormErrors)}>
                 <Save size={16} className="mr-1" />{" "}
                 {isSubmitting
                   ? t("page.goodsReceipt.add.form.saving")

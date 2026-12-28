@@ -70,7 +70,7 @@ const ShiftList = () => {
   const [storeFilter, setGlobalStoreFilter] = useGlobalStoreFilter();
   const [activeTab, setActiveTab] = useState("shifts");
 
-  const isFiltered = search !== "" || statusFilter !== "all" || storeFilter !== "all";
+  const isFiltered = search !== "" || statusFilter !== "all";
 
   const resetFilters = () => {
     setSearch("");

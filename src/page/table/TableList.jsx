@@ -100,7 +100,7 @@ const TableList = () => {
     { keepPreviousData: true }
   );
 
-  const isFiltered = search !== "" || storeFilter !== "all";
+  const isFiltered = search !== "";
 
   const resetFilters = () => {
     setSearch("");

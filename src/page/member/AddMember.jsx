@@ -32,8 +32,9 @@ const formSchema = z.object({
   name: z.string().min(1),
   email: z.string().email().optional().or(z.literal("")),
   phoneNumber: z.string().min(1).max(16, "Max 16 characters"),
-  birthDate: z.date(),
-  gender: z.enum(["male", "female"]),
+  // Name and phone make a member; the rest can wait.
+  birthDate: z.date().nullish(),
+  gender: z.enum(["male", "female"]).or(z.literal("")),
   address: z.string().optional().default(""),
   tier: z.number().nullable().optional().default(null),
   initialPoints: z.number().optional().default(0)
@@ -61,9 +62,9 @@ const AddMember = () => {
     email: "",
     phoneNumber: "",
     birthDate: undefined,
-    gender: "male",
+    gender: "",
     address: "",
-    tier: "",
+    tier: null,
     initialPoints: 0
   });
   const { errors: fieldErrors, showErrors } = useFieldErrors(form, formSchema);
@@ -127,7 +128,7 @@ const AddMember = () => {
       nameMember: form.name,
       phoneNumber: form.phoneNumber,
       email: form.email || undefined,
-      birthDate: form.birthDate ? format(form.birthDate, "yyyy-MM-dd") : "",
+      birthDate: form.birthDate ? format(form.birthDate, "yyyy-MM-dd") : null,
       gender: form.gender,
       address: form.address,
       tier: form.tier || null,
@@ -242,7 +243,7 @@ const AddMember = () => {
                     <label
                       htmlFor="add-member-date-of-birth"
                       className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      {t("page.member.add.dateOfBirth")} <span className="text-destructive">*</span>
+                      {t("page.member.add.dateOfBirth")}
                     </label>
                     <DatePicker
                       id="add-member-date-of-birth"

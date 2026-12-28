@@ -3,6 +3,7 @@ import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
+  X,
   Search,
   ChevronDown,
   ChevronRight,
@@ -106,7 +107,7 @@ const GuidePanel = ({ onClose }) => {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-[70] w-[420px] sm:w-[480px] md:w-[540px]">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[70] w-[420px] max-w-[calc(100vw-2rem)] sm:w-[480px] md:w-[540px]">
       <Card className="shadow-2xl border border-primary/20 overflow-hidden bg-background">
         {/* Header */}
         <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b">
@@ -114,6 +115,13 @@ const GuidePanel = ({ onClose }) => {
             <h2 className="font-semibold text-lg text-foreground">{t("guide.panel.title")}</h2>
             <p className="text-xs text-muted-foreground mt-0.5">{t("guide.panel.subtitle")}</p>
           </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("common.close")}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+            <X size={16} />
+          </button>
         </div>
 
         {/* Search */}

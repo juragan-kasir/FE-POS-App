@@ -1,6 +1,7 @@
 import React from "react";
 import { render, screen, act } from "@testing-library/react";
-import FaqChat, { FAQ_CHAT_OPEN } from "@/components/organism/FaqChat";
+import FaqChat from "@/components/organism/FaqChat";
+import { FAQ_CHAT_OPEN } from "@/constants/help";
 
 // The Support page's "Start chat" button had no handler. It now dispatches
 // FAQ_CHAT_OPEN, which opens the globally mounted FAQ chat panel.

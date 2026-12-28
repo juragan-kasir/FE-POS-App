@@ -363,7 +363,7 @@ const AddDiscount = () => {
             },
             { label: t("breadcrumb.add"), i18nKey: "breadcrumb.add" }
           ]}
-          title={t("breadcrumb.add")}
+          title={t("page.discount.add.title")}
           description={t("page.discount.add.description")}
           backLink="/discount-list">
           <UserGuide guideKey="add-discount" />
@@ -456,7 +456,7 @@ const AddDiscount = () => {
             },
             { label: t("breadcrumb.add"), i18nKey: "breadcrumb.add" }
           ]}
-          title={t("breadcrumb.add")}
+          title={t("page.discount.add.title")}
           description={t("page.discount.add.description")}
           backLink="/discount-list"
           onBack={requestLeave}>

@@ -64,7 +64,7 @@ const CashRegisterHistory = () => {
   const decimalInvalid = isMoneyInputInvalid(rawClosing);
   const closingBalance = decimalInvalid ? 0 : parseIDR(rawClosing || "0");
 
-  const isFiltered = search !== "" || storeFilter !== "all";
+  const isFiltered = search !== "";
 
   const resetFilters = () => {
     setSearch("");

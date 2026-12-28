@@ -56,7 +56,7 @@ test("empty rate shows the automatic amount: daily salary ÷ 8", () => {
 test.each(["AddEmployee", "EditEmployee"])("%s has the field and its form value", (page) => {
   const source = readFileSync(join("src/page/employee", `${page}.jsx`), "utf8");
   expect(source).toContain("<SalaryFields");
-  expect(source).toContain("overtimeRate: z.string()");
+  expect(source).toContain("employeeSchema(t");
 });
 
 test("the shared salary fields include the overtime rate", () => {

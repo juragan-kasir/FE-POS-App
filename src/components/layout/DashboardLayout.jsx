@@ -16,7 +16,6 @@ import Header from "./Header";
 import CommandPalette from "./CommandPalette";
 import { PageTipsProvider } from "@/contexts/PageTipsContext";
 import { matchRouteTips } from "@/lib/page-tips";
-import FloatingTourButton from "@/components/organism/FloatingTourButton";
 import { OfflineBanner } from "@/components/ui/OfflineIndicator";
 import { useStore } from "@/contexts/StoreContext";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
@@ -419,9 +418,6 @@ const DashboardLayoutContent = () => {
 
       {/* Command Palette - above everything */}
       <CommandPalette open={isPaletteOpen} onClose={() => setIsPaletteOpen(false)} />
-
-      {/* Floating Tour Button - super_admin only */}
-      <FloatingTourButton />
 
       {/* Offline Indicator & Banner */}
       <OfflineBanner />
