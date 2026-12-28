@@ -13,6 +13,8 @@ import {
   DollarSign,
   FileText,
   QrCode,
+  LayoutGrid,
+  ListCollapse,
   X
 } from "lucide-react";
 import {
@@ -31,8 +33,15 @@ import {
   bypassesMenuPermissions,
   isAdminRole,
   isCashierRole,
+  isGlobalSuperAdmin,
   isSuperAdminRole
 } from "@/utils/role";
+import {
+  SETTINGS_CATEGORY,
+  pickShortMenu,
+  readShowAllMenus,
+  saveShowAllMenus
+} from "@/lib/short-menu";
 import { useUserSession } from "@/hooks/useUserSession";
 import { useStoreManagePermission } from "@/hooks/useStoreManagePermission";
 import { useTenantManagePermission } from "@/hooks/useTenantManagePermission";
@@ -254,9 +263,27 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
     return filterMenuByModules(posItems, modules);
   }, [isMenuControlled, posItems, directItems, user, modules]);
 
+  // Owners and outlet admins start with the short menu. Accounts whose menu the
+  // owner already picked, cashiers and platform accounts keep theirs.
+  const canShorten = isAdminRole(user) && !isMenuControlled && !isGlobalSuperAdmin(user);
+  const [showAll, setShowAll] = useState(() => readShowAllMenus(user?.id));
+  const isShort = canShorten && !showAll;
+  const shortItems = useMemo(
+    () => (isShort ? pickShortMenu([...directItems, ...visiblePosItems], categories) : []),
+    [isShort, directItems, visiblePosItems, categories]
+  );
+  const shownPosItems = isShort ? shortItems : visiblePosItems;
+  const shownCategories = isShort
+    ? categories.filter((cat) => cat.id === SETTINGS_CATEGORY)
+    : categories;
+  const toggleShowAll = () => {
+    saveShowAllMenus(user?.id, !showAll);
+    setShowAll(!showAll);
+  };
+
   // Exactly one entry is highlighted: the direct button of the page if there
   // is one, otherwise the category that holds its menu.
-  const directActive = [...directItems, ...visiblePosItems].some((item) => isItemActive(item));
+  const directActive = [...directItems, ...shownPosItems].some((item) => isItemActive(item));
   const activeCategoryId = directActive
     ? null
     : categories.find((cat) =>
@@ -270,7 +297,7 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
       <button
         type="button"
         aria-current={active ? "page" : undefined}
-        onClick={() => handleNavigate(item.href)}
+        onClick={item.onClick || (() => handleNavigate(item.href))}
         className={`nav-btn group relative flex w-full items-center gap-3 rounded-xl overflow-hidden
           h-10 px-3
           ${extraClass}
@@ -291,9 +318,9 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
       </button>
     );
 
-    if (isExpanded) return <div key={item.href}>{btn}</div>;
+    if (isExpanded) return <div key={item.href || item.i18nKey}>{btn}</div>;
     return (
-      <Tooltip key={item.href}>
+      <Tooltip key={item.href || item.i18nKey}>
         <TooltipTrigger asChild>{btn}</TooltipTrigger>
         <TooltipContent side="right" sideOffset={12} className="font-medium">
           {t(item.i18nKey) || item.title}
@@ -368,6 +395,7 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
 
             {/* Kasir - for non-cashier roles */}
             {!isCashierRole(user) &&
+              !isShort &&
               directItems
                 .filter((item) => item.href === "/home")
                 .map((item) => renderNavButton(item, Calculator))}
@@ -381,7 +409,7 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
               })}
 
             {/* Divider before POS */}
-            {visiblePosItems.length > 0 && (
+            {shownPosItems.length > 0 && (
               <div className="overflow-hidden my-2 mx-auto">
                 <div
                   className={`border-t border-border/40 transition-[width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
@@ -391,10 +419,10 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
             )}
 
             {/* POS & Penjualan - direct buttons for admin/super_admin */}
-            {visiblePosItems.map((item) => renderNavButton(item, item.icon))}
+            {shownPosItems.map((item) => renderNavButton(item, item.icon))}
 
             {/* Divider before categories */}
-            {categories.length > 0 && (
+            {shownCategories.length > 0 && (
               <div className="overflow-hidden my-2 mx-auto">
                 <div
                   className={`border-t border-border/40 transition-[width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
@@ -404,7 +432,7 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
             )}
 
             {/* Category buttons - open modal */}
-            {categories.map((cat) => {
+            {shownCategories.map((cat) => {
               const active = cat.id === activeCategoryId;
               const btn = (
                 <button
@@ -439,6 +467,15 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
                 </Tooltip>
               );
             })}
+
+            {canShorten &&
+              renderNavButton(
+                {
+                  i18nKey: isShort ? "sidebar.short.showAll" : "sidebar.short.showShort",
+                  onClick: toggleShowAll
+                },
+                isShort ? LayoutGrid : ListCollapse
+              )}
           </>
         </nav>
 

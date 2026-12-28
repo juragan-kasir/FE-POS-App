@@ -155,6 +155,7 @@ describe("daftar modul", () => {
 
 describe("layar owner", () => {
   test("menu modul yang mati hilang dari sidebar, yang lain tetap", async () => {
+    localStorage.setItem("showAllMenus:1", "1"); // bukan Menu ringkas
     mockGetAuthContext.mockResolvedValue(context(without("fnb.kds")));
     renderAt("/product-list");
     expect(await screen.findByText("isi halaman")).toBeInTheDocument();
