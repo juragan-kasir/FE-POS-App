@@ -91,8 +91,7 @@ const ExpenseList = () => {
     isActiveFilter !== "active" ||
     categoryFilter !== "all" ||
     startDate ||
-    endDate ||
-    storeFilter !== "all";
+    endDate;
 
   const resetFilters = () => {
     setSearch("");

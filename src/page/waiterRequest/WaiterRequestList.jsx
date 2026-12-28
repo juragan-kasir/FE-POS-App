@@ -137,7 +137,7 @@ const WaiterRequestList = () => {
     retry: 1
   });
 
-  const isFiltered = storeFilter !== "all" || statusFilter !== "all";
+  const isFiltered = statusFilter !== "pending";
 
   const resetFilters = () => {
     setGlobalStoreFilter("all");

@@ -70,7 +70,7 @@ const GoodsReceiptList = () => {
   const [cancelTarget, setCancelTarget] = useState(null);
   const [exportLoading, setExportLoading] = useState(false);
 
-  const isFiltered = storeFilter !== "all" || statusFilter !== "all" || search !== "";
+  const isFiltered = statusFilter !== "all" || search !== "";
 
   const resetFilters = () => {
     setGlobalStoreFilter("all");

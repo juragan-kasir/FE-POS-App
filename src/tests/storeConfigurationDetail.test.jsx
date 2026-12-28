@@ -65,9 +65,7 @@ jest.mock("@/contexts/StoreContext", () => ({
   useStore: () => ({ activeStoreId: null, activeStoreName: "", setActiveStore: jest.fn() })
 }));
 
-import StoreConfigurationDetail, {
-  TOUR_BUTTON_CLEARANCE
-} from "@/page/store-configuration/StoreConfigurationDetail";
+import StoreConfigurationDetail from "@/page/store-configuration/StoreConfigurationDetail";
 
 const STORE = {
   id: "loc-001",
@@ -378,12 +376,6 @@ describe("action bar clearance (floating tour button)", () => {
     expect(bar).not.toBeNull();
     expect(bar).toContainElement(saveButton());
     expect(bar).toContainElement(cancel);
-    const classes = bar.className.split(" ");
-    // Bottom clearance below `sm` (stacked buttons rise above the button),
-    // right clearance from `sm` (right-aligned buttons stop left of it).
-    for (const token of TOUR_BUTTON_CLEARANCE.split(" ")) expect(classes).toContain(token);
-    expect(TOUR_BUTTON_CLEARANCE).toMatch(/(^| )pb-\[/);
-    expect(TOUR_BUTTON_CLEARANCE).toMatch(/(^| )sm:pr-/);
   });
 });
 

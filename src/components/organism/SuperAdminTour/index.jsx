@@ -2,9 +2,10 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCookies } from "react-cookie";
 import { useTranslation } from "react-i18next";
-import { X, ChevronLeft, ChevronRight, ChevronDown, BookOpen, Route, Map } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, ChevronDown, Map } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { GUIDE_OPEN } from "@/constants/help";
 import { useTourStore } from "@/state/tour";
 import { superAdminSteps } from "./steps";
 import GuidePanel from "./GuidePanel";
@@ -100,19 +101,10 @@ const SuperAdminTour = () => {
   const role = user?.roleType;
   const isSuperAdmin = role === "super_admin";
 
-  const [showMenu, setShowMenu] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
 
-  const {
-    isActive,
-    currentStep,
-    isMinimized,
-    startTour,
-    nextStep,
-    prevStep,
-    endTour,
-    toggleMinimized
-  } = useTourStore();
+  const { isActive, currentStep, isMinimized, nextStep, prevStep, endTour, toggleMinimized } =
+    useTourStore();
 
   const step = superAdminSteps.at(currentStep);
   const totalSteps = superAdminSteps.length;
@@ -140,42 +132,17 @@ const SuperAdminTour = () => {
     }
   };
 
-  const handleStart = () => {
-    setShowMenu(false);
-    startTour();
-    const firstStepData = superAdminSteps[0];
-    if (firstStepData?.page) {
-      navigate(firstStepData.page);
-    }
-  };
-
   const handleFinish = () => {
     endTour();
     navigate("/dashboard-super-admin");
   };
 
-  const handleFabClick = () => {
-    if (isActive) {
-      toggleMinimized();
-    } else if (showGuide) {
-      setShowGuide(false);
-    } else {
-      setShowMenu((prev) => !prev);
-    }
-  };
-
-  const handleOpenGuide = () => {
-    setShowMenu(false);
-    setShowGuide(true);
-  };
-
-  const handleCloseGuide = () => {
-    setShowGuide(false);
-  };
-
-  const handleFabBlur = () => {
-    setTimeout(() => setShowMenu(false), 200);
-  };
+  // The header's help menu opens the guide with this event.
+  useEffect(() => {
+    const open = () => setShowGuide(true);
+    window.addEventListener(GUIDE_OPEN, open);
+    return () => window.removeEventListener(GUIDE_OPEN, open);
+  }, []);
 
   if (!isSuperAdmin) return null;
 
@@ -190,55 +157,21 @@ const SuperAdminTour = () => {
         />
       )}
 
-      {/* Floating help button */}
-      {(!isActive || isMinimized) && (
-        <div
-          data-fab={isActive ? "tour" : "help"}
-          className="fixed bottom-24 right-8 z-[20] flex flex-col items-end gap-2">
-          {/* FAB menu popover */}
-          {showMenu && (
-            <div className="mb-2 bg-background border rounded-xl shadow-xl overflow-hidden min-w-[200px]">
-              <button
-                type="button"
-                onClick={handleStart}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-accent transition-colors text-left">
-                <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                  <Route size={16} />
-                </div>
-                <div>
-                  <p className="font-medium text-foreground">{t("guide.menu.tour")}</p>
-                  <p className="text-xs text-muted-foreground">{t("guide.menu.tourDesc")}</p>
-                </div>
-              </button>
-              <div className="border-t" />
-              <button
-                type="button"
-                onClick={handleOpenGuide}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-accent transition-colors text-left">
-                <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                  <BookOpen size={16} />
-                </div>
-                <div>
-                  <p className="font-medium text-foreground">{t("guide.menu.guide")}</p>
-                  <p className="text-xs text-muted-foreground">{t("guide.menu.guideDesc")}</p>
-                </div>
-              </button>
-            </div>
-          )}
-          {/* FAB button */}
-          <button
-            type="button"
-            onClick={handleFabClick}
-            onBlur={handleFabBlur}
-            className="p-3 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 active:scale-95 transition-all"
-            title={t("translation:guide.dashboard.fabTitle")}>
-            <Map size={22} />
-          </button>
-        </div>
+      {/* A minimized tour keeps its button: that is how it is resumed. */}
+      {isActive && isMinimized && (
+        <button
+          type="button"
+          data-fab="tour"
+          onClick={toggleMinimized}
+          className="fixed bottom-6 right-6 z-[20] p-3 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 active:scale-95 transition-all"
+          title={t("guide.menu.tour")}
+          aria-label={t("guide.menu.tour")}>
+          <Map size={22} />
+        </button>
       )}
 
       {/* Guide Panel */}
-      {showGuide && <GuidePanel onClose={handleCloseGuide} />}
+      {showGuide && <GuidePanel onClose={() => setShowGuide(false)} />}
 
       {/* Tour panel */}
       {isActive && !isMinimized && step && (

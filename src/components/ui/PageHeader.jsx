@@ -47,7 +47,11 @@ const PageHeader = ({
   const resolveHref = (href) => (href === "/dashboard-super-admin" ? getDashboardHref(user) : href);
 
   const fullName = user?.fullName || user?.userName || "";
-  const roleName = user?.roleName || user?.roleType || "";
+  // The seeded role is called "Super Admin"; to the person it is "Pemilik".
+  const roleName =
+    user?.roleType === "super_admin"
+      ? t("page.role.type.superAdmin")
+      : user?.roleName || user?.roleType || "";
   const positionName = user?.positionName || "";
   const storeName = store?.activeStoreName || user?.storeName || "";
 

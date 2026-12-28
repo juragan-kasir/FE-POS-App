@@ -74,7 +74,7 @@ const StockOpnameList = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [selectedItems, setSelectedItems] = useState([]);
 
-  const isFiltered = search !== "" || storeFilter !== "all" || statusFilter !== "all";
+  const isFiltered = search !== "" || statusFilter !== "all";
 
   const resetFilters = () => {
     setSearch("");

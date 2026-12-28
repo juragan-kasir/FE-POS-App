@@ -87,7 +87,7 @@ const SupplierList = () => {
     { keepPreviousData: true }
   );
 
-  const isFiltered = search !== "" || storeFilter !== "all" || statusFilter !== "all";
+  const isFiltered = search !== "" || statusFilter !== "all";
 
   const resetFilters = () => {
     setSearch("");

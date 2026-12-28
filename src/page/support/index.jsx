@@ -15,7 +15,7 @@ import {
   AlertTriangle
 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
-import { FAQ_CHAT_OPEN } from "@/components/organism/FaqChat";
+import { FAQ_CHAT_OPEN } from "@/constants/help";
 import { Button } from "@/components/ui/button";
 
 const faqItems = [

@@ -73,11 +73,7 @@ const ProductList = () => {
   const [statusFilter, setStatusFilter] = useState("all");
 
   const isFiltered =
-    storeFilter !== "all" ||
-    statusFilter !== "all" ||
-    search !== "" ||
-    categoryFilter !== "" ||
-    sortFilter !== "";
+    statusFilter !== "all" || search !== "" || categoryFilter !== "" || sortFilter !== "";
 
   const resetFilters = () => {
     setGlobalStoreFilter("all");

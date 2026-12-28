@@ -29,10 +29,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { addMonths } from "date-fns";
 import { formatDateOnly, parseDateOnly } from "@/utils/dateOnly";
-import { toast } from "sonner";
 import { editEmployee, getEmployeeById } from "@/services/employee";
 import { getShiftDropdown } from "@/services/shift";
 import { getAllPosition } from "@/services/position";
@@ -69,6 +67,7 @@ import {
 import PageHeader from "@/components/ui/PageHeader";
 import MissingFieldsModal from "@/components/organism/MissingFieldsModal";
 import SalaryFields, { salaryPayload, salaryTypeOf } from "@/components/organism/SalaryFields";
+import { employeeSchema } from "./employeeForm";
 import { getMissingFields } from "@/lib/validation";
 import { useLocations } from "@/queries/useLocations";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
@@ -120,35 +119,9 @@ const EditEmployee = () => {
   const [modalMessage, setModalMessage] = useState("");
 
   const formSchema = useMemo(() => {
-    return z.object({
-      fullName: z.string().min(2, t("page.employee.edit.validation.fullNameMin")),
-      userName: z.string().min(1, t("page.employee.edit.validation.userNameRequired")),
-      email: z.string().email(t("page.employee.edit.validation.emailInvalid")),
-      password: z.string().optional().or(z.literal("")),
-      phoneNumber: z
-        .string()
-        .regex(/^\d+$/, t("page.employee.edit.validation.phoneOnlyNumbers"))
-        .min(8, t("page.employee.edit.validation.phoneMinDigits"))
-        .max(16, t("page.employee.edit.validation.phoneMaxDigits")),
-      placeOfBirth: z.string().min(2, t("page.employee.edit.validation.placeOfBirthMin")),
-      address: z.string().min(5, t("page.employee.edit.validation.addressMin")),
-      gender: z.string().min(1, t("page.employee.edit.validation.genderRequired")),
-      dateOfBirth: z.string().min(1, t("page.employee.edit.validation.dateOfBirthRequired")),
-      employeeId: z.string().min(1, t("page.employee.edit.validation.employeeIdRequired")),
-      departmentId: z.string().optional().or(z.literal("")),
-      position: z.string().optional().or(z.literal("")),
-      store: z.string().optional().or(z.literal("")),
-      employmentType: z.string().optional().or(z.literal("")),
-      contractDuration: z.string().optional().or(z.literal("")),
-      endDate: z.string().optional().or(z.literal("")),
-      shift: z.string().optional().or(z.literal("")),
-      startDate: z.string().optional().or(z.literal("")),
-      isActive: z.boolean().default(true),
-      roleId: z.string().optional().or(z.literal("")),
-      accessMenu: z.string().optional().or(z.literal("")),
-      salaryType: z.enum(["daily", "monthly"]).default("monthly"),
-      salaryAmount: z.coerce.number().min(1, t("page.employee.edit.validation.salaryRequired")),
-      overtimeRate: z.string().optional().or(z.literal(""))
+    return employeeSchema(t, {
+      passwordRequired: false,
+      messages: "page.employee.edit.validation"
     });
   }, []);
 
@@ -192,15 +165,7 @@ const EditEmployee = () => {
     {
       value: "profile",
       title: t("page.employee.edit.personalInfo"),
-      mandatory: [
-        "fullName",
-        "email",
-        "phoneNumber",
-        "gender",
-        "placeOfBirth",
-        "dateOfBirth",
-        "address"
-      ],
+      mandatory: ["fullName"],
       group: [
         "fullName",
         "email",
@@ -212,22 +177,22 @@ const EditEmployee = () => {
       ]
     },
     {
+      value: "account",
+      title: t("page.employee.edit.accountAccess"),
+      mandatory: ["userName"],
+      group: ["userName"]
+    },
+    {
       value: "employment",
       title: t("page.employee.edit.jobInfo"),
-      mandatory: ["employeeId"],
+      mandatory: [],
       group: ["employeeId"]
     },
     {
       value: "salary",
       title: t("page.employee.edit.payroll"),
-      mandatory: ["salaryAmount"],
+      mandatory: [],
       group: ["salaryAmount"]
-    },
-    {
-      value: "account",
-      title: t("page.employee.edit.accountAccess"),
-      mandatory: ["userName"],
-      group: ["userName"]
     },
     {
       value: "documents",
@@ -587,11 +552,6 @@ const EditEmployee = () => {
   };
 
   const onSubmit = (values, saveAsDraft = false) => {
-    if (!saveAsDraft && documents.length === 0 && existingDocuments.length === 0) {
-      toast.error(t("common.error"), { description: t("page.employee.edit.documentRequired") });
-      setIsSubmitting(false);
-      return;
-    }
     setIsSubmitting(true);
     const payload = {
       ...values,
@@ -722,23 +682,23 @@ const EditEmployee = () => {
                             className={`w-2 h-2 rounded-full ${employeeTabDot(employeeTabs[0])}`}
                           />
                         </TabsTrigger>
+                        <TabsTrigger value="account" className="gap-1.5">
+                          <Lock size={14} />
+                          {t("page.employee.edit.accountAccess")}
+                          <span
+                            className={`w-2 h-2 rounded-full ${employeeTabDot(employeeTabs[1])}`}
+                          />
+                        </TabsTrigger>
                         <TabsTrigger value="employment" className="gap-1.5">
                           <Briefcase size={14} />
                           {t("page.employee.edit.jobInfo")}
                           <span
-                            className={`w-2 h-2 rounded-full ${employeeTabDot(employeeTabs[1])}`}
+                            className={`w-2 h-2 rounded-full ${employeeTabDot(employeeTabs[2])}`}
                           />
                         </TabsTrigger>
                         <TabsTrigger value="salary" className="gap-1.5">
                           <DollarSign size={14} />
                           {t("page.employee.edit.payroll")}
-                          <span
-                            className={`w-2 h-2 rounded-full ${employeeTabDot(employeeTabs[2])}`}
-                          />
-                        </TabsTrigger>
-                        <TabsTrigger value="account" className="gap-1.5">
-                          <Lock size={14} />
-                          {t("page.employee.edit.accountAccess")}
                           <span
                             className={`w-2 h-2 rounded-full ${employeeTabDot(employeeTabs[3])}`}
                           />
@@ -837,8 +797,7 @@ const EditEmployee = () => {
                                 render={({ field }) => (
                                   <FormItem>
                                     <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                      {t("page.employee.form.email")}{" "}
-                                      <span className="text-destructive">*</span>
+                                      {t("page.employee.form.email")}
                                     </FormLabel>
                                     <Input
                                       {...field}
@@ -859,8 +818,7 @@ const EditEmployee = () => {
                                 render={({ field }) => (
                                   <FormItem>
                                     <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                      {t("page.employee.form.phone")}{" "}
-                                      <span className="text-destructive">*</span>
+                                      {t("page.employee.form.phone")}
                                     </FormLabel>
                                     <Input
                                       {...field}
@@ -885,8 +843,7 @@ const EditEmployee = () => {
                                 render={({ field }) => (
                                   <FormItem>
                                     <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                      {t("page.employee.form.gender")}{" "}
-                                      <span className="text-destructive">*</span>
+                                      {t("page.employee.form.gender")}
                                     </FormLabel>
                                     <Select onValueChange={field.onChange} value={field.value}>
                                       <SelectTrigger>
@@ -915,8 +872,7 @@ const EditEmployee = () => {
                                 render={({ field }) => (
                                   <FormItem>
                                     <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                      {t("page.employee.form.placeOfBirth")}{" "}
-                                      <span className="text-destructive">*</span>
+                                      {t("page.employee.form.placeOfBirth")}
                                     </FormLabel>
                                     <Input
                                       {...field}
@@ -933,8 +889,7 @@ const EditEmployee = () => {
                                 render={({ field }) => (
                                   <FormItem>
                                     <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                      {t("page.employee.form.dateOfBirth")}{" "}
-                                      <span className="text-destructive">*</span>
+                                      {t("page.employee.form.dateOfBirth")}
                                     </FormLabel>
                                     <DatePicker
                                       date={parseDateOnly(field.value)}
@@ -951,8 +906,7 @@ const EditEmployee = () => {
                               render={({ field }) => (
                                 <FormItem>
                                   <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                    {t("page.employee.form.address")}{" "}
-                                    <span className="text-destructive">*</span>
+                                    {t("page.employee.form.address")}
                                   </FormLabel>
                                   <Textarea
                                     {...field}
@@ -987,8 +941,7 @@ const EditEmployee = () => {
                             render={({ field }) => (
                               <FormItem>
                                 <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                  {t("page.employee.form.employeeId")}{" "}
-                                  <span className="text-destructive">*</span>
+                                  {t("page.employee.form.employeeId")}
                                 </FormLabel>
                                 <Input
                                   {...field}

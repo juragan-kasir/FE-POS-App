@@ -56,17 +56,6 @@ import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
 
 const LIST_PATH = "/store-configuration";
 
-// The dashboard's FloatingTourButton (fixed bottom-6 right-6 z-30; about
-// 220px wide and 80px tall including its offset and hover scale) floats over
-// this sticky action bar. Keep the actions out of that corner without
-// touching the shell: below `sm` the stacked full-width buttons sit above it
-// (bottom clearance), from `sm` the right-aligned buttons stop left of it
-// (right clearance) at the bar's normal height.
-export const TOUR_BUTTON_CLEARANCE = [
-  "pb-[calc(env(safe-area-inset-bottom)+5.5rem)]",
-  "sm:pb-[calc(env(safe-area-inset-bottom)+0.75rem)]",
-  "sm:pr-60"
-].join(" ");
 // Rejection raised by the W3 wrapper before any request for an id that
 // cannot address a store (loc-000, "all", "abc", ...).
 const INVALID_ID_MESSAGE = "Invalid store configuration id";
@@ -564,8 +553,7 @@ const StoreConfigurationEditor = ({ routeId }) => {
             />
           </Section>
 
-          <div
-            className={`sticky bottom-0 z-10 -mx-4 border-t border-border bg-background/95 px-4 pt-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:mx-0 md:rounded-xl md:border md:shadow-sm ${TOUR_BUTTON_CLEARANCE}`}>
+          <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-background/95 px-4 pt-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:mx-0 md:rounded-xl md:border md:shadow-sm pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
               <Button
                 type="button"

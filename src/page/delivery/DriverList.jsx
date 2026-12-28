@@ -133,7 +133,7 @@ const DriverList = () => {
     { retry: 1, keepPreviousData: true }
   );
 
-  const isFiltered = search !== "" || statusFilter !== "all" || storeFilter !== "all";
+  const isFiltered = search !== "" || statusFilter !== "all";
 
   const resetFilters = () => {
     setSearch("");

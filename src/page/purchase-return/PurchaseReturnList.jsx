@@ -67,8 +67,7 @@ const PurchaseReturnList = () => {
   const locationParam = storeFilter !== "all" ? storeFilter : undefined;
   const dateParam = dateFilter ? format(dateFilter, "yyyy-MM-dd") : undefined;
 
-  const isFiltered =
-    storeFilter !== "all" || statusFilter !== "all" || !!dateFilter || search !== "";
+  const isFiltered = statusFilter !== "all" || !!dateFilter || search !== "";
 
   const resetFilters = () => {
     setGlobalStoreFilter("all");

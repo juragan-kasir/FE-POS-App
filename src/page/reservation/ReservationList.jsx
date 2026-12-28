@@ -78,7 +78,7 @@ const ReservationList = () => {
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [storeFilter, setGlobalStoreFilter] = useGlobalStoreFilter();
 
-  const isFiltered = storeFilter !== "all" || statusFilter !== "all" || !!dateFilter;
+  const isFiltered = statusFilter !== "all" || !!dateFilter;
 
   const resetFilters = () => {
     setGlobalStoreFilter("all");

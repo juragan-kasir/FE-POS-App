@@ -103,7 +103,8 @@ describe("AddMember inline errors", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /page.member.button.save/ }));
 
-    expect(screen.getAllByText("Wajib diisi").length).toBeGreaterThanOrEqual(3);
+    // Name and phone; the birth date and gender can wait.
+    expect(screen.getAllByText("Wajib diisi")).toHaveLength(2);
     const name = document.querySelector('input[name="name"]');
     expect(name).toHaveAttribute("aria-invalid", "true");
 

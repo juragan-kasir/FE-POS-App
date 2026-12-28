@@ -30,8 +30,7 @@ const AuditLogList = () => {
   const [page, setPage] = useState(1);
   const [pageSize] = useState(20);
 
-  const isFiltered =
-    storeFilter !== "all" || search !== "" || actionFilter !== "" || entityFilter !== "";
+  const isFiltered = search !== "" || actionFilter !== "" || entityFilter !== "";
 
   const resetFilters = () => {
     setGlobalStoreFilter("all");

@@ -135,12 +135,13 @@ const AdvancedReporting = () => {
             ))}
           </SelectContent>
         </Select>
-        {isSuperAdmin && (
-          <Select value={store} onValueChange={setStore}>
+        {isSuperAdmin && locations.length > 1 && (
+          <Select value={store || "all"} onValueChange={setStore}>
             <SelectTrigger className="w-[180px]">
               <SelectValue placeholder={t("page.advancedReporting.store.placeholder")} />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="all">{t("header.allStore")}</SelectItem>
               {locations.map((loc) => (
                 <SelectItem key={loc.id} value={String(loc.id)}>
                   {loc.name}

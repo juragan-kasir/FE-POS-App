@@ -407,16 +407,12 @@
     flex: 1 1 auto;
   }
 }
-/* Floating buttons never cover the save row or the fields: the help ones are
-   also in the page header, the chat moves above the row. */
-body:has(.form-actions) [data-fab="help"] {
-  display: none;
-}
-body:has(.form-actions) [data-fab]:not([data-fab="help"]) {
+/* The minimized tour never covers the save row. */
+body:has(.form-actions) [data-fab] {
   bottom: 6rem;
 }
 /* The save row is already the end of the page: the extra room under other
-   pages would lift it, at the end of the scroll, right under the chat button. */
+   pages would lift it, at the end of the scroll. */
 main:has(.form-actions) {
   padding-bottom: 1rem;
 }

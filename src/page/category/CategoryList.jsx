@@ -104,7 +104,7 @@ const CategoryList = () => {
   const [isDownloadingData, setIsDownloadingData] = useState(false);
   const [storeFilter, setGlobalStoreFilter] = useGlobalStoreFilter();
 
-  const isFiltered = storeFilter !== "all" || search !== "" || statusFilter !== "";
+  const isFiltered = search !== "" || statusFilter !== "";
 
   const resetFilters = () => {
     setGlobalStoreFilter("all");

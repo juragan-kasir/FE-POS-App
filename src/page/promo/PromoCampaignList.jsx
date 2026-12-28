@@ -167,8 +167,7 @@ const PromoCampaignList = () => {
   const [statusTarget, setStatusTarget] = useState(null);
   const [storeFilter, setGlobalStoreFilter] = useGlobalStoreFilter();
 
-  const isFiltered =
-    storeFilter !== "all" || search !== "" || statusFilter !== "all" || typeFilter !== "all";
+  const isFiltered = search !== "" || statusFilter !== "all" || typeFilter !== "all";
 
   const resetFilters = () => {
     setGlobalStoreFilter("all");

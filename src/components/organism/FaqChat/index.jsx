@@ -1,12 +1,13 @@
 import { safeGet } from "@/lib/safe-lookup";
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { MessageCircle, X, Send, ChevronDown, Sparkles, Bot } from "lucide-react";
+import { X, Send, ChevronDown, Sparkles, Bot } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { searchFaq, askAi } from "@/services/faq";
 import i18next from "i18next";
+import { FAQ_CHAT_OPEN } from "@/constants/help";
 import { useTranslation } from "react-i18next";
 
 // ponytail: backdrop sederhana, upgrade ke <Dialog /> kalo butuh aksesibilitas lebih
@@ -41,8 +42,6 @@ const GREETINGS = {
   }
 };
 
-export const FAQ_CHAT_OPEN = "faq-chat:open";
-
 function FaqChat() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -52,7 +51,7 @@ function FaqChat() {
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef(null);
 
-  // Other screens (e.g. the Support page's "Start chat") open the chat with
+  // The header's help menu and the Support page open the chat with
   // window.dispatchEvent(new Event(FAQ_CHAT_OPEN)).
   useEffect(() => {
     const openChat = () => setOpen(true);
@@ -145,18 +144,6 @@ function FaqChat() {
 
   return (
     <>
-      {/* FAB — hide saat panel terbuka biar gak tumpuk */}
-      {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          data-fab
-          className="fixed bottom-6 right-6 z-40 flex items-center justify-center w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all"
-          title={t("component.faqChat.ui.askTheFaq")}>
-          <MessageCircle size={24} />
-        </button>
-      )}
-
       {/* Backdrop — tutup panel kalo klik luar, cegah scroll tembus */}
       {open && (
         <div
@@ -169,7 +156,7 @@ function FaqChat() {
 
       {/* Chat Panel */}
       {open && (
-        <div className="fixed bottom-6 right-6 z-50 w-[380px] sm:w-[420px] h-[550px]">
+        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[380px] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] sm:w-[420px] h-[550px]">
           <Card className="shadow-2xl border border-primary/20 bg-background flex flex-col h-full">
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b bg-primary/5 shrink-0">

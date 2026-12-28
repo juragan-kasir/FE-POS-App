@@ -18,7 +18,6 @@ import {
   User,
   LogOut,
   ChevronRight,
-  LifeBuoy,
   Globe,
   Monitor,
   X
@@ -28,7 +27,7 @@ import { useSocket } from "@/services/socket";
 import { useQueryClient } from "react-query";
 import { axiosInstance } from "@/services";
 import { getUnreadCount } from "@/services/notification";
-import { useTourStore } from "@/state/tour";
+import HelpMenu, { useHelpItems } from "./HelpMenu";
 import { useThemeStore } from "@/state/theme";
 import { useThemeEffect } from "@/hooks/useThemeEffect";
 import {
@@ -231,13 +230,13 @@ export const UserDropdown = () => {
   const { t } = useTranslation();
   const { translation, updateTranslation } = translationSelect();
   const { theme, toggleTheme: toggleThemeStore } = useThemeStore();
-  const { startTour } = useTourStore();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const ref = useRef(null);
   const [cookie] = useCookies();
   const [logoutModal, setLogoutModal] = useState(false);
+  const helpItems = useHelpItems(cookie?.user?.roleType);
 
   const user = cookie?.user;
   const userName = user?.userName || user?.name || "Admin";
@@ -417,16 +416,19 @@ export const UserDropdown = () => {
                 })}
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  startTour();
-                }}
-                className={menuItemClass}>
-                <LifeBuoy size={16} className="text-muted-foreground" />
-                {t("guide.dashboard.startTour")}
-              </button>
+              {helpItems.map(({ key, icon: Icon, label, run }) => (
+                <button
+                  type="button"
+                  key={key}
+                  onClick={() => {
+                    setMobileOpen(false);
+                    run();
+                  }}
+                  className={menuItemClass}>
+                  <Icon size={16} className="text-muted-foreground" />
+                  {label}
+                </button>
+              ))}
 
               <div className="border-t border-border mt-1 pt-1">
                 <button
@@ -584,8 +586,6 @@ const Header = ({
   const { t } = useTranslation();
   const { translation, updateTranslation } = translationSelect();
   const navigate = useNavigate();
-
-  const { startTour } = useTourStore();
   const { theme, toggleTheme: toggleThemeStore, bindUser } = useThemeStore();
   useThemeEffect();
   const location = useLocation();
@@ -675,16 +675,8 @@ const Header = ({
             ))}
           </div>
 
-          {/* Tur — desktop saja; di mobile pindah ke modal profil */}
-          <button
-            type="button"
-            data-tour="header-tour"
-            aria-label={t("guide.dashboard.startTour")}
-            onClick={() => startTour()}
-            className="hidden md:inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
-            title={t("guide.dashboard.startTour")}>
-            <LifeBuoy size={16} />
-          </button>
+          {/* Bantuan — desktop saja; di mobile pindah ke modal profil */}
+          <HelpMenu role={cookie?.user?.roleType} />
 
           <NotificationBell />
           {extraActions}

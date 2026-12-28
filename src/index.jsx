@@ -13,6 +13,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { I18nextProvider } from "react-i18next";
 import { CookiesProvider } from "react-cookie";
 import i18n from "./i18n";
+import { setFriendlyZodErrors } from "@/lib/validation";
 import { SocketProvider } from "@/services/socket";
 import { StoreProvider } from "@/contexts/StoreContext";
 import { shouldRetryQuery } from "@/lib/query-retry";
@@ -29,6 +30,8 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   });
 }
+
+setFriendlyZodErrors((...args) => i18n.t(...args));
 
 const queryClient = new QueryClient({
   mutationCache: new MutationCache({

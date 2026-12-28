@@ -146,8 +146,7 @@ const DeliveryOrderList = () => {
     { retry: 1, keepPreviousData: true }
   );
 
-  const isFiltered =
-    search !== "" || statusFilter !== "all" || sourceFilter !== "all" || storeFilter !== "all";
+  const isFiltered = search !== "" || statusFilter !== "all" || sourceFilter !== "all";
 
   const resetFilters = () => {
     setSearch("");

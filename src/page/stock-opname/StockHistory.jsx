@@ -84,8 +84,7 @@ const StockHistory = () => {
     ingredientFilter !== "" ||
     referenceFilter !== "" ||
     !!startDate ||
-    !!endDate ||
-    storeFilter !== "all";
+    !!endDate;
 
   const resetFilters = () => {
     setProductFilter("");

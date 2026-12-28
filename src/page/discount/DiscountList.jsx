@@ -108,7 +108,7 @@ const DiscountList = () => {
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [storeFilter, setGlobalStoreFilter] = useGlobalStoreFilter();
 
-  const isFiltered = search !== "" || statusFilter !== "all" || storeFilter !== "all";
+  const isFiltered = search !== "" || statusFilter !== "all";
 
   const resetFilters = () => {
     setSearch("");

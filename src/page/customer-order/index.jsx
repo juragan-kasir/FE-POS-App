@@ -92,7 +92,7 @@ const CustomerOrderManagement = () => {
     return () => socket.off("new-order", handleNewOrder);
   }, [socket, queryClient, store, storeFilter, isSuperAdmin]);
 
-  const isFiltered = storeFilter !== "all" || search !== "";
+  const isFiltered = search !== "";
 
   const resetFilters = () => {
     setGlobalStoreFilter("all");

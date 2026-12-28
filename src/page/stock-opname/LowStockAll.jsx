@@ -50,7 +50,7 @@ const LowStockAll = () => {
   });
   const locations = locData?.data || [];
 
-  const isFiltered = search !== "" || storeFilter !== "all" || typeFilter !== "all";
+  const isFiltered = search !== "" || typeFilter !== "all";
 
   const resetFilters = () => {
     setSearch("");

@@ -83,7 +83,7 @@ const StockTransferList = () => {
   const [confirmAction, setConfirmAction] = useState(null);
   const effectiveStore = storeFilter !== "all" ? storeFilter : store;
 
-  const isFiltered = search !== "" || storeFilter !== "all" || statusFilter !== "all";
+  const isFiltered = search !== "" || statusFilter !== "all";
 
   const resetFilters = () => {
     setSearch("");
