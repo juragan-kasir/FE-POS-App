@@ -150,13 +150,11 @@ test("a next outlet has no preset answer and sends nothing when unanswered", asy
   expect(sentBody()).not.toHaveProperty("isPkp");
 });
 
-// The number shown for a new outlet is only a preview of the next id. Sent as
-// `store`, it made the server refuse the owner's next outlet as a store of
+// Naming a `store` made the server refuse the owner's next outlet as a store of
 // someone else, whenever no photo was attached.
 test("a new outlet is sent without naming a store of the caller", async () => {
   mockUser = { roleType: "super_admin", store: 1 };
   renderPage();
-  expect(await screen.findByDisplayValue("ST-099")).toBeInTheDocument();
   await saveDraft();
   await waitFor(() => expect(addLocation).toHaveBeenCalled());
   expect(sentBody()).not.toHaveProperty("store");

@@ -84,6 +84,7 @@ import { getMissingFields } from "@/lib/validation";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import TenantSelectField, { tenantErrorMessage } from "@/components/organism/TenantSelectField";
 import { qk } from "@/queries/keys";
+import { DEFAULT_OUTLET_COORDS, outletCoords } from "@/lib/outlet-coords";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { useFormExit } from "@/hooks/useLeaveGuard";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
@@ -264,11 +265,11 @@ const EditLocation = () => {
       address: z.string().min(1, "Alamat Lengkap harus diisi"),
       detailLocation: z.string().optional(),
       location: z.string().optional(),
-      city: z.string().min(1, "Kota/Kabupaten harus diisi"),
-      province: z.string().min(1, "Provinsi harus diisi"),
-      district: z.string().min(1, "Kecamatan harus diisi"),
-      village: z.string().min(1, "Kelurahan/Desa harus diisi"),
-      postalCode: z.string().min(1, "Kode Pos harus diisi"),
+      city: z.string().optional(),
+      province: z.string().optional(),
+      district: z.string().optional(),
+      village: z.string().optional(),
+      postalCode: z.string().optional(),
       isActive: z.boolean().default(false),
       category: z.string().optional(),
       managerName: z.string().optional(),
@@ -293,8 +294,7 @@ const EditLocation = () => {
     () =>
       z.object({
         ...baseFields,
-        storeId: z.string().min(1, "ID Toko harus diisi"),
-        email: z.string().min(1, "Email harus diisi").email("Format email tidak valid")
+        email: z.string().email("Format email tidak valid").or(z.literal(""))
       }),
     [baseFields]
   );
@@ -319,8 +319,8 @@ const EditLocation = () => {
       isActive: true,
       category: "Branch",
       managerName: "",
-      latitude: -6.2088,
-      longitude: 106.8456,
+      latitude: DEFAULT_OUTLET_COORDS.latitude,
+      longitude: DEFAULT_OUTLET_COORDS.longitude,
       openingHours: days.map((day) => ({
         day: day.id,
         open: "09:00",
@@ -342,14 +342,14 @@ const EditLocation = () => {
     {
       value: "informasi",
       title: t("page.location.form.tabInformasi"),
-      mandatory: ["name", "storeId", "phoneNumber", "email"],
-      group: ["name", "storeId", "phoneNumber", "email"]
+      mandatory: ["name", "phoneNumber", "address"],
+      group: ["name", "phoneNumber", "email", "address"]
     },
     {
       value: "alamat",
       title: t("page.location.form.tabAlamat"),
-      mandatory: ["address", "city", "province", "district", "village", "postalCode"],
-      group: ["address", "city", "province", "district", "village", "postalCode"]
+      mandatory: [],
+      group: []
     },
     {
       value: "pengaturan",
@@ -459,8 +459,8 @@ const EditLocation = () => {
       isActive: location.isActive ?? location.status === "active" ?? true,
       category: location.category || "Branch",
       managerName: location.managerName || "",
-      latitude: location.latitude ?? location.coordinates?.lat ?? -6.2088,
-      longitude: location.longitude ?? location.coordinates?.lng ?? 106.8456,
+      latitude: location.latitude ?? location.coordinates?.lat ?? DEFAULT_OUTLET_COORDS.latitude,
+      longitude: location.longitude ?? location.coordinates?.lng ?? DEFAULT_OUTLET_COORDS.longitude,
       openingHours:
         location.openingHours && location.openingHours.length > 0
           ? location.openingHours.map((oh) => ({
@@ -555,8 +555,7 @@ const EditLocation = () => {
       locationId: values.locationId,
       mainBranch: category === "Main Branch",
       category: category || null,
-      latitude: latitude != null ? String(latitude) : null,
-      longitude: longitude != null ? String(longitude) : null,
+      ...outletCoords(latitude, longitude),
       // HB-2 R1: `status` is authoritative; `isActive` is never sent (FormData
       // stringifies booleans). A status is sent only when saving as draft or
       // when the lifecycle control was touched; otherwise the edit is
@@ -574,7 +573,8 @@ const EditLocation = () => {
 
     const fd = normalizePayload(payload, {
       isFormData: true,
-      jsonFields: ["openingHours", "socialMedia"]
+      jsonFields: ["openingHours", "socialMedia"],
+      clearableFields: ["email", "detailLocation"]
     });
     if (imageFile) {
       fd.append("image", imageFile);
@@ -976,8 +976,7 @@ const EditLocation = () => {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                            {t("page.location.form.emailLabel")}{" "}
-                            <span className="text-destructive">*</span>{" "}
+                            {t("page.location.form.emailLabel")}
                           </FormLabel>
                           <div className="group relative">
                             <Mail
@@ -994,6 +993,58 @@ const EditLocation = () => {
                           </div>
                           <FormMessage />
                           <FormDescription>{t("common.emailHint")}</FormDescription>
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Address */}
+                    <FormField
+                      control={form.control}
+                      name="address"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                            {t("page.location.form.addressLabel")}{" "}
+                            <span className="text-destructive">*</span>{" "}
+                          </FormLabel>
+                          <div className="group relative">
+                            <MapPin
+                              size={16}
+                              className="absolute left-3 top-3 text-muted-foreground transition-colors group-focus-within:text-emerald-600"
+                            />
+                            <Textarea
+                              {...field}
+                              placeholder={t("page.location.form.addressPlaceholder")}
+                              className="pl-9 min-h-[80px]"
+                              maxLength={FIELD_LIMITS.ADDRESS}
+                            />
+                          </div>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Detail Location */}
+                    <FormField
+                      control={form.control}
+                      name="detailLocation"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                            {t("page.location.form.detailLocationLabel")}
+                          </FormLabel>
+                          <Textarea
+                            {...field}
+                            placeholder={t("page.location.form.detailPlaceholder")}
+                            className="min-h-[80px]"
+                            maxLength={FIELD_LIMITS.ADDRESS}
+                          />
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {t("page.location.form.detailLocationHint")}
+                          </p>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -1055,58 +1106,6 @@ const EditLocation = () => {
               </TabsContent>
 
               <TabsContent value="alamat" className="mt-0 space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Address */}
-                  <FormField
-                    control={form.control}
-                    name="address"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                          {t("page.location.form.addressLabel")}{" "}
-                          <span className="text-destructive">*</span>{" "}
-                        </FormLabel>
-                        <div className="group relative">
-                          <MapPin
-                            size={16}
-                            className="absolute left-3 top-3 text-muted-foreground transition-colors group-focus-within:text-emerald-600"
-                          />
-                          <Textarea
-                            {...field}
-                            placeholder={t("page.location.form.addressPlaceholder")}
-                            className="pl-9 min-h-[80px]"
-                            maxLength={FIELD_LIMITS.ADDRESS}
-                          />
-                        </div>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* Detail Location */}
-                  <FormField
-                    control={form.control}
-                    name="detailLocation"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                          {t("page.location.form.detailLocationLabel")}
-                        </FormLabel>
-                        <Textarea
-                          {...field}
-                          placeholder={t("page.location.form.detailPlaceholder")}
-                          className="min-h-[80px]"
-                          maxLength={FIELD_LIMITS.ADDRESS}
-                        />
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {t("page.location.form.detailLocationHint")}
-                        </p>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
                 {/* Province, City */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
@@ -1115,8 +1114,7 @@ const EditLocation = () => {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                          {t("page.location.form.provinceLabel")}{" "}
-                          <span className="text-destructive">*</span>
+                          {t("page.location.form.provinceLabel")}
                         </FormLabel>
                         <Combobox
                           options={provinces.map((p) => ({
@@ -1162,8 +1160,7 @@ const EditLocation = () => {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                          {t("page.location.form.cityLabel")}{" "}
-                          <span className="text-destructive">*</span>
+                          {t("page.location.form.cityLabel")}
                         </FormLabel>
                         <Combobox
                           options={cities.map((c) => ({
@@ -1212,8 +1209,7 @@ const EditLocation = () => {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                          {t("page.location.form.districtLabel")}{" "}
-                          <span className="text-destructive">*</span>
+                          {t("page.location.form.districtLabel")}
                         </FormLabel>
                         <Combobox
                           options={districts.map((d) => ({
@@ -1260,8 +1256,7 @@ const EditLocation = () => {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                          {t("page.location.form.villageLabel")}{" "}
-                          <span className="text-destructive">*</span>
+                          {t("page.location.form.villageLabel")}
                         </FormLabel>
                         <Combobox
                           options={villages.map((v) => ({
@@ -1299,8 +1294,7 @@ const EditLocation = () => {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                          {t("page.location.form.postalCodeLabel")}{" "}
-                          <span className="text-destructive">*</span>
+                          {t("page.location.form.postalCodeLabel")}
                         </FormLabel>
                         <Input
                           {...field}

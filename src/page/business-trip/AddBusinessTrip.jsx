@@ -36,8 +36,9 @@ import { useDomDirtyTracking } from "@/hooks/useDomDirtyTracking";
 import { useFormExit } from "@/hooks/useLeaveGuard";
 import { useUnsavedChangesGuard } from "@/contexts/UnsavedChangesContext";
 import LoadErrorBanner from "@/components/ui/LoadErrorBanner";
+import { useOptionalStore } from "@/contexts/StoreContext";
 import { useSingleStore } from "@/hooks/useSingleStore";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatDate } from "@/lib/format";
 
 const SectionHeader = ({ icon: Icon, title, desc, from, to }) => (
   <div className={`bg-gradient-to-r ${from} ${to} px-6 py-4`}>
@@ -66,7 +67,7 @@ const AddBusinessTrip = () => {
   const [cancelModal, setCancelModal] = useState(false);
   const [confirmModal, setConfirmModal] = useState(false);
   const [successModal, setSuccessModal] = useState(false);
-  const [pendingEmployeeId, setPendingEmployeeId] = useState("");
+  const [activeTab, setActiveTab] = useState("employees");
   const [storeChange, setStoreChange] = useState(null);
   const [deleteBudgetIndex, setDeleteBudgetIndex] = useState(null);
   const [deleteEmployeeIndex, setDeleteEmployeeIndex] = useState(null);
@@ -104,7 +105,7 @@ const AddBusinessTrip = () => {
     })
     .refine((d) => !d.departureDate || !d.returnDate || d.returnDate >= d.departureDate, {
       path: ["returnDate"],
-      message: t("fieldError.required")
+      message: t("page.businessTrip.add.form.returnBeforeDeparture")
     });
 
   const form = useForm({
@@ -118,7 +119,7 @@ const AddBusinessTrip = () => {
       destination: "",
       tripPurpose: "",
       departureDate: new Date(),
-      returnDate: null,
+      returnDate: new Date(),
       notes: ""
     }
   });
@@ -150,11 +151,13 @@ const AddBusinessTrip = () => {
   const departDate = watch("departureDate");
   const selectedStore = watch("store");
 
-  // One store: preselect it instead of asking for a choice with one answer.
+  // Start at the outlet chosen in the header, or the only one there is.
   const singleStore = useSingleStore();
+  const headerStoreId = useOptionalStore()?.activeStoreId;
+  const presetStore = headerStoreId || singleStore?.id;
   useEffect(() => {
-    if (singleStore && !selectedStore) form.setValue("store", String(singleStore.id));
-  }, [singleStore, selectedStore]);
+    if (presetStore && !selectedStore) form.setValue("store", String(presetStore));
+  }, [presetStore, selectedStore]);
   const budgetVal = watch("budget");
   const items = watch("budgetItems");
 
@@ -173,20 +176,12 @@ const AddBusinessTrip = () => {
   );
   const employees = employeesData?.data || [];
 
-  useEffect(() => {
-    if (!selectedStore) setPendingEmployeeId("");
-  }, [selectedStore]);
-
   const addedEmployeeIds = new Set(employeeFields.fields.map((f) => String(f.employeeId)));
   const availableEmployees = employees.filter((e) => !addedEmployeeIds.has(String(e.id)));
 
-  const addEmployee = () => {
-    const emp = employees.find((e) => String(e.id) === String(pendingEmployeeId));
+  const addEmployee = (id) => {
+    const emp = availableEmployees.find((e) => String(e.id) === String(id));
     if (!emp) return;
-    if (addedEmployeeIds.has(String(emp.id))) {
-      setPendingEmployeeId("");
-      return;
-    }
     employeeFields.append({
       employeeId: String(emp.id),
       employeeName: emp.fullName || emp.userName || "",
@@ -197,7 +192,7 @@ const AddBusinessTrip = () => {
         emp.positionName ||
         ""
     });
-    setPendingEmployeeId("");
+    form.clearErrors("employees");
   };
 
   const addBudgetItem = () => {
@@ -423,7 +418,7 @@ const AddBusinessTrip = () => {
             </div>
           </Card>
 
-          <Tabs defaultValue="employees">
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="employees" className="gap-1.5 flex-1">
                 <User size={14} />
@@ -469,8 +464,10 @@ const AddBusinessTrip = () => {
 
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                         <div className="flex-1 min-w-[220px]">
-                          <Select onValueChange={setPendingEmployeeId} value={pendingEmployeeId}>
-                            <SelectTrigger disabled={employeesLoading}>
+                          <Select onValueChange={addEmployee} value="">
+                            <SelectTrigger
+                              disabled={employeesLoading}
+                              aria-label={t("page.businessTrip.add.form.addEmployee")}>
                               <SelectValue
                                 placeholder={t("page.businessTrip.add.form.employeePlaceholder")}
                               />
@@ -490,15 +487,6 @@ const AddBusinessTrip = () => {
                             </SelectContent>
                           </Select>
                         </div>
-                        <Button
-                          type="button"
-                          variant="success"
-                          onClick={addEmployee}
-                          disabled={!pendingEmployeeId}
-                          className="gap-1.5 shrink-0">
-                          <Plus size={14} />
-                          {t("page.businessTrip.add.form.addEmployee")}
-                        </Button>
                       </div>
 
                       {employeeFields.fields.length > 0 && (
@@ -744,7 +732,13 @@ const AddBusinessTrip = () => {
               type="button"
               className="w-full sm:w-auto justify-center"
               disabled={isSubmitting}
-              onClick={handleSubmit(() => setConfirmModal(true), announceFormErrors)}>
+              onClick={handleSubmit(
+                () => setConfirmModal(true),
+                (formErrors) => {
+                  if (formErrors.employees) setActiveTab("employees");
+                  announceFormErrors(formErrors);
+                }
+              )}>
               <Save size={16} className="mr-1" /> {t("page.businessTrip.add.form.save")}
             </Button>
           </div>
@@ -758,8 +752,8 @@ const AddBusinessTrip = () => {
           type="confirm"
           open={cancelModal}
           onOpenChange={(o) => !o && setCancelModal(false)}
-          title={t("page.businessTrip.add.form.cancel")}
-          description={t("page.businessTrip.add.form.cancel")}
+          title={t("modal.cancelTitle")}
+          description={t("modal.cancelDescription")}
           confirmText={t("common.yes")}
           onConfirm={cancelAndLeave}
         />
@@ -777,7 +771,6 @@ const AddBusinessTrip = () => {
             if (storeChange) {
               form.setValue("store", storeChange);
               employeeFields.replace([]);
-              setPendingEmployeeId("");
             }
             setStoreChange(null);
           }}
@@ -825,7 +818,12 @@ const AddBusinessTrip = () => {
           open={confirmModal}
           onOpenChange={setConfirmModal}
           title={t("page.businessTrip.add.title")}
-          description={t("page.businessTrip.add.title")}
+          description={t("page.businessTrip.add.confirmDesc", {
+            count: employeeFields.fields.length,
+            destination: getValues("destination"),
+            from: formatDate(getValues("departureDate")),
+            to: formatDate(getValues("returnDate"))
+          })}
           confirmText={t("common.confirm")}
           onConfirm={() => {
             setConfirmModal(false);

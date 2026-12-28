@@ -64,7 +64,7 @@ import {
   SelectTrigger,
   SelectValue
 } from "@/components/ui/select";
-import { addLocation, editLocation, generateLocationId } from "@/services/location";
+import { addLocation, editLocation } from "@/services/location";
 import { sessionNavigation } from "@/services/session";
 import { adoptFirstOutlet } from "@/lib/first-outlet-session";
 import { getRoleDashboard } from "@/utils/role";
@@ -89,6 +89,7 @@ import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import TenantSelectField, { tenantErrorMessage } from "@/components/organism/TenantSelectField";
 import OwnBusinessSelectField from "@/components/organism/OwnBusinessSelectField";
 import { useTenantManagePermission } from "@/hooks/useTenantManagePermission";
+import { DEFAULT_OUTLET_COORDS, outletCoords } from "@/lib/outlet-coords";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { useFormExit } from "@/hooks/useLeaveGuard";
 import { createdId } from "@/utils/createdRecord";
@@ -163,7 +164,6 @@ const AddLocation = () => {
   const [draftModal, setDraftModal] = useState(false);
   const [previewImage, setPreviewImage] = useState(null);
   const [imageFile, setImageFile] = useState(null);
-  const [isIdGenerating, setIsIdGenerating] = useState(!isEdit);
   const fileInputRef = useRef(null);
   const [managerModalOpen, setManagerModalOpen] = useState(false);
   const [managerSearch, setManagerSearch] = useState("");
@@ -218,11 +218,11 @@ const AddLocation = () => {
       address: z.string().min(1, "Alamat Lengkap harus diisi"),
       detailLocation: z.string().optional(),
       location: z.string().optional(),
-      city: z.string().min(1, "Kota/Kabupaten harus diisi"),
-      province: z.string().min(1, "Provinsi harus diisi"),
-      district: z.string().min(1, "Kecamatan harus diisi"),
-      village: z.string().min(1, "Kelurahan/Desa harus diisi"),
-      postalCode: z.string().min(1, "Kode Pos harus diisi"),
+      city: z.string().optional(),
+      province: z.string().optional(),
+      district: z.string().optional(),
+      village: z.string().optional(),
+      postalCode: z.string().optional(),
       isActive: z.boolean().default(true),
       category: z.string().optional(),
       managerName: z.string().optional(),
@@ -247,8 +247,7 @@ const AddLocation = () => {
     () =>
       z.object({
         ...baseFields,
-        storeId: z.string().min(1, "ID Toko harus diisi"),
-        email: z.string().min(1, "Email harus diisi").email("Format email tidak valid")
+        email: z.string().email("Format email tidak valid").or(z.literal(""))
       }),
     [baseFields]
   );
@@ -292,23 +291,6 @@ const AddLocation = () => {
     }
   }, [provincesData]);
 
-  const generateIdCalled = useRef(false);
-
-  useEffect(() => {
-    if (isEdit || generateIdCalled.current) {
-      if (isEdit) setIsIdGenerating(false);
-      return;
-    }
-    generateIdCalled.current = true;
-    generateLocationId().then((res) => {
-      if (res?.data) {
-        form.setValue("locationId", res.data.locationId);
-        form.setValue("storeId", res.data.storeId);
-      }
-      setIsIdGenerating(false);
-    });
-  }, []);
-
   const form = useForm({
     resolver: zodResolver(draftSchema),
     mode: "onChange",
@@ -329,8 +311,8 @@ const AddLocation = () => {
       isActive: true,
       category: "Branch",
       managerName: "",
-      latitude: -6.2088,
-      longitude: 106.8456,
+      latitude: DEFAULT_OUTLET_COORDS.latitude,
+      longitude: DEFAULT_OUTLET_COORDS.longitude,
       openingHours: days.map((day) => ({
         day: day.id,
         open: "09:00",
@@ -352,14 +334,14 @@ const AddLocation = () => {
     {
       value: "informasi",
       title: t("page.location.form.tabInformasi"),
-      mandatory: ["name", "storeId", "phoneNumber", "email"],
-      group: ["name", "storeId", "phoneNumber", "email"]
+      mandatory: ["name", "phoneNumber", "address"],
+      group: ["name", "phoneNumber", "email", "address"]
     },
     {
       value: "alamat",
       title: t("page.location.form.tabAlamat"),
-      mandatory: ["address", "city", "province", "district", "village", "postalCode"],
-      group: ["address", "city", "province", "district", "village", "postalCode"]
+      mandatory: [],
+      group: []
     },
     {
       value: "pengaturan",
@@ -549,8 +531,7 @@ const AddLocation = () => {
       locationId: values.locationId,
       mainBranch: category === "Main Branch",
       category: category || null,
-      latitude: latitude != null ? String(latitude) : null,
-      longitude: longitude != null ? String(longitude) : null,
+      ...outletCoords(latitude, longitude),
       // HB-2 R1: `status` is authoritative; `isActive` is never sent (FormData
       // stringifies booleans). Creates always carry an explicit status; edits
       // carry one only when the lifecycle control was touched, otherwise the
@@ -704,286 +685,149 @@ const AddLocation = () => {
       <LoadErrorBanner />
 
       {/* Form Card */}
-      {isIdGenerating ? (
-        <div className="bg-card rounded-xl border border-border p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 space-y-6">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Skeleton className="h-3 w-24" />
-                    <Skeleton className="h-10 w-full" />
-                  </div>
-                  <div className="space-y-2">
-                    <Skeleton className="h-3 w-24" />
-                    <Skeleton className="h-10 w-full" />
-                  </div>
-                </div>
-              ))}
-              <div className="space-y-2">
-                <Skeleton className="h-3 w-32" />
-                <Skeleton className="h-[300px] w-full rounded-lg" />
+      <div className="bg-card rounded-xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-border overflow-hidden">
+        <Form {...form}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSubmit(form.getValues());
+            }}
+            className="p-6">
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <div className="overflow-x-auto -mx-1 px-1 mb-4">
+                <TabsList className="grid w-full grid-cols-4 min-w-[560px]">
+                  <TabsTrigger value="informasi" className="gap-1.5">
+                    <MapPin size={14} />
+                    {t("page.location.form.tabInformasi")}
+                    <span className={`w-2 h-2 rounded-full ${locationTabDot(locationTabs[0])}`} />
+                  </TabsTrigger>
+                  <TabsTrigger value="alamat" className="gap-1.5">
+                    <Home size={14} />
+                    {t("page.location.form.tabAlamat")}
+                    <span className={`w-2 h-2 rounded-full ${locationTabDot(locationTabs[1])}`} />
+                  </TabsTrigger>
+                  <TabsTrigger value="pengaturan" className="gap-1.5">
+                    <Settings size={14} />
+                    {t("page.location.form.tabPengaturan")}
+                    <span className={`w-2 h-2 rounded-full ${locationTabDot(locationTabs[2])}`} />
+                  </TabsTrigger>
+                  <TabsTrigger value="lainnya" className="gap-1.5">
+                    <MoreHorizontal size={14} />
+                    {t("page.location.form.tabLainnya")}
+                    <span className={`w-2 h-2 rounded-full ${locationTabDot(locationTabs[3])}`} />
+                  </TabsTrigger>
+                </TabsList>
               </div>
-            </div>
-            <div className="space-y-4">
-              <Skeleton className="h-20 w-full rounded-lg" />
-              <Skeleton className="h-48 w-full rounded-lg" />
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="bg-card rounded-xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-border overflow-hidden">
-          <Form {...form}>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                onSubmit(form.getValues());
-              }}
-              className="p-6">
-              <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <div className="overflow-x-auto -mx-1 px-1 mb-4">
-                  <TabsList className="grid w-full grid-cols-4 min-w-[560px]">
-                    <TabsTrigger value="informasi" className="gap-1.5">
-                      <MapPin size={14} />
-                      {t("page.location.form.tabInformasi")}
-                      <span className={`w-2 h-2 rounded-full ${locationTabDot(locationTabs[0])}`} />
-                    </TabsTrigger>
-                    <TabsTrigger value="alamat" className="gap-1.5">
-                      <Home size={14} />
-                      {t("page.location.form.tabAlamat")}
-                      <span className={`w-2 h-2 rounded-full ${locationTabDot(locationTabs[1])}`} />
-                    </TabsTrigger>
-                    <TabsTrigger value="pengaturan" className="gap-1.5">
-                      <Settings size={14} />
-                      {t("page.location.form.tabPengaturan")}
-                      <span className={`w-2 h-2 rounded-full ${locationTabDot(locationTabs[2])}`} />
-                    </TabsTrigger>
-                    <TabsTrigger value="lainnya" className="gap-1.5">
-                      <MoreHorizontal size={14} />
-                      {t("page.location.form.tabLainnya")}
-                      <span className={`w-2 h-2 rounded-full ${locationTabDot(locationTabs[3])}`} />
-                    </TabsTrigger>
-                  </TabsList>
-                </div>
 
-                <TabsContent value="informasi" className="mt-0 space-y-8">
-                  {/* Section: Informasi Toko */}
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2 pb-2 border-b border-border">
-                      <MapPin className="text-primary" size={20} />
-                      <h3 className="text-base font-semibold text-foreground">
-                        {t("page.location.form.informasiToko")}
-                      </h3>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                              {t("page.location.form.nameLabel")}{" "}
-                              <span className="text-destructive">*</span>{" "}
-                            </FormLabel>
-                            <Input
-                              {...field}
-                              placeholder={t("page.location.form.namePlaceholder")}
-                              className="h-12"
-                              maxLength={FIELD_LIMITS.BUSINESS_NAME}
-                            />
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="storeId"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                              {t("page.location.form.storeIdLabel")}{" "}
-                              <span className="text-destructive">*</span>{" "}
-                            </FormLabel>
-                            <Input
-                              {...field}
-                              placeholder={t("page.location.form.autoFromSystem")}
-                              disabled
-                              className="font-mono h-12 bg-muted/50"
-                            />
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    <TenantSelectField
-                      value={tenantId}
-                      optional={isEdit}
-                      error={tenantError}
-                      onChange={(next) => {
-                        setTenantId(next);
-                        setTenantError(null);
-                      }}
+              <TabsContent value="informasi" className="mt-0 space-y-8">
+                {/* Section: Informasi Toko */}
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 pb-2 border-b border-border">
+                    <MapPin className="text-primary" size={20} />
+                    <h3 className="text-base font-semibold text-foreground">
+                      {t("page.location.form.informasiToko")}
+                    </h3>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {t("page.location.form.onlyThreeHint")}
+                  </p>
+                  <div>
+                    <FormField
+                      control={form.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                            {t("page.location.form.nameLabel")}{" "}
+                            <span className="text-destructive">*</span>{" "}
+                          </FormLabel>
+                          <Input
+                            {...field}
+                            placeholder={t("page.location.form.namePlaceholder")}
+                            className="h-12"
+                            maxLength={FIELD_LIMITS.BUSINESS_NAME}
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
                     />
-                    {!isEdit && !canManageTenants && (
-                      <OwnBusinessSelectField value={tenantId} onChange={setTenantId} />
-                    )}
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="phoneNumber"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                              {t("page.location.form.phoneLabel")}{" "}
-                              <span className="text-destructive">*</span>{" "}
-                            </FormLabel>
-                            <div className="group relative">
-                              <Phone
-                                size={16}
-                                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-emerald-600"
-                              />
-                              <Input
-                                {...field}
-                                placeholder={t("page.location.form.phonePlaceholder")}
-                                className="pl-9"
-                                inputMode="numeric"
-                                maxLength={FIELD_LIMITS.PHONE}
-                                onChange={(e) => {
-                                  const value = e.target.value.replace(/\D/g, "").slice(0, 16);
-                                  field.onChange(value);
-                                }}
-                              />
-                            </div>
-                            <FormMessage />
-                            <FormDescription>{t("common.phoneHint")}</FormDescription>
-                          </FormItem>
-                        )}
-                      />
-
-                      {/* Email */}
-                      <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                              {t("page.location.form.emailLabel")}{" "}
-                              <span className="text-destructive">*</span>{" "}
-                            </FormLabel>
-                            <div className="group relative">
-                              <Mail
-                                size={16}
-                                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-emerald-600"
-                              />
-                              <Input
-                                {...field}
-                                placeholder={t("page.location.form.emailPlaceholder")}
-                                className="pl-9"
-                                type="email"
-                                maxLength={FIELD_LIMITS.EMAIL}
-                              />
-                            </div>
-                            <FormMessage />
-                            <FormDescription>{t("common.emailHint")}</FormDescription>
-                          </FormItem>
-                        )}
-                      />
-                    </div>
                   </div>
 
-                  {!isEdit && (
-                    <fieldset className="space-y-3" aria-describedby="outlet-pkp-hint">
-                      <legend className="text-base font-semibold text-foreground">
-                        {t("page.location.form.pkp")}
-                      </legend>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {[false, true].map((value) => (
-                          <label
-                            key={String(value)}
-                            className={`flex cursor-pointer items-center gap-3 rounded-lg border p-4 text-sm transition-colors ${
-                              isPkp === value
-                                ? "border-primary bg-primary/5"
-                                : "border-border hover:border-primary"
-                            }`}>
-                            <input
-                              type="radio"
-                              name="isPkp"
-                              className="accent-primary"
-                              checked={isPkp === value}
-                              onChange={() => setIsPkp(value)}
-                            />
-                            {t(value ? "page.location.form.pkpYes" : "page.location.form.pkpNo")}
-                          </label>
-                        ))}
-                      </div>
-                      <p id="outlet-pkp-hint" className="text-sm text-muted-foreground">
-                        {t(
-                          isPkp === null
-                            ? "page.location.form.pkpHintUnset"
-                            : "page.location.form.pkpHint"
-                        )}
-                      </p>
-                    </fieldset>
+                  <TenantSelectField
+                    value={tenantId}
+                    optional={isEdit}
+                    error={tenantError}
+                    onChange={(next) => {
+                      setTenantId(next);
+                      setTenantError(null);
+                    }}
+                  />
+                  {!isEdit && !canManageTenants && (
+                    <OwnBusinessSelectField value={tenantId} onChange={setTenantId} />
                   )}
 
-                  {/* Foto Toko Card */}
-                  <div className="bg-card rounded-xl border border-border p-5 space-y-4">
-                    <div className="flex items-center gap-2">
-                      <Building2 className="text-primary" size={20} />
-                      <h3 className="text-base font-semibold text-foreground">
-                        {t("page.location.form.storePhoto")}{" "}
-                        <span className="text-sm font-normal text-muted-foreground">
-                          {t("page.location.form.photoOptional")}
-                        </span>
-                      </h3>
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      {t("page.location.form.photoFormat")}
-                    </p>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageChange}
-                      className="hidden"
-                    />
-                    <div
-                      onClick={handleImageClick}
-                      className="relative rounded-lg border-2 border-dashed border-border hover:border-primary transition-all flex flex-col items-center justify-center bg-muted/30 overflow-hidden cursor-pointer group">
-                      {previewImage ? (
-                        <>
-                          <img
-                            src={previewImage}
-                            alt={t("page.product.form.preview")}
-                            className="w-full h-auto max-h-[500px] object-contain"
-                          />
-                          <button
-                            aria-label={t("common.delete")}
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              clearImage();
-                            }}
-                            className="absolute top-2 right-2 z-10 p-2 bg-background/90 rounded-full text-muted-foreground hover:text-foreground shadow-md">
-                            <X size={16} />
-                          </button>
-                        </>
-                      ) : (
-                        <div className="flex flex-col items-center text-muted-foreground group-hover:text-primary transition-colors p-8 min-h-[300px] justify-center">
-                          <CloudUpload size={64} className="mb-4" />
-                          <span className="text-base font-semibold text-center">
-                            {t("page.location.form.clickOrDragPhoto")}
-                          </span>
-                        </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="phoneNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                            {t("page.location.form.phoneLabel")}{" "}
+                            <span className="text-destructive">*</span>{" "}
+                          </FormLabel>
+                          <div className="group relative">
+                            <Phone
+                              size={16}
+                              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-emerald-600"
+                            />
+                            <Input
+                              {...field}
+                              placeholder={t("page.location.form.phonePlaceholder")}
+                              className="pl-9"
+                              inputMode="numeric"
+                              maxLength={FIELD_LIMITS.PHONE}
+                              onChange={(e) => {
+                                const value = e.target.value.replace(/\D/g, "").slice(0, 16);
+                                field.onChange(value);
+                              }}
+                            />
+                          </div>
+                          <FormMessage />
+                          <FormDescription>{t("common.phoneHint")}</FormDescription>
+                        </FormItem>
                       )}
-                    </div>
-                  </div>
-                </TabsContent>
+                    />
 
-                <TabsContent value="alamat" className="mt-0 space-y-8">
+                    {/* Email */}
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                            {t("page.location.form.emailLabel")}
+                          </FormLabel>
+                          <div className="group relative">
+                            <Mail
+                              size={16}
+                              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-emerald-600"
+                            />
+                            <Input
+                              {...field}
+                              placeholder={t("page.location.form.emailPlaceholder")}
+                              className="pl-9"
+                              type="email"
+                              maxLength={FIELD_LIMITS.EMAIL}
+                            />
+                          </div>
+                          <FormMessage />
+                          <FormDescription>{t("common.emailHint")}</FormDescription>
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Address */}
                     <FormField
@@ -1035,607 +879,689 @@ const AddLocation = () => {
                       )}
                     />
                   </div>
+                </div>
 
-                  {/* Province, City */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="province"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                            {t("page.location.form.provinceLabel")}{" "}
-                            <span className="text-destructive">*</span>
-                          </FormLabel>
-                          <Combobox
-                            options={provinces.map((p) => ({
-                              value: p.kode_prov,
-                              label: p.nama_provinsi
-                            }))}
-                            value={field.value || ""}
-                            onChange={async (val) => {
-                              field.onChange(val);
-                              form.setValue("city", "");
-                              form.setValue("district", "");
-                              form.setValue("village", "");
-                              form.setValue("postalCode", "");
-                              setCities([]);
-                              setDistricts([]);
-                              setVillages([]);
-
-                              if (val) {
-                                setCitiesLoading(true);
-                                try {
-                                  const citiesResponse = await getCities(val);
-                                  setCities(citiesResponse || []);
-                                } catch (error) {
-                                  console.error("Error fetching cities:", error);
-                                } finally {
-                                  setCitiesLoading(false);
-                                }
-                              }
-                            }}
-                            placeholder={t("page.location.form.selectProvince")}
+                {!isEdit && (
+                  <fieldset className="space-y-3" aria-describedby="outlet-pkp-hint">
+                    <legend className="text-base font-semibold text-foreground">
+                      {t("page.location.form.pkp")}
+                    </legend>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {[false, true].map((value) => (
+                        <label
+                          key={String(value)}
+                          className={`flex cursor-pointer items-center gap-3 rounded-lg border p-4 text-sm transition-colors ${
+                            isPkp === value
+                              ? "border-primary bg-primary/5"
+                              : "border-border hover:border-primary"
+                          }`}>
+                          <input
+                            type="radio"
+                            name="isPkp"
+                            className="accent-primary"
+                            checked={isPkp === value}
+                            onChange={() => setIsPkp(value)}
                           />
-                          <FormMessage />
-                        </FormItem>
+                          {t(value ? "page.location.form.pkpYes" : "page.location.form.pkpNo")}
+                        </label>
+                      ))}
+                    </div>
+                    <p id="outlet-pkp-hint" className="text-sm text-muted-foreground">
+                      {t(
+                        isPkp === null
+                          ? "page.location.form.pkpHintUnset"
+                          : "page.location.form.pkpHint"
                       )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="city"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                            {t("page.location.form.cityLabel")}{" "}
-                            <span className="text-destructive">*</span>
-                          </FormLabel>
-                          <Combobox
-                            options={cities.map((c) => ({
-                              value: c.kode_kab,
-                              label: c.nama_kabupaten
-                            }))}
-                            value={field.value || ""}
-                            onChange={async (val) => {
-                              field.onChange(val);
-                              form.setValue("district", "");
-                              form.setValue("village", "");
-                              form.setValue("postalCode", "");
-                              setDistricts([]);
-                              setVillages([]);
+                    </p>
+                  </fieldset>
+                )}
 
-                              if (val) {
-                                setDistrictsLoading(true);
-                                try {
-                                  const districtsResponse = await getDistricts(val);
-                                  setDistricts(districtsResponse || []);
-                                } catch (error) {
-                                  console.error("Error fetching districts:", error);
-                                } finally {
-                                  setDistrictsLoading(false);
-                                }
-                              }
-                            }}
-                            placeholder={t("page.location.form.selectCity")}
-                            disabled={!cities.length}
-                            loading={citiesLoading}
-                          />
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                {/* Foto Toko Card */}
+                <div className="bg-card rounded-xl border border-border p-5 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Building2 className="text-primary" size={20} />
+                    <h3 className="text-base font-semibold text-foreground">
+                      {t("page.location.form.storePhoto")}{" "}
+                      <span className="text-sm font-normal text-muted-foreground">
+                        {t("page.location.form.photoOptional")}
+                      </span>
+                    </h3>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="district"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                            {t("page.location.form.districtLabel")}{" "}
-                            <span className="text-destructive">*</span>
-                          </FormLabel>
-                          <Combobox
-                            options={districts.map((d) => ({
-                              value: d.kode_kec,
-                              label: d.nama_kecamatan
-                            }))}
-                            value={field.value || ""}
-                            onChange={async (val) => {
-                              field.onChange(val);
-                              form.setValue("village", "");
-                              form.setValue("postalCode", "");
-                              setVillages([]);
-
-                              if (val) {
-                                setVillagesLoading(true);
-                                try {
-                                  const villagesResponse = await getVillages(val);
-                                  setVillages(villagesResponse || []);
-                                } catch (error) {
-                                  console.error("Error fetching villages:", error);
-                                } finally {
-                                  setVillagesLoading(false);
-                                }
-                              } else {
-                                form.setValue("postalCode", "");
-                              }
-                            }}
-                            placeholder={t("page.location.form.selectDistrict")}
-                            disabled={!districts.length}
-                            loading={districtsLoading}
-                          />
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="village"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                            {t("page.location.form.villageLabel")}{" "}
-                            <span className="text-destructive">*</span>
-                          </FormLabel>
-                          <Combobox
-                            options={villages.map((v) => ({
-                              value: v.kode_desa,
-                              label: v.nama_desa
-                            }))}
-                            value={field.value || ""}
-                            onChange={async (val) => {
-                              field.onChange(val);
-                              form.setValue("postalCode", "");
-
-                              if (val) {
-                                try {
-                                  const postalData = await getPostalCode(val);
-                                  if (postalData && postalData.length > 0) {
-                                    form.setValue("postalCode", postalData[0].kode_pos);
-                                    handleAreaSelect();
-                                  }
-                                } catch (error) {
-                                  console.error("Error fetching postal code:", error);
-                                }
-                              }
-                            }}
-                            placeholder={t("page.location.form.selectVillage")}
-                            disabled={!villages.length}
-                            loading={villagesLoading}
-                          />
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="postalCode"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                            {t("page.location.form.postalCodeLabel")}{" "}
-                            <span className="text-destructive">*</span>
-                          </FormLabel>
-                          <Input
-                            {...field}
-                            placeholder={t("page.location.form.autoFill")}
-                            disabled
-                            className="bg-muted/50"
-                            maxLength={FIELD_LIMITS.POSTAL_CODE}
-                          />
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                  <p className="text-sm text-muted-foreground">
+                    {t("page.location.form.photoFormat")}
+                  </p>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
+                  <div
+                    onClick={handleImageClick}
+                    className="relative rounded-lg border-2 border-dashed border-border hover:border-primary transition-all flex flex-col items-center justify-center bg-muted/30 overflow-hidden cursor-pointer group">
+                    {previewImage ? (
+                      <>
+                        <img
+                          src={previewImage}
+                          alt={t("page.product.form.preview")}
+                          className="w-full h-auto max-h-[500px] object-contain"
+                        />
+                        <button
+                          aria-label={t("common.delete")}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            clearImage();
+                          }}
+                          className="absolute top-2 right-2 z-10 p-2 bg-background/90 rounded-full text-muted-foreground hover:text-foreground shadow-md">
+                          <X size={16} />
+                        </button>
+                      </>
+                    ) : (
+                      <div className="flex flex-col items-center text-muted-foreground group-hover:text-primary transition-colors p-8 min-h-[300px] justify-center">
+                        <CloudUpload size={64} className="mb-4" />
+                        <span className="text-base font-semibold text-center">
+                          {t("page.location.form.clickOrDragPhoto")}
+                        </span>
+                      </div>
+                    )}
                   </div>
+                </div>
+              </TabsContent>
 
-                  {/* Location Map Picker */}
+              <TabsContent value="alamat" className="mt-0 space-y-8">
+                {/* Province, City */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
-                    name="location"
+                    name="province"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                          {t("page.location.form.mapLabel")}
+                          {t("page.location.form.provinceLabel")}
                         </FormLabel>
-                        <LocationMapPicker
-                          lat={form.watch("latitude")}
-                          lng={form.watch("longitude")}
-                          onChange={async (lat, lng) => {
-                            form.setValue("latitude", lat);
-                            form.setValue("longitude", lng);
-                            setGeoLoading(true);
+                        <Combobox
+                          options={provinces.map((p) => ({
+                            value: p.kode_prov,
+                            label: p.nama_provinsi
+                          }))}
+                          value={field.value || ""}
+                          onChange={async (val) => {
+                            field.onChange(val);
+                            form.setValue("city", "");
+                            form.setValue("district", "");
+                            form.setValue("village", "");
+                            form.setValue("postalCode", "");
+                            setCities([]);
+                            setDistricts([]);
+                            setVillages([]);
+
+                            if (val) {
+                              setCitiesLoading(true);
+                              try {
+                                const citiesResponse = await getCities(val);
+                                setCities(citiesResponse || []);
+                              } catch (error) {
+                                console.error("Error fetching cities:", error);
+                              } finally {
+                                setCitiesLoading(false);
+                              }
+                            }
                           }}
-                          height="500px"
+                          placeholder={t("page.location.form.selectProvince")}
                         />
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                </TabsContent>
-
-                <TabsContent value="pengaturan" className="mt-0 space-y-8">
-                  {/* Category & Manager */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="category"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                            {t("page.location.form.categoryLabel")}
-                          </FormLabel>
-                          <Combobox
-                            value={field.value || ""}
-                            onChange={field.onChange}
-                            placeholder={t("page.location.form.categoryLabel")}
-                            searchPlaceholder={t("page.location.form.categoryLabel")}
-                            options={categoryOptions.map((opt) => ({
-                              value: opt.value,
-                              label: t(opt.labelKey)
-                            }))}
-                          />
-                          <FormDescription>{t("page.location.form.categoryHint")}</FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    {/* Manager Name */}
-                    <FormField
-                      control={form.control}
-                      name="managerName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                            {t("page.location.form.managerLabel")}
-                          </FormLabel>
-                          <div className="relative">
-                            <div
-                              className="group cursor-pointer"
-                              onClick={() => setManagerModalOpen(true)}>
-                              <User
-                                size={16}
-                                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none transition-colors group-focus-within:text-emerald-600"
-                              />
-                              <Input
-                                {...field}
-                                placeholder={t("page.location.form.clickSelectManager")}
-                                className="pl-9 pr-10 cursor-pointer"
-                                readOnly
-                                maxLength={FIELD_LIMITS.PERSON_NAME}
-                              />
-                            </div>
-                            {field.value && (
-                              <button
-                                aria-label={t("common.clear")}
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  form.setValue("managerName", "");
-                                }}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-destructive transition-colors">
-                                <X size={16} />
-                              </button>
-                            )}
-                          </div>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  {/* Status */}
                   <FormField
                     control={form.control}
-                    name="isActive"
+                    name="city"
                     render={({ field }) => (
-                      <div
-                        className={`pt-2 flex items-center justify-between p-4 rounded-lg ${
-                          field.value
-                            ? "bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800"
-                            : "bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800"
-                        }`}>
-                        <div className="flex items-center gap-3">
-                          <div
-                            className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                              field.value
-                                ? "bg-green-600 text-secondary"
-                                : "bg-destructive/10 text-destructive"
-                            }`}>
-                            {field.value ? (
-                              <Check size={20} />
-                            ) : (
-                              <span className="text-lg font-bold">⏻</span>
-                            )}
-                          </div>
-                          <div>
-                            <p className="text-sm font-semibold text-foreground">
-                              {field.value
-                                ? t("page.location.form.active")
-                                : t("page.location.form.inactive")}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              {field.value
-                                ? t("page.location.form.activeDesc")
-                                : t("page.location.form.inactiveDesc")}
-                            </p>
-                          </div>
-                        </div>
-                        <Switch checked={field.value} onCheckedChange={field.onChange} />
-                      </div>
+                      <FormItem>
+                        <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                          {t("page.location.form.cityLabel")}
+                        </FormLabel>
+                        <Combobox
+                          options={cities.map((c) => ({
+                            value: c.kode_kab,
+                            label: c.nama_kabupaten
+                          }))}
+                          value={field.value || ""}
+                          onChange={async (val) => {
+                            field.onChange(val);
+                            form.setValue("district", "");
+                            form.setValue("village", "");
+                            form.setValue("postalCode", "");
+                            setDistricts([]);
+                            setVillages([]);
+
+                            if (val) {
+                              setDistrictsLoading(true);
+                              try {
+                                const districtsResponse = await getDistricts(val);
+                                setDistricts(districtsResponse || []);
+                              } catch (error) {
+                                console.error("Error fetching districts:", error);
+                              } finally {
+                                setDistrictsLoading(false);
+                              }
+                            }
+                          }}
+                          placeholder={t("page.location.form.selectCity")}
+                          disabled={!cities.length}
+                          loading={citiesLoading}
+                        />
+                        <FormMessage />
+                      </FormItem>
                     )}
                   />
-                </TabsContent>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="district"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                          {t("page.location.form.districtLabel")}
+                        </FormLabel>
+                        <Combobox
+                          options={districts.map((d) => ({
+                            value: d.kode_kec,
+                            label: d.nama_kecamatan
+                          }))}
+                          value={field.value || ""}
+                          onChange={async (val) => {
+                            field.onChange(val);
+                            form.setValue("village", "");
+                            form.setValue("postalCode", "");
+                            setVillages([]);
 
-                <TabsContent value="lainnya" className="mt-0 space-y-8">
-                  {/* Operasional Toggle */}
-                  <div
-                    className="flex items-center justify-between bg-muted/30 p-4 rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
-                    onClick={() => setShowOperasional(!showOperasional)}>
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-amber-600/10 text-amber-600 rounded-lg flex items-center justify-center">
-                        <Clock size={20} />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-foreground">
-                          {t("page.location.form.operationalHours")}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {t("page.location.form.operationalHoursDesc")}
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronDown
-                      size={20}
-                      className={`text-muted-foreground transition-transform ${showOperasional ? "rotate-180" : ""}`}
-                    />
-                  </div>
+                            if (val) {
+                              setVillagesLoading(true);
+                              try {
+                                const villagesResponse = await getVillages(val);
+                                setVillages(villagesResponse || []);
+                              } catch (error) {
+                                console.error("Error fetching villages:", error);
+                              } finally {
+                                setVillagesLoading(false);
+                              }
+                            } else {
+                              form.setValue("postalCode", "");
+                            }
+                          }}
+                          placeholder={t("page.location.form.selectDistrict")}
+                          disabled={!districts.length}
+                          loading={districtsLoading}
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="village"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                          {t("page.location.form.villageLabel")}
+                        </FormLabel>
+                        <Combobox
+                          options={villages.map((v) => ({
+                            value: v.kode_desa,
+                            label: v.nama_desa
+                          }))}
+                          value={field.value || ""}
+                          onChange={async (val) => {
+                            field.onChange(val);
+                            form.setValue("postalCode", "");
 
-                  {/* Operasional Panel */}
-                  {showOperasional && (
-                    <div className="border border-border rounded-lg p-4 bg-muted/20">
-                      <ApplyHoursToAllDays
-                        form={form}
-                        sourceDay={days[0].id}
-                        sourceLabel={days[0].label}
+                            if (val) {
+                              try {
+                                const postalData = await getPostalCode(val);
+                                if (postalData && postalData.length > 0) {
+                                  form.setValue("postalCode", postalData[0].kode_pos);
+                                  handleAreaSelect();
+                                }
+                              } catch (error) {
+                                console.error("Error fetching postal code:", error);
+                              }
+                            }
+                          }}
+                          placeholder={t("page.location.form.selectVillage")}
+                          disabled={!villages.length}
+                          loading={villagesLoading}
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="postalCode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                          {t("page.location.form.postalCodeLabel")}
+                        </FormLabel>
+                        <Input
+                          {...field}
+                          placeholder={t("page.location.form.autoFill")}
+                          disabled
+                          className="bg-muted/50"
+                          maxLength={FIELD_LIMITS.POSTAL_CODE}
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {/* Location Map Picker */}
+                <FormField
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                        {t("page.location.form.mapLabel")}
+                      </FormLabel>
+                      <LocationMapPicker
+                        lat={form.watch("latitude")}
+                        lng={form.watch("longitude")}
+                        onChange={async (lat, lng) => {
+                          form.setValue("latitude", lat);
+                          form.setValue("longitude", lng);
+                        }}
+                        height="500px"
                       />
-                      <div className="space-y-2">
-                        {days.map((day) => {
-                          const dayData = form
-                            .watch("openingHours")
-                            ?.find((h) => h.day === day.id) || {
-                            day: day.id,
-                            open: "09:00",
-                            close: "21:00",
-                            isOpen: true,
-                            is24Hours: false
-                          };
-                          return (
-                            <div key={day.id} className="grid grid-cols-12 gap-2 items-center py-2">
-                              <div className="col-span-12 sm:col-span-2 text-sm font-medium">
-                                {t(day.label)}
-                              </div>
-                              <div className="group col-span-5 sm:col-span-3 relative">
-                                <Clock
-                                  size={14}
-                                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none transition-colors group-focus-within:text-emerald-600"
-                                />
-                                <input
-                                  className="w-full pl-8 pr-3 py-2 rounded-lg border border-border text-sm text-foreground bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                                  type="time"
-                                  value={dayData.open || ""}
-                                  disabled={!dayData.isOpen || dayData.is24Hours}
-                                  onChange={(e) =>
-                                    updateOpeningHours(day.id, "open", e.target.value)
-                                  }
-                                />
-                              </div>
-                              <div className="col-span-2 sm:col-span-1 text-center text-xs text-muted-foreground flex items-center justify-center">
-                                <span className="text-xs">{t("common.to")}</span>
-                              </div>
-                              <div className="group col-span-5 sm:col-span-3 relative">
-                                <Clock
-                                  size={14}
-                                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none transition-colors group-focus-within:text-emerald-600"
-                                />
-                                <input
-                                  className="w-full pl-8 pr-3 py-2 rounded-lg border border-border text-sm text-foreground bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                                  type="time"
-                                  value={dayData.close || ""}
-                                  disabled={!dayData.isOpen || dayData.is24Hours}
-                                  onChange={(e) =>
-                                    updateOpeningHours(day.id, "close", e.target.value)
-                                  }
-                                />
-                              </div>
-                              <div className="col-span-6 sm:col-span-1 flex justify-start sm:justify-center items-center">
-                                <label
-                                  className={`flex items-center gap-1 text-xs ${dayData.isOpen ? "cursor-pointer text-foreground" : "cursor-not-allowed text-muted-foreground/50"}`}>
-                                  <input
-                                    type="checkbox"
-                                    className="h-3.5 w-3.5"
-                                    checked={!!dayData.is24Hours}
-                                    disabled={!dayData.isOpen}
-                                    onChange={() => toggle24Hours(day.id)}
-                                    aria-label={t("page.location.form.is24Hours")}
-                                  />
-                                  {t("page.location.form.is24Hours")}
-                                </label>
-                              </div>
-                              <div className="col-span-6 sm:col-span-2 flex justify-end items-center gap-2">
-                                <span
-                                  className={`text-xs ${dayData.isOpen ? "text-green-600 dark:text-green-400" : "text-destructive dark:text-red-400"}`}>
-                                  {dayData.isOpen
-                                    ? t("page.location.form.openStatus")
-                                    : t("page.location.form.closedStatus")}
-                                </span>
-                                <label className="relative inline-flex items-center cursor-pointer">
-                                  <input
-                                    type="checkbox"
-                                    className="sr-only peer"
-                                    checked={dayData.isOpen}
-                                    onChange={() => toggleDay(day.id)}
-                                  />
-                                  <div className="w-9 h-5 bg-border rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-600 dark:peer-checked:bg-success" />
-                                </label>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
+                      <FormMessage />
+                    </FormItem>
                   )}
+                />
+              </TabsContent>
 
-                  {/* Social Media */}
-                  <div
-                    className="flex items-center justify-between bg-muted/30 p-4 rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
-                    onClick={() => setShowSocialMedia(!showSocialMedia)}>
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-blue-600/10 text-blue-600 rounded-lg flex items-center justify-center">
-                        <Globe size={20} />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-foreground">
-                          {t("page.location.form.socialMedia")}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {t("page.location.form.socialMediaDesc")}
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronDown
-                      size={20}
-                      className={`text-muted-foreground transition-transform ${showSocialMedia ? "rotate-180" : ""}`}
-                    />
-                  </div>
+              <TabsContent value="pengaturan" className="mt-0 space-y-8">
+                {/* Category & Manager */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="category"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                          {t("page.location.form.categoryLabel")}
+                        </FormLabel>
+                        <Combobox
+                          value={field.value || ""}
+                          onChange={field.onChange}
+                          placeholder={t("page.location.form.categoryLabel")}
+                          searchPlaceholder={t("page.location.form.categoryLabel")}
+                          options={categoryOptions.map((opt) => ({
+                            value: opt.value,
+                            label: t(opt.labelKey)
+                          }))}
+                        />
+                        <FormDescription>{t("page.location.form.categoryHint")}</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                  {showSocialMedia && (
-                    <div className="border border-border rounded-lg p-4 bg-muted/20 space-y-3">
-                      {socialLinks.map((link, idx) => (
-                        <div key={idx} className="flex items-center gap-2">
-                          <Select
-                            value={link.platform}
-                            onValueChange={(val) => updateSocial(idx, "platform", val)}>
-                            <SelectTrigger className="flex-1">
-                              <SelectValue placeholder={t("page.location.form.socialPlatform")} />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="Instagram">Instagram</SelectItem>
-                              <SelectItem value="Facebook">Facebook</SelectItem>
-                              <SelectItem value="Twitter / X">Twitter / X</SelectItem>
-                              <SelectItem value="TikTok">TikTok</SelectItem>
-                              <SelectItem value="YouTube">YouTube</SelectItem>
-                              <SelectItem value="WhatsApp">WhatsApp</SelectItem>
-                              <SelectItem value="Telegram">Telegram</SelectItem>
-                              <SelectItem value="LinkedIn">LinkedIn</SelectItem>
-                              <SelectItem value="Shopee">Shopee</SelectItem>
-                              <SelectItem value="Tokopedia">Tokopedia</SelectItem>
-                              <SelectItem value="Website">
-                                {t("page.supplier.form.website")}
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <Input
-                            placeholder={t("page.location.form.socialAccount")}
-                            value={link.account}
-                            onChange={(e) => updateSocial(idx, "account", e.target.value)}
-                            className="flex-1"
-                            maxLength={FIELD_LIMITS.URL}
-                          />
-                          <button
-                            aria-label={t("common.delete")}
-                            type="button"
-                            onClick={() => removeSocial(idx)}
-                            className="p-2 text-muted-foreground hover:text-destructive transition-colors">
-                            <Trash2 size={16} />
-                          </button>
+                  {/* Manager Name */}
+                  <FormField
+                    control={form.control}
+                    name="managerName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                          {t("page.location.form.managerLabel")}
+                        </FormLabel>
+                        <div className="relative">
+                          <div
+                            className="group cursor-pointer"
+                            onClick={() => setManagerModalOpen(true)}>
+                            <User
+                              size={16}
+                              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none transition-colors group-focus-within:text-emerald-600"
+                            />
+                            <Input
+                              {...field}
+                              placeholder={t("page.location.form.clickSelectManager")}
+                              className="pl-9 pr-10 cursor-pointer"
+                              readOnly
+                              maxLength={FIELD_LIMITS.PERSON_NAME}
+                            />
+                          </div>
+                          {field.value && (
+                            <button
+                              aria-label={t("common.clear")}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                form.setValue("managerName", "");
+                              }}
+                              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-destructive transition-colors">
+                              <X size={16} />
+                            </button>
+                          )}
                         </div>
-                      ))}
-                      <Button
-                        type="button"
-                        variant="success"
-                        size="sm"
-                        onClick={addSocialRow}
-                        className="gap-1">
-                        <Plus size={14} />
-                        {t("page.location.form.addSocialMedia")}
-                      </Button>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {/* Status */}
+                <FormField
+                  control={form.control}
+                  name="isActive"
+                  render={({ field }) => (
+                    <div
+                      className={`pt-2 flex items-center justify-between p-4 rounded-lg ${
+                        field.value
+                          ? "bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800"
+                          : "bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800"
+                      }`}>
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                            field.value
+                              ? "bg-green-600 text-secondary"
+                              : "bg-destructive/10 text-destructive"
+                          }`}>
+                          {field.value ? (
+                            <Check size={20} />
+                          ) : (
+                            <span className="text-lg font-bold">⏻</span>
+                          )}
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold text-foreground">
+                            {field.value
+                              ? t("page.location.form.active")
+                              : t("page.location.form.inactive")}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {field.value
+                              ? t("page.location.form.activeDesc")
+                              : t("page.location.form.inactiveDesc")}
+                          </p>
+                        </div>
+                      </div>
+                      <Switch checked={field.value} onCheckedChange={field.onChange} />
                     </div>
                   )}
+                />
+              </TabsContent>
 
-                  {/* Help Cards */}
-                  <div className="space-y-3">
-                    <div className="bg-muted/50 p-4 rounded-xl flex items-start gap-3">
-                      <Info size={18} className="text-primary shrink-0 mt-0.5" />
-                      <div>
-                        <h4 className="text-xs font-bold text-foreground uppercase tracking-wide">
-                          {t("page.location.form.validationTitle")}
-                        </h4>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {t("page.location.form.validationDesc")}
-                        </p>
-                      </div>
+              <TabsContent value="lainnya" className="mt-0 space-y-8">
+                {/* Operasional Toggle */}
+                <div
+                  className="flex items-center justify-between bg-muted/30 p-4 rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+                  onClick={() => setShowOperasional(!showOperasional)}>
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-amber-600/10 text-amber-600 rounded-lg flex items-center justify-center">
+                      <Clock size={20} />
                     </div>
-                    <div className="bg-muted/50 p-4 rounded-xl flex items-start gap-3">
-                      <ShieldCheck size={18} className="text-secondary shrink-0 mt-0.5" />
-                      <div>
-                        <h4 className="text-xs font-bold text-foreground uppercase tracking-wide">
-                          {t("page.location.form.securityTitle")}
-                        </h4>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {t("page.location.form.securityDesc")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="bg-muted/50 p-4 rounded-xl flex items-start gap-3">
-                      <History size={18} className="text-amber-600 shrink-0 mt-0.5" />
-                      <div>
-                        <h4 className="text-xs font-bold text-foreground uppercase tracking-wide">
-                          {t("page.location.form.auditTitle")}
-                        </h4>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {t("page.location.form.auditDesc")}
-                        </p>
-                      </div>
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">
+                        {t("page.location.form.operationalHours")}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {t("page.location.form.operationalHoursDesc")}
+                      </p>
                     </div>
                   </div>
-                </TabsContent>
-              </Tabs>
+                  <ChevronDown
+                    size={20}
+                    className={`text-muted-foreground transition-transform ${showOperasional ? "rotate-180" : ""}`}
+                  />
+                </div>
 
-              <div className="form-actions">
+                {/* Operasional Panel */}
+                {showOperasional && (
+                  <div className="border border-border rounded-lg p-4 bg-muted/20">
+                    <ApplyHoursToAllDays
+                      form={form}
+                      sourceDay={days[0].id}
+                      sourceLabel={days[0].label}
+                    />
+                    <div className="space-y-2">
+                      {days.map((day) => {
+                        const dayData = form
+                          .watch("openingHours")
+                          ?.find((h) => h.day === day.id) || {
+                          day: day.id,
+                          open: "09:00",
+                          close: "21:00",
+                          isOpen: true,
+                          is24Hours: false
+                        };
+                        return (
+                          <div key={day.id} className="grid grid-cols-12 gap-2 items-center py-2">
+                            <div className="col-span-12 sm:col-span-2 text-sm font-medium">
+                              {t(day.label)}
+                            </div>
+                            <div className="group col-span-5 sm:col-span-3 relative">
+                              <Clock
+                                size={14}
+                                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none transition-colors group-focus-within:text-emerald-600"
+                              />
+                              <input
+                                className="w-full pl-8 pr-3 py-2 rounded-lg border border-border text-sm text-foreground bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                type="time"
+                                value={dayData.open || ""}
+                                disabled={!dayData.isOpen || dayData.is24Hours}
+                                onChange={(e) => updateOpeningHours(day.id, "open", e.target.value)}
+                              />
+                            </div>
+                            <div className="col-span-2 sm:col-span-1 text-center text-xs text-muted-foreground flex items-center justify-center">
+                              <span className="text-xs">{t("common.to")}</span>
+                            </div>
+                            <div className="group col-span-5 sm:col-span-3 relative">
+                              <Clock
+                                size={14}
+                                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none transition-colors group-focus-within:text-emerald-600"
+                              />
+                              <input
+                                className="w-full pl-8 pr-3 py-2 rounded-lg border border-border text-sm text-foreground bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                type="time"
+                                value={dayData.close || ""}
+                                disabled={!dayData.isOpen || dayData.is24Hours}
+                                onChange={(e) =>
+                                  updateOpeningHours(day.id, "close", e.target.value)
+                                }
+                              />
+                            </div>
+                            <div className="col-span-6 sm:col-span-1 flex justify-start sm:justify-center items-center">
+                              <label
+                                className={`flex items-center gap-1 text-xs ${dayData.isOpen ? "cursor-pointer text-foreground" : "cursor-not-allowed text-muted-foreground/50"}`}>
+                                <input
+                                  type="checkbox"
+                                  className="h-3.5 w-3.5"
+                                  checked={!!dayData.is24Hours}
+                                  disabled={!dayData.isOpen}
+                                  onChange={() => toggle24Hours(day.id)}
+                                  aria-label={t("page.location.form.is24Hours")}
+                                />
+                                {t("page.location.form.is24Hours")}
+                              </label>
+                            </div>
+                            <div className="col-span-6 sm:col-span-2 flex justify-end items-center gap-2">
+                              <span
+                                className={`text-xs ${dayData.isOpen ? "text-green-600 dark:text-green-400" : "text-destructive dark:text-red-400"}`}>
+                                {dayData.isOpen
+                                  ? t("page.location.form.openStatus")
+                                  : t("page.location.form.closedStatus")}
+                              </span>
+                              <label className="relative inline-flex items-center cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  className="sr-only peer"
+                                  checked={dayData.isOpen}
+                                  onChange={() => toggleDay(day.id)}
+                                />
+                                <div className="w-9 h-5 bg-border rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-600 dark:peer-checked:bg-success" />
+                              </label>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Social Media */}
+                <div
+                  className="flex items-center justify-between bg-muted/30 p-4 rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+                  onClick={() => setShowSocialMedia(!showSocialMedia)}>
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-blue-600/10 text-blue-600 rounded-lg flex items-center justify-center">
+                      <Globe size={20} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">
+                        {t("page.location.form.socialMedia")}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {t("page.location.form.socialMediaDesc")}
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronDown
+                    size={20}
+                    className={`text-muted-foreground transition-transform ${showSocialMedia ? "rotate-180" : ""}`}
+                  />
+                </div>
+
+                {showSocialMedia && (
+                  <div className="border border-border rounded-lg p-4 bg-muted/20 space-y-3">
+                    {socialLinks.map((link, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <Select
+                          value={link.platform}
+                          onValueChange={(val) => updateSocial(idx, "platform", val)}>
+                          <SelectTrigger className="flex-1">
+                            <SelectValue placeholder={t("page.location.form.socialPlatform")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Instagram">Instagram</SelectItem>
+                            <SelectItem value="Facebook">Facebook</SelectItem>
+                            <SelectItem value="Twitter / X">Twitter / X</SelectItem>
+                            <SelectItem value="TikTok">TikTok</SelectItem>
+                            <SelectItem value="YouTube">YouTube</SelectItem>
+                            <SelectItem value="WhatsApp">WhatsApp</SelectItem>
+                            <SelectItem value="Telegram">Telegram</SelectItem>
+                            <SelectItem value="LinkedIn">LinkedIn</SelectItem>
+                            <SelectItem value="Shopee">Shopee</SelectItem>
+                            <SelectItem value="Tokopedia">Tokopedia</SelectItem>
+                            <SelectItem value="Website">
+                              {t("page.supplier.form.website")}
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Input
+                          placeholder={t("page.location.form.socialAccount")}
+                          value={link.account}
+                          onChange={(e) => updateSocial(idx, "account", e.target.value)}
+                          className="flex-1"
+                          maxLength={FIELD_LIMITS.URL}
+                        />
+                        <button
+                          aria-label={t("common.delete")}
+                          type="button"
+                          onClick={() => removeSocial(idx)}
+                          className="p-2 text-muted-foreground hover:text-destructive transition-colors">
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    ))}
+                    <Button
+                      type="button"
+                      variant="success"
+                      size="sm"
+                      onClick={addSocialRow}
+                      className="gap-1">
+                      <Plus size={14} />
+                      {t("page.location.form.addSocialMedia")}
+                    </Button>
+                  </div>
+                )}
+
+                {/* Help Cards */}
+                <div className="space-y-3">
+                  <div className="bg-muted/50 p-4 rounded-xl flex items-start gap-3">
+                    <Info size={18} className="text-primary shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="text-xs font-bold text-foreground uppercase tracking-wide">
+                        {t("page.location.form.validationTitle")}
+                      </h4>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {t("page.location.form.validationDesc")}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="bg-muted/50 p-4 rounded-xl flex items-start gap-3">
+                    <ShieldCheck size={18} className="text-secondary shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="text-xs font-bold text-foreground uppercase tracking-wide">
+                        {t("page.location.form.securityTitle")}
+                      </h4>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {t("page.location.form.securityDesc")}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="bg-muted/50 p-4 rounded-xl flex items-start gap-3">
+                    <History size={18} className="text-amber-600 shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="text-xs font-bold text-foreground uppercase tracking-wide">
+                        {t("page.location.form.auditTitle")}
+                      </h4>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {t("page.location.form.auditDesc")}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </TabsContent>
+            </Tabs>
+
+            <div className="form-actions">
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full sm:w-auto"
+                onClick={requestLeave}>
+                {t("common.cancel")}
+              </Button>
+              <div className="flex gap-3">
                 <Button
                   type="button"
-                  variant="outline"
-                  className="w-full sm:w-auto"
-                  onClick={requestLeave}>
-                  {t("common.cancel")}
+                  variant="draft"
+                  onClick={() => setDraftModal(true)}
+                  disabled={isSubmitting}>
+                  {t("page.location.form.saveDraft")}
                 </Button>
-                <div className="flex gap-3">
-                  <Button
-                    type="button"
-                    variant="draft"
-                    onClick={() => setDraftModal(true)}
-                    disabled={isSubmitting}>
-                    {t("page.location.form.saveDraft")}
-                  </Button>
-                  <Button
-                    variant="success"
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full sm:w-auto gap-2">
-                    <Save size={18} />
-                    {isEdit
-                      ? t("page.location.form.saveChanges")
-                      : t("page.location.form.saveLocation")}
-                  </Button>
-                </div>
+                <Button
+                  variant="success"
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full sm:w-auto gap-2">
+                  <Save size={18} />
+                  {isEdit
+                    ? t("page.location.form.saveChanges")
+                    : t("page.location.form.saveLocation")}
+                </Button>
               </div>
-            </form>
-          </Form>
-        </div>
-      )}
+            </div>
+          </form>
+        </Form>
+      </div>
 
       {isSubmitting && <Loading fullscreen size="lg" label={t("common.saving")} />}
 
