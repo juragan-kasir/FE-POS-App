@@ -505,6 +505,13 @@ export const sidebarMenuSuperAdmin = [
         actions: ["view"]
       },
       {
+        title: "Lembur Saya",
+        i18nKey: "sidebar.myOvertime",
+        href: "/my-overtime",
+        icon: AlarmClock,
+        actions: ["view"]
+      },
+      {
         title: "Member Tier",
         i18nKey: "sidebar.memberTier",
         href: "/member-tier",
@@ -1357,6 +1364,12 @@ export const navCategories = {
               i18nKey: "sidebar.myShift",
               href: "/my-shift",
               icon: CalendarDays
+            },
+            {
+              title: "Lembur Saya",
+              i18nKey: "sidebar.myOvertime",
+              href: "/my-overtime",
+              icon: AlarmClock
             }
           ]
         },
