@@ -1,6 +1,8 @@
 import { safeGet } from "@/lib/safe-lookup";
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { useCookies } from "react-cookie";
+import { isGlobalSuperAdmin } from "@/utils/role";
 import { formatDateShort } from "@/lib/locale";
 import {
   CloudUpload,
@@ -67,7 +69,7 @@ import {
 import PageHeader from "@/components/ui/PageHeader";
 import MissingFieldsModal from "@/components/organism/MissingFieldsModal";
 import SalaryFields, { salaryPayload, salaryTypeOf } from "@/components/organism/SalaryFields";
-import { employeeSchema } from "./employeeForm";
+import { CASHIER_ROLE, employeeSchema, roleOptions, withRole } from "./employeeForm";
 import { getMissingFields } from "@/lib/validation";
 import { useLocations } from "@/queries/useLocations";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
@@ -75,6 +77,7 @@ import { useFormExit } from "@/hooks/useLeaveGuard";
 
 const EditEmployee = () => {
   const { t } = useTranslation();
+  const [cookie] = useCookies(["user"]);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
@@ -404,10 +407,16 @@ const EditEmployee = () => {
   }, [departmentId, positions, form]);
 
   const { data: rolesData } = useQuery(["roles"], getAllRole, {});
-  const roles = rolesData?.data || rolesData?.roles || [];
+  const roles = roleOptions(rolesData?.data || rolesData?.roles || [], {
+    cashierLabel: t("page.role.type.kasir"),
+    canGrantSuperAdmin: isGlobalSuperAdmin(cookie?.user),
+    currentRoleId: employee?.roleId
+  });
 
   const selectedRoleIdForAccess =
-    form.watch("roleId") && accessMenuModalOpen ? form.watch("roleId") : null;
+    accessMenuModalOpen && form.watch("roleId") !== CASHIER_ROLE
+      ? form.watch("roleId") || null
+      : null;
 
   const { data: selectedRoleData } = useQuery(
     ["role-detail", selectedRoleIdForAccess],
@@ -574,10 +583,7 @@ const EditEmployee = () => {
     if (!payload.password) {
       delete payload.password;
     }
-    if (!payload.roleId) {
-      delete payload.roleId;
-    }
-    updateMutation.mutate(payload);
+    updateMutation.mutate(withRole(payload));
   };
 
   if (isEmployeeLoading) {
@@ -1408,10 +1414,8 @@ const EditEmployee = () => {
                                   </SelectTrigger>
                                   <SelectContent>
                                     {roles.map((role) => (
-                                      <SelectItem
-                                        key={role.id || role._id}
-                                        value={String(role.id || role._id)}>
-                                        {role.name || role.role}
+                                      <SelectItem key={role.value} value={role.value}>
+                                        {role.label}
                                       </SelectItem>
                                     ))}
                                   </SelectContent>
@@ -1433,7 +1437,8 @@ const EditEmployee = () => {
                                 permCount = 0;
                               }
                               const selectedRoleId = form.watch("roleId");
-                              const disableAccess = !selectedRoleId;
+                              const isNewCashier = selectedRoleId === CASHIER_ROLE;
+                              const disableAccess = !selectedRoleId || isNewCashier;
                               return (
                                 <FormItem>
                                   <FormLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
@@ -1445,10 +1450,18 @@ const EditEmployee = () => {
                                       variant="outline"
                                       className="w-full justify-start text-left font-normal"
                                       disabled={disableAccess}
-                                      disabledReason={t("page.employee.add.selectRoleFirst")}
+                                      disabledReason={t(
+                                        isNewCashier
+                                          ? "page.employee.add.accessAfterSave"
+                                          : "page.employee.add.selectRoleFirst"
+                                      )}
                                       onClick={() => setAccessMenuModalOpen(true)}>
                                       {disableAccess
-                                        ? t("page.employee.edit.selectRoleFirst")
+                                        ? t(
+                                            isNewCashier
+                                              ? "page.employee.add.accessAfterSave"
+                                              : "page.employee.edit.selectRoleFirst"
+                                          )
                                         : permCount > 0
                                           ? t("page.employee.form.accessMenuCount", {
                                               count: permCount
