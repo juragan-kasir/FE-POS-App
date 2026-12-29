@@ -100,24 +100,18 @@ describe("AccountsReceivableList payment idempotency", () => {
     expect(payload.reference).toBeTruthy();
   });
 
-  test("reuses the exact same reference across a rapid double-submit of one attempt", async () => {
+  test("a rapid double-submit of one attempt sends one payment", async () => {
     renderWithClient();
 
-    const payButton = await findPayButton();
-    fireEvent.click(payButton);
+    fireEvent.click(await findPayButton());
     const confirmButton = await screen.findByText("page.accountsReceivable.list.modal.confirm");
-
-    // Fire both clicks synchronously, back-to-back, before React flushes the
-    // async onConfirm's state updates — this is the realistic shape of a
-    // double-click / flaky-network-retry within one open attempt.
     fireEvent.click(confirmButton);
     fireEvent.click(confirmButton);
 
-    await waitFor(() => expect(recordARPayment).toHaveBeenCalledTimes(2));
-    const firstRef = recordARPayment.mock.calls[0][1].reference;
-    const secondRef = recordARPayment.mock.calls[1][1].reference;
-    expect(firstRef).toBeTruthy();
-    expect(secondRef).toBe(firstRef);
+    await waitFor(() => expect(recordARPayment).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(recordARPayment).toHaveBeenCalledTimes(1);
+    expect(recordARPayment.mock.calls[0][1].reference).toBeTruthy();
   });
 
   test("issues a fresh reference for a genuinely new payment attempt", async () => {

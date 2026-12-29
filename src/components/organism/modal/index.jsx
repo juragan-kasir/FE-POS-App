@@ -1,5 +1,5 @@
 import { safeGet } from "@/lib/safe-lookup";
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckCircle, XCircle, AlertTriangle } from "lucide-react";
 import {
@@ -24,6 +24,9 @@ const iconColorMap = {
   confirm: "text-amber-500"
 };
 
+// Longer than the fade-out of the dialog.
+const CLOSE_MS = 500;
+
 const KNOWN_TYPES = Object.keys(iconMap);
 
 export default function Modal({
@@ -47,6 +50,10 @@ export default function Modal({
   children
 }) {
   const { t } = useTranslation();
+  const answered = useRef(false);
+  useEffect(() => {
+    if (open) answered.current = false;
+  }, [open]);
   const isKnownType = KNOWN_TYPES.includes(type);
   const isForm = type === "form";
   // `loading` is the real prop; `isLoading` has repeatedly been passed by
@@ -102,9 +109,19 @@ export default function Modal({
     // supplier-payment-modal) — previously an async handler's Promise was
     // never `=== false`, so the modal closed immediately on click
     // regardless of validation failures or in-flight requests.
-    const result = await onConfirm?.();
-    if (result === false) return;
-    handleClose();
+    //
+    // One answer per question: a double click also lands on this button while
+    // the dialog fades out, and used to send the same save twice.
+    if (answered.current) return;
+    answered.current = true;
+    let closing = false;
+    try {
+      closing = (await onConfirm?.()) !== false;
+    } finally {
+      if (closing) setTimeout(() => (answered.current = false), CLOSE_MS);
+      else answered.current = false;
+    }
+    if (closing) handleClose();
   };
 
   // Optional extra action beside the confirm button, e.g. "Lihat Detail" on a
