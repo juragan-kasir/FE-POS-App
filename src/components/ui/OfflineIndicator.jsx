@@ -39,9 +39,11 @@ export const OfflineIndicator = () => {
 
   if (isOnlineState) return null;
 
+  // At the top and see-through for clicks: at the bottom right it sat on the
+  // Save button of every form and swallowed the click.
   return (
     <div
-      className="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-xl shadow-lg border bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400"
+      className="pointer-events-none fixed left-1/2 top-2 z-50 flex -translate-x-1/2 items-center gap-2 px-3 py-2 rounded-xl shadow-lg border bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400"
       role="status"
       aria-live="polite">
       <WifiOff className="h-4 w-4" />
@@ -68,7 +70,7 @@ export const OfflineBanner = () => {
 
   return (
     <div
-      className="fixed top-0 left-0 right-0 z-50 bg-amber-600 text-amber-50 py-2 px-4 text-center text-sm font-medium shadow-lg animate-slide-down"
+      className="pointer-events-none fixed top-0 left-0 right-0 z-50 bg-amber-600 text-amber-50 py-2 px-4 text-center text-sm font-medium shadow-lg animate-slide-down"
       role="alert"
       aria-live="assertive">
       <div className="flex items-center justify-center gap-2">

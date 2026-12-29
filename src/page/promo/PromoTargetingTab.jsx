@@ -156,6 +156,7 @@ const PromoTargetingTab = ({
             </p>
           </div>
           <Switch
+            aria-label={t("page.promo.ui.activateAutomaticallyOnTheStart")}
             checked={!!form.watch("autoActivate")}
             onCheckedChange={(v) => form.setValue("autoActivate", v)}
           />
@@ -170,6 +171,7 @@ const PromoTargetingTab = ({
             </p>
           </div>
           <Switch
+            aria-label={t("page.promo.form.isCombinable")}
             checked={!!form.watch("isCombinable")}
             onCheckedChange={(v) => form.setValue("isCombinable", v)}
           />

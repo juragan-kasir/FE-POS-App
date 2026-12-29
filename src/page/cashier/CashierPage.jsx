@@ -709,6 +709,11 @@ const CashierPage = () => {
                         className="relative rounded-xl border-border/60 bg-card/60 hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-all"
                         data-shortcut="tables"
                         aria-keyshortcuts="F9"
+                        aria-label={
+                          tablesNotAvailable > 0
+                            ? `${t("page.cashier.tables.button")} (${tablesNotAvailable})`
+                            : t("page.cashier.tables.button")
+                        }
                         onClick={() => setShowTables(true)}>
                         <Armchair size={16} />
                         <span className="hidden lg:inline">{t("page.cashier.tables.button")}</span>
@@ -737,6 +742,11 @@ const CashierPage = () => {
                             ? "border-border/60 bg-card/60 hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
                             : "border-amber-500/50 bg-warning/10 text-amber-700 hover:bg-warning/15 dark:text-amber-400"
                         }`}
+                        aria-label={
+                          currentRegister
+                            ? t("page.cashier.shift.active")
+                            : t("page.cashier.shift.open")
+                        }
                         onClick={() =>
                           navigate(
                             currentRegister ? CASH_REGISTER_PATHS.current : CASH_REGISTER_PATHS.open

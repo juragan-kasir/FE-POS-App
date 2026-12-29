@@ -23,7 +23,11 @@ const SupplierTaxFields = ({ form }) => {
                   {t("page.supplier.form.taxIncludeDesc", "Jika aktif, harga sudah termasuk PPN")}
                 </FormDescription>
               </div>
-              <Switch checked={field.value} onCheckedChange={field.onChange} />
+              <Switch
+                aria-label={t("page.supplier.form.taxInclude")}
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
             </div>
           </FormItem>
         )}

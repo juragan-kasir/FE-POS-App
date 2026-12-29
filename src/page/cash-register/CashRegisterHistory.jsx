@@ -332,6 +332,7 @@ const CashRegisterHistory = () => {
             variant="ghost"
             size="icon"
             className="h-8 w-8 text-primary"
+            aria-label={t("common.view")}
             onClick={(e) => {
               e.stopPropagation();
               navigate("/cash-register/history/detail", { state: { item } });

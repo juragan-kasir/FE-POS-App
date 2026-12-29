@@ -1447,6 +1447,7 @@ const EditLocation = () => {
                         </div>
                       </div>
                       <Switch
+                        aria-label={t("common.status")}
                         checked={field.value}
                         onCheckedChange={field.onChange}
                         disabled={reactivationOnly && !field.value}

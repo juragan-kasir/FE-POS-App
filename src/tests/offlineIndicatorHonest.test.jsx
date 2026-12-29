@@ -50,6 +50,20 @@ test("the dashboard banner shows only while offline", () => {
   expect(screen.getByRole("alert").textContent).toContain("offline.offlineBanner");
 });
 
+test("neither indicator can cover a Save button: they let clicks through", () => {
+  render(
+    <>
+      <OfflineIndicator />
+      <OfflineBanner />
+    </>
+  );
+  setOnline(false);
+  for (const role of ["status", "alert"]) {
+    expect(screen.getByRole(role).className).toMatch(/pointer-events-none/);
+    expect(screen.getByRole(role).className).not.toMatch(/bottom-/);
+  }
+});
+
 describe.each([
   "public/locales/id/translation.json",
   "public/locales/en/translation.json",

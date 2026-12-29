@@ -331,13 +331,15 @@ const AddMemberTier = () => {
                     {t("page.memberTier.add.selectIcon")}
                   </p>
                   <div role="group" aria-labelledby="member-tier-icon" className="flex gap-2">
-                    {icons.map((icon) => {
+                    {icons.map((icon, index) => {
                       const Icon = icon.component;
                       const isSelected = formData.selectedIcon === icon.name;
                       return (
                         <button
                           type="button"
                           key={icon.name}
+                          aria-label={`${t("page.memberTier.add.selectIcon")} ${index + 1}`}
+                          aria-pressed={isSelected}
                           disabled={!formData.isActive}
                           title={
                             !formData.isActive
@@ -364,12 +366,14 @@ const AddMemberTier = () => {
                     {t("page.memberTier.add.badgeColor")}
                   </p>
                   <div role="group" aria-labelledby="member-tier-color" className="flex gap-2">
-                    {colors.map((color) => {
+                    {colors.map((color, index) => {
                       const isSelected = formData.selectedColor === color.value;
                       return (
                         <button
                           type="button"
                           key={color.name}
+                          aria-label={`${t("page.memberTier.add.badgeColor")} ${index + 1}`}
+                          aria-pressed={isSelected}
                           disabled={!formData.isActive}
                           title={
                             !formData.isActive
@@ -418,6 +422,7 @@ const AddMemberTier = () => {
                     </div>
                     <button
                       type="button"
+                      aria-label={t("common.delete")}
                       onClick={() => removePerk(perk.id)}
                       disabled={!formData.isActive}
                       title={
@@ -484,6 +489,7 @@ const AddMemberTier = () => {
                   </div>
                 </div>
                 <Switch
+                  aria-label={t("common.status")}
                   checked={formData.isActive}
                   onCheckedChange={(checked) => handleInputChange("isActive", checked)}
                 />

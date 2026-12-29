@@ -75,7 +75,7 @@ const EditReservation = () => {
   const [confirmSaveModal, setConfirmSaveModal] = useState(false);
 
   const fieldLabels = {
-    customerName: "Nama Customer",
+    customerName: "Nama Pelanggan",
     customerPhone: "No. Telepon",
     customerEmail: "Email",
     guestCount: "Jumlah Tamu",

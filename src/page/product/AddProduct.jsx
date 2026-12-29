@@ -817,6 +817,12 @@ const AddProduct = () => {
         onConfirm={() => {
           setDraftModal(false);
           const values = form.getValues();
+          if (!values.nameProduct?.trim()) {
+            form.setError("nameProduct", { message: t("page.product.form.requiredName") });
+            setCurrentStep(1);
+            toast.error(t("page.product.form.requiredName"));
+            return;
+          }
           handleSave(values, true);
         }}
       />
