@@ -143,7 +143,7 @@ const EditProduct = () => {
   // One assigned outlet → that outlet's recipe; otherwise every outlet's
   // recipe is listed (a store-bound user only ever gets its own).
   const costingStore = selectedStores.length === 1 ? selectedStores[0] : null;
-  const { data: categoriesData } = useQuery(
+  const { data: categoriesData, isSuccess: categoriesLoaded } = useQuery(
     ["categories-for-edit", productStore],
     () => getAllCategoryActive({ location: productStore }),
     { enabled: true, refetchOnWindowFocus: "always" }
@@ -313,6 +313,15 @@ const EditProduct = () => {
     return String(t?.id ?? t);
   };
 
+  // Where a category made from this form belongs: the outlets of the product.
+  const categoryStores = storesForSave({
+    allStores,
+    selectedStores,
+    locations,
+    userStore: user?.store
+  });
+  const noCategories = categoriesLoaded && categories.length === 0 && categoryStores.length > 0;
+
   // `categories` are refetched per-store (keyed on `productStore`), but the
   // already-loaded `category` field value was never cleared when the store
   // changes on an existing product — so a category id valid only for the old
@@ -421,7 +430,8 @@ const EditProduct = () => {
       product.category &&
       !appliedInitialCategoryRef.current
     ) {
-      form.setValue("category", parseJsonOrId(product.category));
+      // A category just made from the form wins over the loaded one.
+      if (!form.getValues("category")) form.setValue("category", parseJsonOrId(product.category));
       appliedInitialCategoryRef.current = true;
     }
   }, [categories, product.id, product.category, form]);
@@ -906,6 +916,8 @@ const EditProduct = () => {
                 <ProductInfoStep
                   form={form}
                   categories={categories}
+                  noCategories={noCategories}
+                  categoryStores={categoryStores}
                   taxOptions={taxOptions}
                   isSuperAdmin={isSuperAdmin}
                   noStockOpname={noStockOpname}

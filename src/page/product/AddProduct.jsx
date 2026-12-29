@@ -113,7 +113,7 @@ const AddProduct = () => {
   const locations = locationsData?.data || locationsData?.locations || [];
 
   const firstStore = selectedStores[0] || "";
-  const { data: categoriesData } = useQuery(
+  const { data: categoriesData, isSuccess: categoriesLoaded } = useQuery(
     ["categories-for-product", firstStore],
     () => getAllCategoryActive({ location: firstStore }),
     { enabled: true, refetchOnWindowFocus: "always" }
@@ -244,6 +244,15 @@ const AddProduct = () => {
       setNoStockOpname(false);
     }
   }, [tipeProduk, selectedStores]);
+
+  // Where a category made from this form belongs: the outlets of the product.
+  const categoryStores = storesForSave({
+    allStores,
+    selectedStores,
+    locations,
+    userStore: user?.store
+  });
+  const noCategories = categoriesLoaded && categories.length === 0 && categoryStores.length > 0;
 
   // `categories` are refetched per-store (keyed on `firstStore` above), but
   // the already-picked `category` field value was never cleared when the
@@ -624,6 +633,8 @@ const AddProduct = () => {
                 <ProductInfoStep
                   form={form}
                   categories={categories}
+                  noCategories={noCategories}
+                  categoryStores={categoryStores}
                   taxOptions={taxOptions}
                   isSuperAdmin={isSuperAdmin}
                   noStockOpname={noStockOpname}

@@ -11,6 +11,7 @@ import { Combobox } from "@/components/ui/combobox";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import ConversionFactorField from "@/page/product/ConversionFactorField";
+import QuickCategory from "@/page/product/QuickCategory";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
 import { productUnitOptions } from "@/page/product/productUnits";
 
@@ -21,6 +22,8 @@ import { productUnitOptions } from "@/page/product/productUnits";
 const ProductInfoStep = ({
   form,
   categories,
+  noCategories = false,
+  categoryStores,
   taxOptions,
   isSuperAdmin,
   noStockOpname,
@@ -69,17 +72,23 @@ const ProductInfoStep = ({
                 <FormLabel>
                   {t("page.product.form.category")} <span className="text-destructive">*</span>
                 </FormLabel>
-                <Combobox
-                  options={categories.map((c) => ({
-                    value: String(c.id),
-                    label: c.name
-                  }))}
-                  value={field.value}
-                  onChange={field.onChange}
-                  placeholder={t("page.product.form.categoryPlaceholder")}
-                  searchPlaceholder={t("page.product.form.categorySearch")}
-                />
-                <FormDescription>{t("page.product.form.categoryHint")}</FormDescription>
+                {noCategories ? (
+                  <QuickCategory stores={categoryStores} onCreated={field.onChange} />
+                ) : (
+                  <>
+                    <Combobox
+                      options={categories.map((c) => ({
+                        value: String(c.id),
+                        label: c.name
+                      }))}
+                      value={field.value}
+                      onChange={field.onChange}
+                      placeholder={t("page.product.form.categoryPlaceholder")}
+                      searchPlaceholder={t("page.product.form.categorySearch")}
+                    />
+                    <FormDescription>{t("page.product.form.categoryHint")}</FormDescription>
+                  </>
+                )}
                 <FormMessage />
               </FormItem>
             )}
@@ -392,6 +401,8 @@ const ProductInfoStep = ({
 ProductInfoStep.propTypes = {
   form: PropTypes.object.isRequired,
   categories: PropTypes.array,
+  noCategories: PropTypes.bool,
+  categoryStores: PropTypes.array,
   taxOptions: PropTypes.array,
   isSuperAdmin: PropTypes.bool,
   noStockOpname: PropTypes.bool,
