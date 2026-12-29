@@ -1,5 +1,5 @@
 import { safeGet } from "@/lib/safe-lookup";
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckCircle, XCircle, AlertTriangle } from "lucide-react";
 import {
@@ -51,6 +51,9 @@ export default function Modal({
 }) {
   const { t } = useTranslation();
   const answered = useRef(false);
+  useEffect(() => {
+    if (open) answered.current = false;
+  }, [open]);
   const isKnownType = KNOWN_TYPES.includes(type);
   const isForm = type === "form";
   // `loading` is the real prop; `isLoading` has repeatedly been passed by

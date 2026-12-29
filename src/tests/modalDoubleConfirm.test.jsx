@@ -55,3 +55,18 @@ test("the next question is answered normally", async () => {
   await act(async () => {});
   expect(save).toHaveBeenCalledTimes(2);
 });
+
+test("opened again right away, it can be answered right away", async () => {
+  const save = jest.fn();
+  const Host = ({ open }) => (
+    <Modal open={open} title="Simpan?" confirmText="Ya" onConfirm={save} onOpenChange={() => {}} />
+  );
+  const { rerender } = render(<Host open />);
+  fireEvent.click(button());
+  await act(async () => {});
+  rerender(<Host open={false} />);
+  rerender(<Host open />);
+  fireEvent.click(button());
+  await act(async () => {});
+  expect(save).toHaveBeenCalledTimes(2);
+});
