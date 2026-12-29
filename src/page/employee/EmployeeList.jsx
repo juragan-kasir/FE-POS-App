@@ -36,6 +36,7 @@ import DataTable from "@/components/ui/DataTable";
 import TableActions from "@/components/ui/TableActions";
 import TableToolbar from "@/components/ui/TableToolbar";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import { canAccess } from "@/utils/permission";
 import { useLocations } from "@/queries/useLocations";
 import { dateLocale } from "@/lib/locale";
@@ -380,7 +381,7 @@ const EmployeeList = () => {
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                <StatGrid>
                   <StatCard
                     label={t("page.employee.table.total")}
                     value={formatQty(total)}
@@ -409,7 +410,7 @@ const EmployeeList = () => {
                     variant="inactive"
                     subtitle={t("page.employee.table.attentionNeeded")}
                   />
-                </div>
+                </StatGrid>
               )}
 
               <div data-tour="employee-table" className="mt-6">

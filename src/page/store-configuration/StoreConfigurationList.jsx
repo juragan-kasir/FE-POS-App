@@ -8,6 +8,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import DataTable from "@/components/ui/DataTable";
 import TableActions from "@/components/ui/TableActions";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import { AccessDenied } from "@/components/ui/RequireRole";
 import { Button } from "@/components/ui/button";
 import { getStoreConfigurations } from "@/services/location";
@@ -27,7 +28,7 @@ const StoreConfigurationStats = ({ rows, total }) => {
   const active = rows.filter((row) => row.status === "active").length;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <StatGrid>
       <StatCard
         label={t("page.storeConfiguration.stats.total")}
         value={formatQty(total)}
@@ -36,24 +37,24 @@ const StoreConfigurationStats = ({ rows, total }) => {
         subtitle={t("page.storeConfiguration.stats.totalSub")}
       />
       {complete && (
-        <>
-          <StatCard
-            label={t("page.location.stats.active")}
-            value={formatQty(active)}
-            icon={CheckCircle}
-            variant="active"
-            subtitle={t("page.storeConfiguration.stats.activeSub")}
-          />
-          <StatCard
-            label={t("page.location.stats.inactive")}
-            value={formatQty(total - active)}
-            icon={XCircle}
-            variant="inactive"
-            subtitle={t("page.storeConfiguration.stats.notActiveSub")}
-          />
-        </>
+        <StatCard
+          label={t("page.location.stats.active")}
+          value={formatQty(active)}
+          icon={CheckCircle}
+          variant="active"
+          subtitle={t("page.storeConfiguration.stats.activeSub")}
+        />
       )}
-    </div>
+      {complete && (
+        <StatCard
+          label={t("page.location.stats.inactive")}
+          value={formatQty(total - active)}
+          icon={XCircle}
+          variant="inactive"
+          subtitle={t("page.storeConfiguration.stats.notActiveSub")}
+        />
+      )}
+    </StatGrid>
   );
 };
 

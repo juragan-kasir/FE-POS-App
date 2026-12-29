@@ -31,6 +31,7 @@ import { canAccess } from "@/utils/permission";
 import PageHeader from "@/components/ui/PageHeader";
 import AbortController from "@/components/organism/abort-controller";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import NoStore from "@/components/ui/NoStore";
 import { roleTypeLabelKey } from "./rolePermissions";
 import { useLocations } from "@/queries/useLocations";
@@ -162,7 +163,7 @@ const RoleManagement = () => {
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatGrid>
                   <StatCard
                     label={t("page.globalSetting.roleManagement.stats.total")}
                     value={stats.total ?? total}
@@ -187,7 +188,7 @@ const RoleManagement = () => {
                     icon={XCircle}
                     variant="red"
                   />
-                </div>
+                </StatGrid>
               )}
               <div data-tour="role-table">
                 <DataTable

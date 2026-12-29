@@ -23,6 +23,7 @@ import BusinessTripDownloadModal from "@/components/organism/business-trip-downl
 import { Combobox } from "@/components/ui/combobox";
 import AbortController from "@/components/organism/abort-controller";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import TableActions from "@/components/ui/TableActions";
 import { dateLocale } from "@/lib/locale";
 
@@ -299,7 +300,7 @@ const BusinessTripList = () => {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <StatGrid>
           <StatCard
             label={t("page.businessTrip.list.stats.total")}
             value={stats.total ?? total}
@@ -324,7 +325,7 @@ const BusinessTripList = () => {
             icon={Ban}
             variant="red"
           />
-        </div>
+        </StatGrid>
       )}
 
       {isError ? (

@@ -31,6 +31,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Loading } from "@/components/ui/loading";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -456,7 +457,7 @@ const IngredientList = () => {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+              <StatGrid>
                 <StatCard
                   label={t("page.ingredient.list.statTotal")}
                   value={totalItems}
@@ -481,7 +482,7 @@ const IngredientList = () => {
                   icon={XCircle}
                   variant="inactive"
                 />
-              </div>
+              </StatGrid>
             )}
 
             <div data-tour="ingredient-table" className="mt-6">

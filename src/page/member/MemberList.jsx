@@ -21,6 +21,7 @@ import {
   Star
 } from "lucide-react";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import { getAllMember, deleteMember } from "@/services/member";
 import { getAllMemberTier } from "@/services/member-tier";
 import { Button } from "@/components/ui/button";
@@ -404,7 +405,7 @@ const MemberList = () => {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <StatGrid>
                 <StatCard
                   label={t("page.member.list.totalMembers")}
                   value={stats.total}
@@ -429,7 +430,7 @@ const MemberList = () => {
                   icon={XCircle}
                   variant="red"
                 />
-              </div>
+              </StatGrid>
             ))}
 
           {isError ? (

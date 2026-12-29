@@ -39,6 +39,7 @@ import { canAccess } from "@/utils/permission";
 import { isAdminRole } from "@/utils/role";
 import AbortController from "@/components/organism/abort-controller";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import { Skeleton } from "@/components/ui/skeleton";
 import TableActions from "@/components/ui/TableActions";
 import { qk } from "@/queries/keys";
@@ -419,7 +420,7 @@ const LocationList = () => {
               </>
             ) : (
               <>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <StatGrid>
                   <StatCard
                     label={t("page.location.stats.total")}
                     value={formatQty(data?.stats?.total ?? data?.total ?? 0)}
@@ -434,8 +435,6 @@ const LocationList = () => {
                     variant="gold"
                     subtitle={`${(data?.stats?.total ?? 0) > 0 ? Math.round(((data?.stats?.cities ?? 0) / (data?.stats?.total ?? 1)) * 100) : 0}% ${t("page.location.stats.citiesSub")}`}
                   />
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <StatCard
                     label={t("page.location.stats.active")}
                     value={formatQty(data?.stats?.active ?? 0)}
@@ -457,7 +456,7 @@ const LocationList = () => {
                     variant="draft"
                     subtitle={t("page.location.stats.draftSub")}
                   />
-                </div>
+                </StatGrid>
               </>
             )}
 

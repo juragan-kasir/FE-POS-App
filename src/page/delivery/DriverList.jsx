@@ -17,6 +17,7 @@ import DataTable from "@/components/ui/DataTable";
 import TableActions from "@/components/ui/TableActions";
 import TableToolbar from "@/components/ui/TableToolbar";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import PageHeader from "@/components/ui/PageHeader";
 import Modal from "@/components/organism/modal";
 import { canAccess } from "@/utils/permission";
@@ -324,7 +325,7 @@ const DriverList = () => {
         </div>
       ) : (
         <div className="space-y-4 mb-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <StatGrid>
             <StatCard
               label={t("page.delivery.driver.stats.total")}
               value={stats.total}
@@ -337,8 +338,6 @@ const DriverList = () => {
               icon={Truck}
               variant="active"
             />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <StatCard
               label={t("page.delivery.driver.stats.busy")}
               value={stats.busy}
@@ -357,7 +356,7 @@ const DriverList = () => {
               icon={Car}
               variant="inactive"
             />
-          </div>
+          </StatGrid>
         </div>
       )}
 

@@ -30,6 +30,7 @@ import { canAccess } from "@/utils/permission";
 import AbortController from "@/components/organism/abort-controller";
 import Modal from "@/components/organism/modal";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import TableActionLegend from "@/components/ui/TableActionLegend";
 import PageHeader from "@/components/ui/PageHeader";
 import MenuTabs from "@/components/ui/MenuTabs";
@@ -364,7 +365,7 @@ const AdminList = () => {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5">
+              <StatGrid>
                 <StatCard
                   label={t("page.user.adminList.statsTotal")}
                   value={formatQty(data?.stats?.total || total)}
@@ -393,7 +394,7 @@ const AdminList = () => {
                   icon={XCircle}
                   variant="inactive"
                 />
-              </div>
+              </StatGrid>
             )}
 
             <div data-tour="user-table">

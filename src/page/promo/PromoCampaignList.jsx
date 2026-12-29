@@ -33,6 +33,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import DataTable from "@/components/ui/DataTable";
 import TableActions from "@/components/ui/TableActions";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import PageHeader from "@/components/ui/PageHeader";
 import TableToolbar from "@/components/ui/TableToolbar";
 import { Combobox } from "@/components/ui/combobox";
@@ -432,7 +433,7 @@ const PromoCampaignList = () => {
         )}
       </PageHeader>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <StatGrid wide>
         <StatCard
           label={t("page.promo.stats.totalCampaigns")}
           value={stats.totalCampaigns || 0}
@@ -458,7 +459,7 @@ const PromoCampaignList = () => {
           icon={Percent}
           isLoading={isLoading}
         />
-      </div>
+      </StatGrid>
 
       <div className="bg-card rounded-xl border border-border p-4">
         <DataTable

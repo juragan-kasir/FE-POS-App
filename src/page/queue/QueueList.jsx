@@ -13,6 +13,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import DataTable from "@/components/ui/DataTable";
 import TableActions from "@/components/ui/TableActions";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import PageHeader from "@/components/ui/PageHeader";
 import TableToolbar from "@/components/ui/TableToolbar";
 import Modal from "@/components/organism/modal";
@@ -320,7 +321,7 @@ const QueueList = () => {
         description={t("page.queue.list.description")}
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <StatGrid>
         <StatCard
           label={t("page.queue.stats.totalToday")}
           value={stats.totalToday || 0}
@@ -347,7 +348,7 @@ const QueueList = () => {
           icon={Timer}
           isLoading={isLoading}
         />
-      </div>
+      </StatGrid>
 
       <div className="bg-card rounded-xl border border-border p-4">
         <DataTable

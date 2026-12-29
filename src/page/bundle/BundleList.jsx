@@ -20,6 +20,7 @@ import TableActions from "@/components/ui/TableActions";
 import TableToolbar from "@/components/ui/TableToolbar";
 import AbortController from "@/components/organism/abort-controller";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import NoStore from "@/components/ui/NoStore";
 import StoreFilterField from "@/components/ui/StoreFilterField";
 import PageHeader from "@/components/ui/PageHeader";
@@ -518,13 +519,11 @@ const BundleList = () => {
         <NoStore />
       ) : (
         <>
-          <div className="flex flex-wrap gap-4">
-            {statCards.map((card, i) => (
-              <div key={i} className="w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)]">
-                <StatCard {...card} />
-              </div>
+          <StatGrid>
+            {statCards.map((card) => (
+              <StatCard key={card.label} {...card} />
             ))}
-          </div>
+          </StatGrid>
 
           <TipsCard tips={[t("page.bundle.tip1"), t("page.bundle.tip2"), t("page.bundle.tip3")]} />
 

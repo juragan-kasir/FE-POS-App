@@ -40,6 +40,7 @@ import Modal from "@/components/organism/modal";
 import { Combobox } from "@/components/ui/combobox";
 import AbortController from "@/components/organism/abort-controller";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import TableActions from "@/components/ui/TableActions";
 import { cn } from "@/lib/utils";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
@@ -515,7 +516,7 @@ const GoodsRequestList = () => {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <StatGrid>
               <StatCard
                 label={t("page.goodsRequest.list.stats.total")}
                 value={stats.total ?? total}
@@ -540,7 +541,7 @@ const GoodsRequestList = () => {
                 icon={XCircle}
                 variant="red"
               />
-            </div>
+            </StatGrid>
           )}
 
           {isError ? (

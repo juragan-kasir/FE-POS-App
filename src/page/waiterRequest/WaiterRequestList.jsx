@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
 import DataTable from "@/components/ui/DataTable";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import PageHeader from "@/components/ui/PageHeader";
 import TableToolbar from "@/components/ui/TableToolbar";
 import StoreFilterField from "@/components/ui/StoreFilterField";
@@ -388,7 +389,7 @@ const WaiterRequestList = () => {
         </Button>
       </PageHeader>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <StatGrid>
         <StatCard
           label={t("page.waiterRequest.stats.total")}
           value={totalAll}
@@ -409,7 +410,7 @@ const WaiterRequestList = () => {
           isLoading={isLoading}
           className="border-blue-200 dark:border-blue-800"
         />
-      </div>
+      </StatGrid>
 
       {isError ? (
         <AbortController refetch={refetch} />

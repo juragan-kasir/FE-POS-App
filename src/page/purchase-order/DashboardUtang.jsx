@@ -16,6 +16,7 @@ import {
 import { getAPDashboard } from "@/services/purchase-payment";
 import { Card } from "@/components/ui/card";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import DataTable from "@/components/ui/DataTable";
 import { Skeleton } from "@/components/ui/skeleton";
 import NoStore from "@/components/ui/NoStore";
@@ -280,7 +281,7 @@ const DashboardUtang = () => {
             </>
           ) : (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
+              <StatGrid wide>
                 <StatCard
                   label={t("page.apDashboard.card.supplierCount")}
                   value={summary.supplierCount || 0}
@@ -304,7 +305,7 @@ const DashboardUtang = () => {
                   icon={AlertTriangle}
                   variant={summary.outstandingPOCount > 0 ? "inactive" : "default"}
                 />
-              </div>
+              </StatGrid>
               <Card className="p-5">
                 <h3 className="text-lg font-semibold mb-4">
                   {t("page.apDashboard.supplierTitle")}
