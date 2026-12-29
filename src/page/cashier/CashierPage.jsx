@@ -742,6 +742,11 @@ const CashierPage = () => {
                             ? "border-border/60 bg-card/60 hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
                             : "border-amber-500/50 bg-warning/10 text-amber-700 hover:bg-warning/15 dark:text-amber-400"
                         }`}
+                        aria-label={
+                          currentRegister
+                            ? t("page.cashier.shift.active")
+                            : t("page.cashier.shift.open")
+                        }
                         onClick={() =>
                           navigate(
                             currentRegister ? CASH_REGISTER_PATHS.current : CASH_REGISTER_PATHS.open
