@@ -15,6 +15,8 @@ if (!globalThis.ResizeObserver) globalThis.ResizeObserver = ResizeObserverStub;
 if (!Element.prototype.hasPointerCapture) Element.prototype.hasPointerCapture = () => false;
 if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {};
 
+// Tabs between merged menus have their own test (menuTabs).
+jest.mock("@/components/ui/MenuTabs", () => () => null);
 jest.mock("react-router-dom", () => ({
   useNavigate: () => jest.fn(),
 

@@ -10,7 +10,7 @@ const SHORT_MENU = [
   { href: "/ingredient", i18nKey: "sidebar.bahanBaku" },
   { href: "/purchase-order", i18nKey: "sidebar.short.shopping" },
   { href: "/expense", i18nKey: "sidebar.short.expenses" },
-  { href: "/report/daily", i18nKey: "sidebar.laporanHarian" },
+  { href: "/report/daily", i18nKey: "sidebar.laporan" },
   { href: "/employee-list", i18nKey: "sidebar.short.employees" }
 ];
 
@@ -22,11 +22,16 @@ export const pickShortMenu = (posItems, categories) => {
     [
       ...posItems,
       ...categories.flatMap((c) => (c.sections || []).flatMap((s) => s.items || []))
-    ].map((item) => [item.href, item])
+    ].flatMap((item) =>
+      // A merged menu answers for its whole group, so an account without the
+      // first page still gets the entry (it opens the tab it does have).
+      (item.covers || [item.href]).map((href) => [href, item])
+    )
   );
   return SHORT_MENU.filter(({ href }) => available.has(href)).map((item) => ({
     ...available.get(item.href),
-    ...item
+    ...item,
+    href: available.get(item.href).href
   }));
 };
 

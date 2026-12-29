@@ -16,6 +16,7 @@ import { Loading } from "@/components/ui/loading";
 import { Skeleton } from "@/components/ui/skeleton";
 import Modal from "@/components/organism/modal";
 import PageHeader from "@/components/ui/PageHeader";
+import MenuTabs from "@/components/ui/MenuTabs";
 import {
   User,
   Users,
@@ -349,6 +350,7 @@ const EmployeeList = () => {
           </Button>
         )}
       </PageHeader>
+      <MenuTabs />
 
       <div>
         {locData && (locData?.data || []).length === 0 ? (

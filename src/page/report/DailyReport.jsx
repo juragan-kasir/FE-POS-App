@@ -10,6 +10,7 @@ import ReportTable from "@/components/organism/ReportTable";
 import NoStore from "@/components/ui/NoStore";
 import { useLocations } from "@/queries/useLocations";
 import PageHeader from "@/components/ui/PageHeader";
+import MenuTabs from "@/components/ui/MenuTabs";
 import ProfitPerProductLink from "./ProfitPerProductLink";
 
 const DailyReport = () => {
@@ -57,6 +58,7 @@ const DailyReport = () => {
         <DatePicker date={startDate} setDate={setStartDate} />
         <DatePicker date={endDate} setDate={setEndDate} minDate={startDate} />
       </PageHeader>
+      <MenuTabs />
 
       {locData && (locData?.data || []).length === 0 ? (
         <NoStore />

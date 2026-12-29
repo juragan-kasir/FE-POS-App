@@ -20,6 +20,7 @@ import { getXReport, getZReport, getCashRegisterHistory } from "@/services/cash-
 import { isCashPayment } from "@/utils/payment";
 import { useGlobalStoreFilter } from "@/hooks/useGlobalStoreFilter";
 import PageHeader from "@/components/ui/PageHeader";
+import MenuTabs from "@/components/ui/MenuTabs";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -667,6 +668,7 @@ const XZReport = () => {
             { i18nKey: "page.cashRegister.xz.breadcrumb" }
           ]}
         />
+        <MenuTabs />
         <div className="flex min-h-full w-full">
           <NoStore />
         </div>
@@ -706,6 +708,7 @@ const XZReport = () => {
           </Button>
         </div>
       </PageHeader>
+      <MenuTabs />
 
       {isSuperAdmin && (
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 bg-card/40 backdrop-blur-sm rounded-2xl border border-border/60 p-3 shadow-[0_4px_20px_rgb(0,0,0,0.015)]">

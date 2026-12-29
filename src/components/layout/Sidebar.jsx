@@ -49,6 +49,7 @@ import { canOpenMenu, isMenuActive } from "@/utils/pageAccess";
 import { canonicalLocationNavItems, withCanonicalLocationItems } from "@/lib/canonical-nav";
 import SignOutConfirm from "./SignOutConfirm";
 import NavigationModal from "./NavigationModal";
+import { mergeCategoryTabs, mergeMenuTabs } from "@/lib/menu-tabs";
 import { filterCategoriesByModules, filterMenuByModules } from "@/lib/modules";
 import { useModulesStore } from "@/state/modules";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
@@ -108,10 +109,12 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
       base = filterNavCategoriesByPermission(navCategories.admin || [], user, () => true);
     // Tenant and Store Configuration sit in the Location category, gated by
     // the canonical permissions (independent of roleType/accessMenu).
-    return withCanonicalLocationItems(filterCategoriesByModules(base, modules), {
-      canAdministerTenants,
-      canManageStores
-    });
+    return mergeCategoryTabs(
+      withCanonicalLocationItems(filterCategoriesByModules(base, modules), {
+        canAdministerTenants,
+        canManageStores
+      })
+    );
   }, [hasAccessMenu, isMenuControlled, user, canAdministerTenants, canManageStores, modules]);
 
   const directItems = useMemo(() => {
@@ -211,6 +214,24 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
     return () => clearTimeout(id);
   }, [navModalOpen, logoutModal, syncHoverState]);
 
+  // A page that is still loading can swallow the mouseleave: the menu then stays
+  // open over the page. Check again shortly after a page change, and on any
+  // mouse movement outside the menu.
+  useEffect(() => {
+    if (!isHovered) return undefined;
+    const id = setTimeout(syncHoverState, 400);
+    const onMouseMove = (e) => {
+      if (asideRef.current?.contains(e.target)) return;
+      setIsHovered(false);
+      onHoverChange?.(true);
+    };
+    document.addEventListener("mousemove", onMouseMove, { passive: true });
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener("mousemove", onMouseMove);
+    };
+  }, [isHovered, location.pathname, syncHoverState, onHoverChange]);
+
   const handleMouseEnter = useCallback(() => {
     setIsHovered(true);
     onHoverChange?.(false);
@@ -255,12 +276,14 @@ const Sidebar = ({ collapsed = true, expandWidthClass = "w-64", onToggle, onHove
   const visiblePosItems = useMemo(() => {
     if (isMenuControlled) {
       const directHrefs = new Set(directItems.map((item) => item.href));
-      return filterMenuByModules(posItems, modules).filter(
-        (item) => !directHrefs.has(item.href) && hasMenuAccess(user, item.href, ["view"])
+      return mergeMenuTabs(
+        filterMenuByModules(posItems, modules).filter(
+          (item) => !directHrefs.has(item.href) && hasMenuAccess(user, item.href, ["view"])
+        )
       );
     }
     if (isCashierRole(user)) return [];
-    return filterMenuByModules(posItems, modules);
+    return mergeMenuTabs(filterMenuByModules(posItems, modules));
   }, [isMenuControlled, posItems, directItems, user, modules]);
 
   // Owners and outlet admins start with the short menu. Accounts whose menu the
