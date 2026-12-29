@@ -166,6 +166,7 @@ const DataTable = ({
           {
             header: (
               <Checkbox
+                aria-label={t("common.selectAll")}
                 checked={
                   currentPageSelectableIds.length === 0
                     ? false
@@ -180,6 +181,7 @@ const DataTable = ({
             render: (row) =>
               isRowSelectable(row) ? (
                 <Checkbox
+                  aria-label={t("common.selectRow")}
                   checked={selectedIds.includes(getRowId(row))}
                   onCheckedChange={() => toggleSelectRow(row)}
                 />

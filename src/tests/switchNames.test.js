@@ -26,3 +26,10 @@ test("every Switch in the app has a name", () => {
   });
   expect(unnamed).toEqual([]);
 });
+
+test("the tick boxes of a table say what they select", () => {
+  const code = fs.readFileSync(path.resolve("src/components/ui/DataTable.jsx"), "utf8");
+  const boxes = [...code.matchAll(/<Checkbox[\s\S]*?\/>/g)].map(([tag]) => tag);
+  expect(boxes).toHaveLength(2);
+  boxes.forEach((tag) => expect(tag).toMatch(/aria-label=/));
+});
