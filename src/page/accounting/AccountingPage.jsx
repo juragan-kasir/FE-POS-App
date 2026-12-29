@@ -138,6 +138,7 @@ const JOURNAL_SOURCES = [
   "stock_transfer_cancel",
   "manual",
   "manual_reversal",
+  "cash_variance",
   "opening_balance",
   "opening_balance_reversal"
 ];

@@ -483,14 +483,14 @@ describe("CashRegisterDetail — variance review", () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  test("a rejected variance states that the register stays closed with unchanged figures", async () => {
+  test("a rejected variance states that the register stays closed and is not booked", async () => {
     renderDetail(row({ varianceApprovalStatus: "rejected" }), snapshotReport("closed", "rejected"));
 
     const region = await reviewRegion();
     expect(await within(region).findByText("Rejected")).toBeInTheDocument();
     expect(
       within(region).getByText(
-        "Decision recorded. The register stays closed and its figures are unchanged."
+        "Decision recorded. The register stays closed and the variance is not booked."
       )
     ).toBeInTheDocument();
   });
