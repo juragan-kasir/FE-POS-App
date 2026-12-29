@@ -7661,6 +7661,7 @@
   "page.accounting.journal.pageInfo": "Halaman {{page}} dari {{pages}}",
   "page.accounting.journal.source.order": "Pesanan",
   "page.accounting.journal.source.expense": "Pengeluaran",
+  "page.accounting.journal.source.cash_movement": "Kas Laci",
   "page.accounting.journal.source.manual": "Manual",
   "page.accounting.journal.source.manual_reversal": "Pembalikan Manual",
   "page.accounting.journal.source.cogs": "HPP",
