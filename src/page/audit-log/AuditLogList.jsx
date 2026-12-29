@@ -292,6 +292,7 @@ const AuditLogList = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     <Button
+                      aria-label={t("common.previousPage")}
                       variant="outline"
                       size="sm"
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
@@ -302,6 +303,7 @@ const AuditLogList = () => {
                       {page} / {pagination.totalPages}
                     </span>
                     <Button
+                      aria-label={t("common.nextPage")}
                       variant="outline"
                       size="sm"
                       onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}

@@ -553,6 +553,7 @@ const AddBundle = () => {
                           <Button
                             variant="destructive"
                             size="icon"
+                            aria-label={t("common.delete")}
                             className="h-9 w-9 text-destructive hover:text-destructive"
                             onClick={() => setItemRemove(index)}
                             disabled={bundleItems.length <= 1}>

@@ -1029,7 +1029,11 @@ const AddDiscount = () => {
                           </p>
                         </div>
                       </div>
-                      <Switch checked={field.value} onCheckedChange={field.onChange} />
+                      <Switch
+                        aria-label={t("common.status")}
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
                     </div>
                     <FormMessage />
                   </FormItem>

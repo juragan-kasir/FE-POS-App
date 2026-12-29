@@ -60,6 +60,7 @@ const ProductExtrasStep = ({ form, extras }) => {
               </p>
             </div>
             <Switch
+              aria-label={t("page.product.form.hasVariant")}
               checked={form.watch("isOption") || variantGroups.length > 0}
               onCheckedChange={handleToggleOption}
             />
@@ -200,6 +201,7 @@ const ProductExtrasStep = ({ form, extras }) => {
               </p>
             </div>
             <Switch
+              aria-label={t("page.product.form.hasModifier")}
               checked={form.watch("hasModifiers") || modifierItems.length > 0}
               onCheckedChange={handleToggleModifier}
             />
@@ -408,7 +410,11 @@ const ProductExtrasStep = ({ form, extras }) => {
                         </p>
                       </div>
                     </div>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                    <Switch
+                      aria-label={t("common.status")}
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
                   </div>
                 </FormItem>
               )}
@@ -449,7 +455,11 @@ const ProductExtrasStep = ({ form, extras }) => {
                         </p>
                       </div>
                     </div>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                    <Switch
+                      aria-label={t("page.product.form.available")}
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
                   </div>
                 </FormItem>
               )}

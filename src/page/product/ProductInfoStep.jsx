@@ -199,7 +199,12 @@ const ProductInfoStep = ({
               </div>
             </div>
             <CollapsibleTrigger asChild>
-              <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0">
+              <Button
+                aria-label={t("page.product.form.optionalInfo")}
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 shrink-0">
                 <ChevronDown
                   size={18}
                   className={`transition-transform duration-200 ${optionalOpen ? "rotate-180" : ""}`}

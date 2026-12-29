@@ -362,14 +362,15 @@ const EditMemberTier = () => {
                     {t("page.memberTier.edit.selectIcon")}
                   </p>
                   <div role="group" aria-labelledby="member-tier-icon" className="flex gap-2">
-                    {icons.map((icon) => {
+                    {icons.map((icon, index) => {
                       const Icon = icon.component;
                       const isSelected = formData.selectedIcon === icon.name;
                       return (
                         <button
                           type="button"
-                          aria-label={icon.name}
                           key={icon.name}
+                          aria-label={`${t("page.memberTier.edit.selectIcon")} ${index + 1}`}
+                          aria-pressed={isSelected}
                           onClick={() => handleInputChange("selectedIcon", icon.name)}
                           className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all disabled:opacity-40 ${
                             isSelected
@@ -390,12 +391,14 @@ const EditMemberTier = () => {
                     {t("page.memberTier.edit.badgeColor")}
                   </p>
                   <div role="group" aria-labelledby="member-tier-color" className="flex gap-2">
-                    {colors.map((color) => {
+                    {colors.map((color, index) => {
                       const isSelected = formData.selectedColor === color.value;
                       return (
                         <button
                           type="button"
                           key={color.name}
+                          aria-label={`${t("page.memberTier.edit.badgeColor")} ${index + 1}`}
+                          aria-pressed={isSelected}
                           onClick={() => handleInputChange("selectedColor", color.value)}
                           className={`w-8 h-8 rounded-full transition-all disabled:opacity-40 ${
                             color.tailwind
@@ -494,6 +497,7 @@ const EditMemberTier = () => {
                   </div>
                 </div>
                 <Switch
+                  aria-label={t("common.status")}
                   checked={formData.isActive}
                   onCheckedChange={(checked) => handleInputChange("isActive", checked)}
                 />

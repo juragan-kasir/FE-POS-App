@@ -697,7 +697,11 @@ const InvoicePage = () => {
                         </h3>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Switch checked={showAddress} onCheckedChange={setShowAddress} />
+                        <Switch
+                          aria-label={t("page.invoice.storeAddress")}
+                          checked={showAddress}
+                          onCheckedChange={setShowAddress}
+                        />
                       </div>
                     </div>
                     {hasStore ? (
@@ -822,7 +826,11 @@ const InvoicePage = () => {
                         <h3 className="text-base font-semibold">{t("page.invoice.memberInfo")}</h3>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Switch checked={showMemberInfo} onCheckedChange={setShowMemberInfo} />
+                        <Switch
+                          aria-label={t("page.invoice.memberInfo")}
+                          checked={showMemberInfo}
+                          onCheckedChange={setShowMemberInfo}
+                        />
                       </div>
                     </div>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -837,6 +845,7 @@ const InvoicePage = () => {
                           </div>
                         </div>
                         <Switch
+                          aria-label={t("page.invoice.memberName")}
                           checked={memberFieldsVisible.name ?? true}
                           onCheckedChange={(v) =>
                             setMemberFieldsVisible((prev) => ({ ...prev, name: v }))
@@ -854,6 +863,7 @@ const InvoicePage = () => {
                           </div>
                         </div>
                         <Switch
+                          aria-label={t("page.invoice.memberTier")}
                           checked={memberFieldsVisible.tier ?? true}
                           onCheckedChange={(v) =>
                             setMemberFieldsVisible((prev) => ({ ...prev, tier: v }))
@@ -873,6 +883,7 @@ const InvoicePage = () => {
                           </div>
                         </div>
                         <Switch
+                          aria-label={t("page.invoice.totalPoints")}
                           checked={memberFieldsVisible.points ?? true}
                           onCheckedChange={(v) =>
                             setMemberFieldsVisible((prev) => ({ ...prev, points: v }))
@@ -892,6 +903,7 @@ const InvoicePage = () => {
                         <h3 className="text-base font-semibold">{t("page.invoice.socialMedia")}</h3>
                       </div>
                       <Switch
+                        aria-label={t("page.invoice.socialMedia")}
                         checked={showSocialMedia}
                         onCheckedChange={setShowSocialMedia}
                         disabled={!hasSocialMedia}

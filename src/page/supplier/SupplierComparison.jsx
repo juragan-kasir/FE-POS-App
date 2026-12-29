@@ -356,7 +356,11 @@ const SupplierComparison = () => {
         ]}
         title={t("page.supplier.comparison.title")}
         description={t("page.supplier.comparison.subtitle")}>
-        <Button variant="outline" size="icon" onClick={() => navigate("/supplier")}>
+        <Button
+          aria-label={t("common.back")}
+          variant="outline"
+          size="icon"
+          onClick={() => navigate("/supplier")}>
           <ArrowLeft size={16} />
         </Button>
       </PageHeader>

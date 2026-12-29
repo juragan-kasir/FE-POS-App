@@ -4,6 +4,7 @@ import "@testing-library/jest-dom";
 import { QueryClient, QueryClientProvider } from "react-query";
 import AddProduct from "../page/product/AddProduct";
 import { getAllCategoryActive } from "@/services/category";
+import { addProduct } from "@/services/product";
 import { useModulesStore } from "@/state/modules";
 
 jest.mock("react-router-dom", () => ({
@@ -226,4 +227,15 @@ describe("AddProduct — selling by recipe follows the Produksi module", () => {
     await screen.findByRole("radio", { name: /inventoryMode\.stocked/ });
     expect(screen.queryByRole("radio", byRecipe)).not.toBeInTheDocument();
   });
+});
+
+// Found by qa/e2e: "Simpan Draft" on an untouched form sent a product without a name.
+test("AddProduct — a draft needs a name before anything is sent", async () => {
+  getAllCategoryActive.mockResolvedValue({ data: [] });
+  addProduct.mockClear();
+  renderPage();
+  fireEvent.click(await screen.findByText("page.product.form.saveDraft"));
+  fireEvent.click(await screen.findByText("page.product.form.saveDraftConfirm"));
+  expect(await screen.findByText("page.product.form.requiredName")).toBeInTheDocument();
+  expect(addProduct).not.toHaveBeenCalled();
 });

@@ -45,7 +45,11 @@ const SupplierStatusField = ({ form }) => {
             control={form.control}
             name="isActive"
             render={({ field }) => (
-              <Switch checked={field.value} onCheckedChange={field.onChange} />
+              <Switch
+                aria-label={t("common.status")}
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
             )}
           />
         </div>
