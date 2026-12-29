@@ -709,6 +709,11 @@ const CashierPage = () => {
                         className="relative rounded-xl border-border/60 bg-card/60 hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-all"
                         data-shortcut="tables"
                         aria-keyshortcuts="F9"
+                        aria-label={
+                          tablesNotAvailable > 0
+                            ? `${t("page.cashier.tables.button")} (${tablesNotAvailable})`
+                            : t("page.cashier.tables.button")
+                        }
                         onClick={() => setShowTables(true)}>
                         <Armchair size={16} />
                         <span className="hidden lg:inline">{t("page.cashier.tables.button")}</span>
