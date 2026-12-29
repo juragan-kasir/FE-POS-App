@@ -251,7 +251,7 @@ const CashMovements = ({ registerId, canManage }) => {
                     </Button>
                   </>
                 )}
-                {canManage && mv.status === "active" && (
+                {canManage && mv.status === "active" && !mv.reversalOfId && (
                   <Button
                     size="sm"
                     variant="outline"

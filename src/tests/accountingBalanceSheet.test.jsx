@@ -39,7 +39,10 @@ jest.mock("@/services/accounting", () => ({
   getTrialBalance: jest.fn(),
   getIncomeStatement: jest.fn(),
   getBalanceSheet: jest.fn(),
-  getAccountingOverview: jest.fn()
+  getAccountingOverview: jest.fn(),
+  getOpeningBalance: jest.fn(() => Promise.resolve({ data: { entry: null, booked: null } })),
+  createOpeningBalance: jest.fn(),
+  cancelOpeningBalance: jest.fn()
 }));
 
 jest.mock("@/queries/useLocations", () => ({
@@ -88,6 +91,9 @@ test("the rows of each group add up to its total, drawings as a minus", async ()
   expect(row("2000 · Payable")).not.toContain("-");
   expect(row("3000 · Capital")).not.toContain("-");
   expect(row("3200 · Drawings")).toContain("-");
+  // the footer read the wrong level of the answer and always said "unbalanced, Rp 0"
+  expect(screen.getByText(/Balance sheet balanced|balanced/i).textContent).toMatch(/55\.000/);
+  expect(screen.queryByText(/unbalanced|not balanced/i)).toBeNull();
 });
 
 test("a drawer journal is labelled in words", async () => {

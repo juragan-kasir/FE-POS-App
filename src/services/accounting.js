@@ -93,3 +93,20 @@ export const getBalanceSheet = async (payload) => {
   if (status !== 200) throw Error(`${data.message}`);
   return data;
 };
+
+export const getOpeningBalance = async ({ store, date }) => {
+  const { data } = await axiosInstance.get("/accounting/opening-balance", {
+    params: { store, date: date || undefined }
+  });
+  return data;
+};
+
+export const createOpeningBalance = async (payload) => {
+  const { data } = await axiosInstance.post("/accounting/opening-balance", payload);
+  return data;
+};
+
+export const cancelOpeningBalance = async (store) => {
+  const { data } = await axiosInstance.delete("/accounting/opening-balance", { params: { store } });
+  return data;
+};
