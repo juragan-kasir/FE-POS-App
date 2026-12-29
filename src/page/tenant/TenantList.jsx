@@ -19,6 +19,7 @@ import DataTable from "@/components/ui/DataTable";
 import TableToolbar from "@/components/ui/TableToolbar";
 import TableActions from "@/components/ui/TableActions";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import { AccessDenied } from "@/components/ui/RequireRole";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Combobox } from "@/components/ui/combobox";
@@ -418,7 +419,7 @@ const TenantList = () => {
         <AbortController refetch={refetch} />
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <StatGrid>
             <StatCard
               label={t(`${P}.stats.total`)}
               value={countOf(totalCount)}
@@ -440,7 +441,7 @@ const TenantList = () => {
               variant="inactive"
               subtitle={t(`${P}.stats.suspendedSub`)}
             />
-          </div>
+          </StatGrid>
 
           <DataTable
             columns={columns}

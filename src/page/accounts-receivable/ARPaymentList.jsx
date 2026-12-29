@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { formatCurrencyRupiah } from "@/utils/formatter-currency";
 import AbortController from "@/components/organism/abort-controller";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import PageHeader from "@/components/ui/PageHeader";
 import i18next from "i18next";
 import { dateLocale } from "@/lib/locale";
@@ -155,7 +156,7 @@ const ARPaymentList = () => {
         description={t("page.accountsReceivable.payment.description")}
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <StatGrid wide>
         <StatCard
           label={t("page.accountsReceivable.totalReceivable")}
           value={formatCurrencyRupiah(grandTotal)}
@@ -190,7 +191,7 @@ const ARPaymentList = () => {
             />
           );
         })}
-      </div>
+      </StatGrid>
 
       <div className="flex items-center gap-2">
         {["", "UNPAID", "PARTIAL", "OVERDUE"].map((s, idx) => (

@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { formatCurrencyRupiah } from "@/utils/formatter-currency";
 import AbortController from "@/components/organism/abort-controller";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocations } from "@/queries/useLocations";
 import PageHeader from "@/components/ui/PageHeader";
@@ -221,16 +222,13 @@ const AccountsReceivableList = () => {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1">
+              <StatGrid wide>
                 <StatCard
                   label={t("page.accountsReceivable.list.totalPiutang")}
                   value={formatCurrencyRupiah(grandTotal)}
                   icon={Building2}
                   variant="default"
                 />
-              </div>
-
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 {Object.entries(agingBuckets).map(([key, bucket]) => {
                   const lk = key.toLowerCase();
                   const icon = lk.includes("paid")
@@ -259,7 +257,7 @@ const AccountsReceivableList = () => {
                     />
                   );
                 })}
-              </div>
+              </StatGrid>
             </>
           )}
 

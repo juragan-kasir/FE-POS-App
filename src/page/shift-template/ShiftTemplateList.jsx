@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
 import Modal from "@/components/organism/modal";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import DataTable from "@/components/ui/DataTable";
 import TableToolbar from "@/components/ui/TableToolbar";
 import TableActions from "@/components/ui/TableActions";
@@ -224,7 +225,7 @@ const ShiftTemplateList = () => {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <StatGrid>
                 <StatCard
                   label={t("page.shiftTemplate.list.statsTotal")}
                   value={stats?.total ?? total}
@@ -241,8 +242,6 @@ const ShiftTemplateList = () => {
                     stats?.total ? `${Math.round((stats.totalActive / stats.total) * 100)}%` : "0%"
                   }
                 />
-              </div>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
                 <StatCard
                   label={t("page.shiftTemplate.list.statsDraft")}
                   value={stats?.totalDraft ?? 0}
@@ -259,7 +258,7 @@ const ShiftTemplateList = () => {
                   variant="inactive"
                   subtitle={t("page.shiftTemplate.list.statsAttention")}
                 />
-              </div>
+              </StatGrid>
             </>
           )}
 

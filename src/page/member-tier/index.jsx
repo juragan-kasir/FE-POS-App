@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { usePageParam, useSearchParam } from "@/hooks/usePageParam";
 import { Plus, Award, CheckCircle, FileEdit, XCircle, Eye, Edit, Trash2 } from "lucide-react";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import { toast } from "sonner";
 import { getAllMemberTier, deleteMemberTier } from "@/services/member-tier";
@@ -315,7 +316,7 @@ const MemberTier = () => {
                     ))}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <StatGrid>
                     <StatCard
                       label={t("page.memberTier.list.totalTiers")}
                       value={tiers.length}
@@ -340,7 +341,7 @@ const MemberTier = () => {
                       icon={XCircle}
                       variant="red"
                     />
-                  </div>
+                  </StatGrid>
                 )}
 
                 <div data-tour="tier-table" className="mt-6">

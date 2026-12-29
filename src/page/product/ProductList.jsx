@@ -40,6 +40,7 @@ import Modal from "@/components/organism/modal";
 import PageHeader from "@/components/ui/PageHeader";
 import UploadExcelModal from "@/components/organism/UploadExcelModal";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import { uploadProductExcel } from "@/services/product";
 import DataTable from "@/components/ui/DataTable";
 import TableToolbar from "@/components/ui/TableToolbar";
@@ -626,7 +627,7 @@ const ProductList = () => {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatGrid className="mb-4">
               <StatCard
                 label={t("page.product.stats.total")}
                 value={stats.total}
@@ -651,7 +652,7 @@ const ProductList = () => {
                 icon={FileEdit}
                 variant="draft"
               />
-            </div>
+            </StatGrid>
           )}
 
           <div data-tour="product-table" className="mt-6">

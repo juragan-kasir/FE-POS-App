@@ -48,6 +48,7 @@ import TableActions from "@/components/ui/TableActions";
 import { canAccess } from "@/utils/permission";
 import AbortController from "@/components/organism/abort-controller";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import NoStore from "@/components/ui/NoStore";
 import StoreFilter from "@/components/ui/StoreFilter";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -121,6 +122,7 @@ const ExpenseList = () => {
   );
   const summary = summaryData?.data || {};
   const periods = summary?.periods || {};
+  const hasPeriodSpend = Object.values(periods).some((amount) => Number(amount) > 0);
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery(
     [
@@ -655,7 +657,7 @@ const ExpenseList = () => {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <StatGrid>
                     <StatCard
                       label={t("page.expense.list.total")}
                       value={total}
@@ -668,8 +670,6 @@ const ExpenseList = () => {
                       icon={FileEdit}
                       variant="draft"
                     />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <StatCard
                       label={t("page.expense.list.pending")}
                       value={stats.pending || 0}
@@ -688,7 +688,7 @@ const ExpenseList = () => {
                       icon={XCircle}
                       variant="inactive"
                     />
-                  </div>
+                  </StatGrid>
                 </div>
               )}
 
@@ -705,7 +705,7 @@ const ExpenseList = () => {
                     </div>
                   ))}
                 </div>
-              ) : (
+              ) : hasPeriodSpend ? (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
@@ -713,7 +713,7 @@ const ExpenseList = () => {
                     </h3>
                     {isSummaryLoading && <Skeleton className="h-3 w-24" />}
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <StatGrid wide>
                     <StatCard
                       label={t("page.expense.list.period.daily")}
                       value={formatCurrency(periods.daily)}
@@ -738,9 +738,9 @@ const ExpenseList = () => {
                       icon={Calendar}
                       variant="gold"
                     />
-                  </div>
+                  </StatGrid>
                 </div>
-              )}
+              ) : null}
 
               {upcomingCount > 0 && (
                 <div className="flex flex-col sm:flex-row sm:items-start gap-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl p-4">

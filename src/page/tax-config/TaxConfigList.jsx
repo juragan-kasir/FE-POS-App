@@ -35,6 +35,7 @@ import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
 import { SearchInput } from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import { Loading } from "@/components/ui/loading";
 import { Skeleton } from "@/components/ui/skeleton";
 import Modal from "@/components/organism/modal";
@@ -457,7 +458,7 @@ const TaxConfigList = () => {
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatGrid>
                   <StatCard
                     label={t("page.taxConfig.stats.total")}
                     value={stats.total ?? total}
@@ -482,7 +483,7 @@ const TaxConfigList = () => {
                     icon={XCircle}
                     variant="inactive"
                   />
-                </div>
+                </StatGrid>
               )}
 
               <div data-tour="tax-table">

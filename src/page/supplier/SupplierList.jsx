@@ -38,6 +38,7 @@ import DataTable from "@/components/ui/DataTable";
 import TableToolbar from "@/components/ui/TableToolbar";
 import TableActions from "@/components/ui/TableActions";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import { canAccess } from "@/utils/permission";
 import AbortController from "@/components/organism/abort-controller";
 import NoStore from "@/components/ui/NoStore";
@@ -408,7 +409,7 @@ const SupplierList = () => {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            <StatGrid>
               <StatCard
                 label={t("page.supplier.stats.total")}
                 value={total}
@@ -433,7 +434,7 @@ const SupplierList = () => {
                 icon={FileEdit}
                 variant="draft"
               />
-            </div>
+            </StatGrid>
           )}
 
           {isError ? (

@@ -17,6 +17,7 @@ import {
 import { SearchInput } from "@/components/ui/SearchInput";
 import NoStore from "@/components/ui/NoStore";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import StoreFilterField from "@/components/ui/StoreFilterField";
 import DataTable from "@/components/ui/DataTable";
 import TableToolbar from "@/components/ui/TableToolbar";
@@ -312,7 +313,7 @@ const PurchaseReturnList = () => {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <StatGrid>
               <StatCard
                 label={t("page.purchaseReturn.list.title")}
                 value={total}
@@ -337,7 +338,7 @@ const PurchaseReturnList = () => {
                 icon={XCircle}
                 variant="inactive"
               />
-            </div>
+            </StatGrid>
           )}
 
           {isError ? (

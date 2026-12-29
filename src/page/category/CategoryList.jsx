@@ -45,6 +45,7 @@ import TableActions from "@/components/ui/TableActions";
 import TableToolbar from "@/components/ui/TableToolbar";
 import { canAccess } from "@/utils/permission";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import StoreFilterField from "@/components/ui/StoreFilterField";
 import NoStore from "@/components/ui/NoStore";
 import { useLocations } from "@/queries/useLocations";
@@ -516,7 +517,7 @@ const CategoryList = () => {
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+                <StatGrid>
                   <StatCard
                     label={t("page.category.list.statsTotal")}
                     value={statsTotal}
@@ -545,7 +546,7 @@ const CategoryList = () => {
                     variant="draft"
                     subtitle={`${statsTotal > 0 ? Math.round((draftCount / statsTotal) * 100) : 0}%`}
                   />
-                </div>
+                </StatGrid>
               )}
 
               <div data-tour="category-table" className="mt-6">

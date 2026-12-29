@@ -39,6 +39,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Modal from "@/components/organism/modal";
 import AbortController from "@/components/organism/abort-controller";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import NoStore from "@/components/ui/NoStore";
 import PageHeader from "@/components/ui/PageHeader";
 import { useLocations } from "@/queries/useLocations";
@@ -380,7 +381,7 @@ const ProductionOrderList = () => {
             </>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-4">
+              <StatGrid>
                 <StatCard
                   label={t("page.productionOrder.list.statTotal")}
                   value={stats.total ?? total}
@@ -393,8 +394,6 @@ const ProductionOrderList = () => {
                   icon={CheckCircle}
                   variant="active"
                 />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <StatCard
                   label={t("page.productionOrder.list.statInProgress")}
                   value={stats.inProgress ?? 0}
@@ -413,7 +412,7 @@ const ProductionOrderList = () => {
                   icon={FileEdit}
                   variant="gray"
                 />
-              </div>
+              </StatGrid>
             </>
           )}
 

@@ -35,6 +35,7 @@ import { format } from "date-fns";
 import AbortController from "@/components/organism/abort-controller";
 import NoStore from "@/components/ui/NoStore";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import StoreFilterField from "@/components/ui/StoreFilterField";
 import PageHeader from "@/components/ui/PageHeader";
 import { useLocations } from "@/queries/useLocations";
@@ -364,7 +365,7 @@ const ReservationList = () => {
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatGrid>
                   <StatCard
                     label={t("page.reservation.stats.total")}
                     value={stats.total ?? total}
@@ -389,7 +390,7 @@ const ReservationList = () => {
                     icon={XCircle}
                     variant="inactive"
                   />
-                </div>
+                </StatGrid>
               )}
               <div data-tour="reservation-table" className="mt-6">
                 <DataTable

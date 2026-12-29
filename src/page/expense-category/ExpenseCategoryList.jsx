@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import TableActions from "@/components/ui/TableActions";
 import { SearchInput } from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import DataTable from "@/components/ui/DataTable";
 import TableToolbar from "@/components/ui/TableToolbar";
 import { Loading } from "@/components/ui/loading";
@@ -272,7 +273,7 @@ const ExpenseCategoryList = () => {
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <StatGrid>
                   <StatCard
                     label={t("page.expenseCategory.list.total")}
                     value={totalStats}
@@ -297,7 +298,7 @@ const ExpenseCategoryList = () => {
                     icon={XCircle}
                     variant="inactive"
                   />
-                </div>
+                </StatGrid>
               )}
 
               <div>

@@ -16,6 +16,7 @@ import DataTable from "@/components/ui/DataTable";
 import TableToolbar from "@/components/ui/TableToolbar";
 import TableActions from "@/components/ui/TableActions";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import PageHeader from "@/components/ui/PageHeader";
 import Modal from "@/components/organism/modal";
 import { canAccess } from "@/utils/permission";
@@ -295,7 +296,7 @@ const DeliveryOrderList = () => {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatGrid className="mb-4">
           <StatCard
             label={t("page.delivery.stats.total")}
             value={stats.total}
@@ -320,7 +321,7 @@ const DeliveryOrderList = () => {
             icon={CheckCircle}
             variant="active"
           />
-        </div>
+        </StatGrid>
       )}
 
       <DataTable

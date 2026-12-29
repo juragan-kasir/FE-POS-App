@@ -35,6 +35,7 @@ import Modal from "@/components/organism/modal";
 import UploadExcelModal from "@/components/organism/UploadExcelModal";
 import { uploadDepartmentExcel } from "@/services/department";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import DataTable from "@/components/ui/DataTable";
 import TableToolbar from "@/components/ui/TableToolbar";
 import TableActions from "@/components/ui/TableActions";
@@ -381,7 +382,7 @@ const DepartmentList = () => {
                 </>
               ) : (
                 <>
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <StatGrid>
                     <StatCard
                       label={t("page.department.list.statsTotal")}
                       value={stats?.totalDepartemen ?? total}
@@ -396,8 +397,6 @@ const DepartmentList = () => {
                       variant="active"
                       subtitle={`${stats?.totalDepartemen ? Math.round((stats.totalDepartemenAktif / stats.totalDepartemen) * 100) : 0}${t("page.department.list.statsActivePercent")}`}
                     />
-                  </div>
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
                     <StatCard
                       label={t("page.department.list.statsDraft")}
                       value={stats?.totalDepartemenDraft ?? 0}
@@ -416,29 +415,14 @@ const DepartmentList = () => {
                       variant="inactive"
                       subtitle={t("page.department.list.statsAttention")}
                     />
-                    <div
+                    <StatCard
                       data-tour="department-stat-nodesc"
-                      className="bg-card p-6 rounded-xl shadow-sm border border-border flex justify-between items-center group hover:shadow-md transition-shadow">
-                      <div>
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-                          {t("page.department.list.statsNoDesc")}
-                        </p>
-                        <h3 className="text-3xl font-bold text-foreground">
-                          {stats?.totalTanpaDeskripsi ?? 0}
-                        </h3>
-                        <p className="text-xs font-semibold text-destructive flex items-center gap-1 mt-1">
-                          <AlertTriangle size={14} />
-                          {stats?.totalDepartemen
-                            ? Math.round((stats.totalTanpaDeskripsi / stats.totalDepartemen) * 100)
-                            : 0}
-                          {t("page.department.list.statsNoDescPercent")}
-                        </p>
-                      </div>
-                      <div className="w-14 h-14 rounded-2xl bg-destructive-container flex items-center justify-center text-destructive group-hover:scale-110 transition-transform">
-                        <AlertTriangle size={28} />
-                      </div>
-                    </div>
-                  </div>
+                      label={t("page.department.list.statsNoDesc")}
+                      value={stats?.totalTanpaDeskripsi ?? 0}
+                      icon={AlertTriangle}
+                      variant="warning"
+                    />
+                  </StatGrid>
                 </>
               )}
 

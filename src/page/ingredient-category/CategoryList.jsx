@@ -41,6 +41,7 @@ import { TipsCard } from "@/components/ui/tips-card";
 import { canAccess } from "@/utils/permission";
 import AbortController from "@/components/organism/abort-controller";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import NoStore from "@/components/ui/NoStore";
 import { useLocations } from "@/queries/useLocations";
 import PageHeader from "@/components/ui/PageHeader";
@@ -337,7 +338,7 @@ const CategoryList = () => {
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+                <StatGrid>
                   <StatCard
                     label={t("page.ingredientCategory.list.statTotal")}
                     value={statsTotal}
@@ -362,7 +363,7 @@ const CategoryList = () => {
                     icon={XCircle}
                     variant="inactive"
                   />
-                </div>
+                </StatGrid>
               )}
             </div>
 

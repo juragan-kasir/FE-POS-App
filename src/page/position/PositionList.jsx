@@ -35,6 +35,7 @@ import Modal from "@/components/organism/modal";
 import UploadExcelModal from "@/components/organism/UploadExcelModal";
 import { uploadPositionExcel } from "@/services/position";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import DataTable from "@/components/ui/DataTable";
 import TableToolbar from "@/components/ui/TableToolbar";
 import TableActions from "@/components/ui/TableActions";
@@ -414,7 +415,7 @@ const PositionList = () => {
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                <StatGrid>
                   <StatCard
                     label={t("page.position.stats.total")}
                     value={formatQty(total)}
@@ -443,7 +444,7 @@ const PositionList = () => {
                     variant="inactive"
                     subtitle={t("page.position.stats.inactiveSub")}
                   />
-                </div>
+                </StatGrid>
               )}
 
               <div data-tour="position-table" className="mt-6">

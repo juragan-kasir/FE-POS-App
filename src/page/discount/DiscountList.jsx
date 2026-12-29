@@ -39,6 +39,7 @@ import { Combobox } from "@/components/ui/combobox";
 import StoreFilterField from "@/components/ui/StoreFilterField";
 import { SearchInput } from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import { Loading } from "@/components/ui/loading";
 import { Skeleton } from "@/components/ui/skeleton";
 import Modal from "@/components/organism/modal";
@@ -580,7 +581,7 @@ const DiscountList = () => {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <StatGrid>
                 <StatCard
                   label={t("page.discount.list.total")}
                   value={statsTotal}
@@ -602,8 +603,6 @@ const DiscountList = () => {
                   variant="blue"
                   subtitle={`${statsTotal > 0 ? Math.round((upcomingCount / statsTotal) * 100) : 0}%`}
                 />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <StatCard
                   label={t("common.draft")}
                   value={draftCount}
@@ -625,7 +624,7 @@ const DiscountList = () => {
                   variant="expiring"
                   subtitle={`${activeCount > 0 ? Math.round((expiringCount / activeCount) * 100) : 0}% ${t("page.discount.list.ofActive")}`}
                 />
-              </div>
+              </StatGrid>
             </div>
           )}
 

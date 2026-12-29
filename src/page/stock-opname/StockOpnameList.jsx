@@ -32,6 +32,7 @@ import TableToolbar from "@/components/ui/TableToolbar";
 import { canAccess } from "@/utils/permission";
 import AbortController from "@/components/organism/abort-controller";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import NoStore from "@/components/ui/NoStore";
 import StoreFilterField from "@/components/ui/StoreFilterField";
 import PageHeader from "@/components/ui/PageHeader";
@@ -408,7 +409,7 @@ const StockOpnameList = () => {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatGrid>
               <StatCard
                 label={t("page.stockOpname.stats.totalAudit")}
                 value={data?.stats?.total ?? total ?? 0}
@@ -437,7 +438,7 @@ const StockOpnameList = () => {
                 variant="inactive"
                 subtitle={t("page.stockOpname.stats.cancelledSub")}
               />
-            </div>
+            </StatGrid>
           )}
 
           {isError ? (

@@ -1,6 +1,7 @@
 import React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { safeGet } from "@/lib/safe-lookup";
+import { isZeroStat } from "@/lib/is-zero-stat";
 import DynamicIcon from "@/components/ui/DynamicIcon";
 
 const variantStyles = {
@@ -95,12 +96,6 @@ variantStyles.warning = variantStyles.gold;
 // Cards that flag a problem (inactive, draft, rejected, expiring) stay
 // neutral while they count nothing, so a zero doesn't look like an alert.
 const ALERT_VARIANTS = new Set(["inactive", "draft", "red", "expiring", "warning"]);
-const isZero = (value) => {
-  if (typeof value === "number") return value === 0;
-  if (typeof value !== "string") return false;
-  const digits = value.replace(/[^0-9]/g, "");
-  return digits !== "" && Number(digits) === 0;
-};
 
 const StatCard = ({
   label,
@@ -112,7 +107,7 @@ const StatCard = ({
   "data-tour": dataTour,
   className = ""
 }) => {
-  const effective = ALERT_VARIANTS.has(variant) && isZero(value) ? "gray" : variant;
+  const effective = ALERT_VARIANTS.has(variant) && isZeroStat(value) ? "gray" : variant;
   const s = safeGet(variantStyles, effective, variantStyles.default); // ponytail: akses aman anti object-injection
   return (
     <div

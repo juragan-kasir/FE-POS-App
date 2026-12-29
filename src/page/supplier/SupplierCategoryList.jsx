@@ -24,6 +24,7 @@ import TableActions from "@/components/ui/TableActions";
 import TableToolbar from "@/components/ui/TableToolbar";
 import { SearchInput } from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import AbortController from "@/components/organism/abort-controller";
 import {
   Form,
@@ -355,7 +356,7 @@ const SupplierCategoryList = () => {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <StatGrid>
           <StatCard
             label={t("page.supplierCategory.title")}
             value={total}
@@ -374,7 +375,7 @@ const SupplierCategoryList = () => {
             icon={XCircle}
             variant="inactive"
           />
-        </div>
+        </StatGrid>
       )}
 
       {/* DataTable */}

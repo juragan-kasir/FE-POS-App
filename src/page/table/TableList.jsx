@@ -50,6 +50,7 @@ import { canAccess } from "@/utils/permission";
 import { isAdminRole } from "@/utils/role";
 import AbortController from "@/components/organism/abort-controller";
 import StatCard from "@/components/ui/StatCard";
+import StatGrid from "@/components/ui/StatGrid";
 import TableActions from "@/components/ui/TableActions";
 import { useLocations } from "@/queries/useLocations";
 import { FIELD_LIMITS } from "@/constants/fieldLimits";
@@ -418,7 +419,7 @@ const TableList = () => {
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                <StatGrid>
                   <StatCard
                     label={t("page.table.stats.total")}
                     value={total}
@@ -443,7 +444,7 @@ const TableList = () => {
                     icon={XCircle}
                     variant="inactive"
                   />
-                </div>
+                </StatGrid>
               )}
 
               <div data-tour="table-list-table">
