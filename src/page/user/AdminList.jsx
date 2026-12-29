@@ -32,6 +32,7 @@ import Modal from "@/components/organism/modal";
 import StatCard from "@/components/ui/StatCard";
 import TableActionLegend from "@/components/ui/TableActionLegend";
 import PageHeader from "@/components/ui/PageHeader";
+import MenuTabs from "@/components/ui/MenuTabs";
 import { useLocations } from "@/queries/useLocations";
 import { toCsv, downloadCsv } from "@/lib/csv";
 import { todayDateOnly } from "@/utils/dateOnly";
@@ -335,6 +336,7 @@ const AdminList = () => {
             </Button>
           )}
         </PageHeader>
+        <MenuTabs />
 
         {isError ? (
           <AbortController refetch={refetch} />

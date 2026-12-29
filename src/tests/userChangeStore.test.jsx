@@ -19,6 +19,8 @@ class ResizeObserverStub {
 }
 if (!globalThis.ResizeObserver) globalThis.ResizeObserver = ResizeObserverStub;
 
+// Tabs between merged menus have their own test (menuTabs).
+jest.mock("@/components/ui/MenuTabs", () => () => null);
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (k) => k })
 }));

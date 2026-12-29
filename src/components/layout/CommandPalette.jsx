@@ -3,25 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Search, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  sidebarMenuSuperAdmin,
-  sidebarMenuAdmin,
-  sidebarMenuCashier,
-  sidebarMenuUser
-} from "@/utils/sidebar-menu";
-import { filterMenuByPermission } from "@/utils/permission";
 import { buildPaletteGroups, filterPaletteGroups } from "@/utils/command-palette";
-import { isAdminRole, isCashierRole, isSuperAdminRole } from "@/utils/role";
-import { useUserSession } from "@/hooks/useUserSession";
-import { filterMenuByModules } from "@/lib/modules";
-import { useModulesStore } from "@/state/modules";
+import { useRoleMenu } from "@/hooks/useRoleMenu";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 
 const CommandPalette = ({ open, onClose }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const user = useUserSession();
-  const modules = useModulesStore((s) => s.modules);
+  const menu = useRoleMenu();
   const inputRef = useRef(null);
   const itemRefs = useRef(new Map());
   const [query, setQuery] = useState("");
@@ -29,21 +18,7 @@ const CommandPalette = ({ open, onClose }) => {
 
   useBodyScrollLock(open);
 
-  const groups = useMemo(() => {
-    const hasAccessMenu =
-      user?.accessMenu && Array.isArray(user.accessMenu) && user.accessMenu.length > 0;
-
-    let baseMenu;
-    if (hasAccessMenu || isSuperAdminRole(user)) baseMenu = sidebarMenuSuperAdmin;
-    else if (isAdminRole(user)) baseMenu = sidebarMenuAdmin;
-    else if (isCashierRole(user)) baseMenu = sidebarMenuCashier;
-    else baseMenu = sidebarMenuUser;
-
-    return buildPaletteGroups(
-      filterMenuByModules(filterMenuByPermission(baseMenu, user), modules),
-      t
-    );
-  }, [user, t, modules]);
+  const groups = useMemo(() => buildPaletteGroups(menu, t), [menu, t]);
 
   const filteredGroups = useMemo(() => filterPaletteGroups(groups, query), [groups, query]);
 

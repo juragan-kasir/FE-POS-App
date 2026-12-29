@@ -69,7 +69,7 @@ const SHORT = [
   "sidebar.bahanBaku",
   "sidebar.short.shopping",
   "sidebar.short.expenses",
-  "sidebar.laporanHarian",
+  "sidebar.laporan",
   "sidebar.short.employees",
   "sidebar.section.pengaturan",
   "sidebar.short.showAll"
@@ -125,4 +125,21 @@ test.each([
   renderAt("/home");
   await screen.findByText("sidebar.support");
   expect(screen.queryByText(/sidebar\.short\./)).toBeNull();
+});
+
+test("a missed mouseleave does not leave the menu open over the page", async () => {
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={["/home"]}>
+        <Sidebar collapsed />
+        <main>isi</main>
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+  const aside = document.querySelector("aside");
+  fireEvent.mouseEnter(aside);
+  expect(aside.className).toMatch("w-64");
+  fireEvent.mouseMove(screen.getByText("isi"));
+  expect(aside.className).not.toMatch("w-64");
 });

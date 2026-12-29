@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import AbortController from "@/components/organism/abort-controller";
 import NoStore from "@/components/ui/NoStore";
 import PageHeader from "@/components/ui/PageHeader";
+import MenuTabs from "@/components/ui/MenuTabs";
 import { formatStoreDate, formatStoreTime } from "@/utils/storeTimezone";
 import HorizontalScrollArea from "@/components/ui/HorizontalScrollArea";
 import CashMovements from "./components/CashMovements";
@@ -67,6 +68,7 @@ const CashRegisterCurrent = () => {
           ]}
           title={t("page.cashRegister.current.title")}
         />
+        <MenuTabs />
         <div className="flex min-h-full w-full">
           <NoStore />
         </div>
@@ -106,6 +108,7 @@ const CashRegisterCurrent = () => {
           </Button>
         )}
       </PageHeader>
+      <MenuTabs />
 
       {!reg ? (
         <div className="bg-card p-6 rounded-xl border border-border text-center">

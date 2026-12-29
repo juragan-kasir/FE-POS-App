@@ -9,6 +9,7 @@ import AbortController from "@/components/organism/abort-controller";
 import NoStore from "@/components/ui/NoStore";
 import { useLocations } from "@/queries/useLocations";
 import PageHeader from "@/components/ui/PageHeader";
+import MenuTabs from "@/components/ui/MenuTabs";
 import ProfitPerProductLink from "./ProfitPerProductLink";
 
 const SalesReportPage = () => {
@@ -48,6 +49,7 @@ const SalesReportPage = () => {
           })}
         />
       </PageHeader>
+      <MenuTabs />
 
       {locData && (locData?.data || []).length === 0 ? (
         <NoStore />

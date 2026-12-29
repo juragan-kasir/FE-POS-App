@@ -5,6 +5,8 @@ import SalesReportPage from "../page/report/SalesReportPage";
 
 // Laba per Produk is in no menu: without these links only someone who knew
 // the address could open it.
+// Tabs between merged menus have their own test (menuTabs).
+jest.mock("@/components/ui/MenuTabs", () => () => null);
 jest.mock("react-router-dom", () => ({
   useNavigate: () => jest.fn(),
   Link: ({ to, children, className }) => (

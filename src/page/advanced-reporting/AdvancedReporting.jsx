@@ -18,6 +18,7 @@ import ExportButtons from "@/components/organism/ExportButtons";
 import ReportTable from "@/components/organism/ReportTable";
 import NoStore from "@/components/ui/NoStore";
 import PageHeader from "@/components/ui/PageHeader";
+import MenuTabs from "@/components/ui/MenuTabs";
 import { useLocations } from "@/queries/useLocations";
 import { useReportData } from "@/queries/useReportData";
 
@@ -156,6 +157,7 @@ const AdvancedReporting = () => {
           disabled={!storeId}
         />
       </PageHeader>
+      <MenuTabs />
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>

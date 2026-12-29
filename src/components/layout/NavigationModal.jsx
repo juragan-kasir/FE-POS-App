@@ -56,7 +56,10 @@ const NavigationModal = ({ open, onOpenChange, categories = [], onNavigate }) =>
     if (!query.trim()) return flatItems;
     const q = query.toLowerCase();
     return flatItems.filter((item) => {
-      const label = (t(item.i18nKey) || item.title).toLowerCase();
+      const label = [item, ...(item.tabs || [])]
+        .map((i) => t(i.i18nKey) || i.title)
+        .join(" ")
+        .toLowerCase();
       return label.includes(q) || item.href?.toLowerCase().includes(q);
     });
   }, [query, flatItems, t]);

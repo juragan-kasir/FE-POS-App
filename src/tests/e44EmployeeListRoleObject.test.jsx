@@ -8,6 +8,8 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "react-query";
 
 const mockGetAllEmployee = jest.fn();
+// Tabs between merged menus have their own test (menuTabs).
+jest.mock("@/components/ui/MenuTabs", () => () => null);
 jest.mock("@/services/employee", () => ({
   getAllEmployee: (...a) => mockGetAllEmployee(...a),
   deleteEmployee: jest.fn()

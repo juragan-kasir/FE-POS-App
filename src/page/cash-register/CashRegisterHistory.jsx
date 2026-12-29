@@ -27,6 +27,7 @@ import {
 } from "@/utils/moneyInput";
 import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/ui/PageHeader";
+import MenuTabs from "@/components/ui/MenuTabs";
 import Modal from "@/components/organism/modal";
 import { canDecideVariance } from "@/utils/varianceApproval";
 import {
@@ -380,6 +381,7 @@ const CashRegisterHistory = () => {
         )}
         description={t("page.cashRegister.history.desc")}
       />
+      <MenuTabs />
 
       {isError ? (
         <AbortController refetch={refetch} />

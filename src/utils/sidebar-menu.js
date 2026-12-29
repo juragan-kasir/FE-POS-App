@@ -1053,9 +1053,9 @@ const accessMenuSubGroups = {
     "/tax-list": "Akuntansi & Pajak",
     "/report/sales": "Laporan Penjualan",
     "/best-selling": "Laporan Penjualan",
-    "/report/daily": "Laporan Keuangan",
+    "/report/daily": "Laporan Penjualan",
     "/report/cash-flow": "Laporan Keuangan",
-    "/advanced-reporting": "Laporan Keuangan"
+    "/advanced-reporting": "Laporan Penjualan"
   },
   "sidebar.section.membershipSdm": {
     "/member-tier": "Membership",

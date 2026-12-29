@@ -22,6 +22,8 @@ if (!Element.prototype.scrollIntoView) {
 
 let mockCookieUser = { roleType: "super_admin" };
 
+// Tabs between merged menus have their own test (menuTabs).
+jest.mock("@/components/ui/MenuTabs", () => () => null);
 jest.mock("react-router-dom", () => ({
   useNavigate: () => jest.fn(),
 

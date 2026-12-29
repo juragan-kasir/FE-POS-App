@@ -10,6 +10,7 @@ import AbortController from "@/components/organism/abort-controller";
 import NoStore from "@/components/ui/NoStore";
 import { useLocations } from "@/queries/useLocations";
 import PageHeader from "@/components/ui/PageHeader";
+import MenuTabs from "@/components/ui/MenuTabs";
 
 const BestSellingReportPage = () => {
   const { t } = useTranslation();
@@ -43,6 +44,7 @@ const BestSellingReportPage = () => {
         description={t("page.report.bestSeller.description")}>
         <ExportButtons reportKey="bestSeller" buildParams={() => ({ limit: 10 })} />
       </PageHeader>
+      <MenuTabs />
 
       {locData && (locData?.data || []).length === 0 ? (
         <NoStore />
