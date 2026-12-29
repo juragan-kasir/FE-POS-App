@@ -59,6 +59,7 @@ import { useLocations } from "@/queries/useLocations";
 import { FIELD_LIMITS, CURRENT_DB_LIMITS } from "@/constants/fieldLimits";
 import { dateLocale } from "@/lib/locale";
 import { formatRupiah } from "@/lib/format";
+import OpeningBalance from "./OpeningBalance";
 
 const formatIDR = (num) => {
   if (num == null || isNaN(num)) return "Rp 0";
@@ -136,7 +137,9 @@ const JOURNAL_SOURCES = [
   "stock_transfer_in",
   "stock_transfer_cancel",
   "manual",
-  "manual_reversal"
+  "manual_reversal",
+  "opening_balance",
+  "opening_balance_reversal"
 ];
 
 const CardSection = ({ title, children, icon: Icon, className = "" }) => (
@@ -1490,6 +1493,7 @@ const BalanceSheetTab = ({ storeId, isAll }) => {
 
   return (
     <div className="space-y-4">
+      <OpeningBalance storeId={storeId} isAll={isAll} />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold">{t("page.accounting.balance.title")}</h2>
@@ -1568,14 +1572,14 @@ const BalanceSheetTab = ({ storeId, isAll }) => {
 
           <div
             className={`flex items-center gap-2 text-xs font-semibold ${
-              data?.balanced ? "text-emerald-600" : "text-destructive"
+              bs?.balanced ? "text-emerald-600" : "text-destructive"
             }`}>
-            {data?.balanced ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
-            {data?.balanced
+            {bs?.balanced ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
+            {bs?.balanced
               ? t("page.accounting.balance.balanced")
               : t("page.accounting.balance.unbalanced")}{" "}
             · {t("page.accounting.balance.total")}:{" "}
-            <b className="font-mono">{formatIDR(data?.totalAssets)}</b>
+            <b className="font-mono">{formatIDR(bs?.totalAssets)}</b>
           </div>
         </>
       )}
@@ -1769,10 +1773,12 @@ const AccountingPage = () => {
   });
   const locations = locationsData?.data || [];
 
+  // With a single outlet there is nothing to choose: "all" is that outlet.
+  const onlyStoreId = locations.length === 1 ? locations[0].id : null;
   const storeId = isSuperAdmin
     ? storeFilter && storeFilter !== "all"
       ? storeFilter
-      : null
+      : onlyStoreId
     : cookieStoreId;
   const isAll = isSuperAdmin && !storeId;
 

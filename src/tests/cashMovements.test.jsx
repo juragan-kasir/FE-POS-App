@@ -211,3 +211,15 @@ test("failed decide surfaces the server message and keeps the row pending", asyn
   );
   expect(screen.getByText("Pending Approval")).toBeInTheDocument();
 });
+
+test("a correction row has no Reverse button", async () => {
+  listCashMovements.mockResolvedValueOnce({
+    data: [
+      { ...activeMovement, id: 14, reasonCode: "correction", reversalOfId: 13 },
+      { ...activeMovement, id: 12 }
+    ]
+  });
+  renderComponent();
+  expect(await screen.findByRole("button", { name: "Reverse movement #12" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Reverse movement #14" })).toBeNull();
+});
