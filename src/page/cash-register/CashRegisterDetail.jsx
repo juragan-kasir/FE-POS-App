@@ -43,6 +43,7 @@ import {
 } from "@/page/cash-register/components/VarianceApproval";
 import { formatRupiah, formatQty } from "@/lib/format";
 import { paymentMethodLabel } from "@/utils/payment";
+import CashMovements from "@/page/cash-register/components/CashMovements";
 import {
   CashChange,
   cashTenderRows,
@@ -201,6 +202,7 @@ const CashRegisterDetail = () => {
     (hasLiveApproval ? summary.varianceApprovalStatus : item?.varianceApprovalStatus) ??
     null;
   const reviewRegisterStatus = report?.register?.status ?? item?.status;
+  const canManageMovements = roleType === "super_admin" || roleType === "admin";
   const canDecide =
     !decidedStatus &&
     hasLiveApproval &&
@@ -733,6 +735,12 @@ const CashRegisterDetail = () => {
               )}
             </div>
           </section>
+        )}
+
+        {/* The owner is sent from "Kas Saat Ini" to the history, so this is where
+            they record drawings or bank deposits and approve large cash-outs. */}
+        {reviewRegisterStatus === "open" && canManageMovements && (
+          <CashMovements registerId={item.id} canManage />
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
