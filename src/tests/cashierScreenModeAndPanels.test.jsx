@@ -80,6 +80,10 @@ jest.mock("../page/cashier/components/CheckoutModal", () => () => null);
 jest.mock("../page/cashier/components/ReceiptModal", () => () => null);
 jest.mock("../page/cashier/components/CollectPaymentModal", () => () => null);
 jest.mock("../page/cashier/components/ParkedCartPanel", () => () => null);
+jest.mock("../page/cashier/components/IncomingQrOrderAlert", () => ({
+  __esModule: true,
+  default: () => <div data-testid="qr-alert" />
+}));
 jest.mock("../page/cashier/components/OrderQueue", () => ({
   __esModule: true,
   default: ({ store }) => <div data-testid="order-queue">{`queue-store-${store}`}</div>
@@ -130,6 +134,27 @@ describe("cashier store pick — 1 screen / 2 screens", () => {
     fireEvent.click(await screen.findByText("page.cashier.screenMode.dual"));
     expect(await screen.findByTestId("order-queue")).toHaveTextContent("queue-store-3");
     expect(openSpy).toHaveBeenCalledWith("/customer-display-board?store=3", "_blank");
+  });
+});
+
+describe("first visit of a cashier", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+    mockCookies = { user: { id: 1, roleType: "super_admin" } };
+  });
+  afterEach(() => localStorage.clear());
+
+  test("a new QR order waits until the welcome dialog is closed, then shows", async () => {
+    renderCashierPage();
+    const start = await screen.findByText("page.cashier.startUsing");
+    // Two dialogs at once block each other's buttons.
+    fireEvent.click(screen.getByText("Warung Bakso Pusat", { hidden: true }));
+    fireEvent.click(await screen.findByText("page.cashier.screenMode.single"));
+    await screen.findByTestId("order-queue");
+    expect(screen.queryByTestId("qr-alert")).not.toBeInTheDocument();
+    fireEvent.click(start);
+    expect(await screen.findByTestId("qr-alert")).toBeInTheDocument();
   });
 });
 

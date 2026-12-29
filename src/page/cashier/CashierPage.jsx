@@ -1092,13 +1092,14 @@ const CashierPage = () => {
           onClose={() => setScreenModeStore(null)}
           onChoose={handleScreenMode}
         />
-        {store && ["kasir", "admin", "super_admin"].includes(role) && (
+        {/* After the welcome dialog, not on top of it: stacked, they block each other. */}
+        {store && !onboardingOpen && ["kasir", "admin", "super_admin"].includes(role) && (
           <IncomingQrOrderAlert
             store={store}
             actor={{ id: user?.id, name: user?.fullName || user?.userName }}
           />
         )}
-        {store && ["kasir", "admin", "super_admin"].includes(role) && (
+        {store && !onboardingOpen && ["kasir", "admin", "super_admin"].includes(role) && (
           <IncomingWaiterRequestAlert key={store} store={store} />
         )}
         {collectPaymentOrder && (
