@@ -122,8 +122,8 @@ test("closing sends the counted cash and shows the recap", async () => {
   const onClose = renderDialog();
   await row(1);
   fireEvent.change(countInput(), { target: { value: "125000" } });
-  fireEvent.click(screen.getByRole("button", { name: "Tutup Register" }));
-  const buttons = await screen.findAllByRole("button", { name: /Tutup Register|Konfirmasi|Ya/ });
+  fireEvent.click(screen.getByRole("button", { name: "Tutup Kas" }));
+  const buttons = await screen.findAllByRole("button", { name: /Tutup Kas|Konfirmasi|Ya/ });
   fireEvent.click(buttons[buttons.length - 1]);
   await waitFor(() =>
     expect(closeCashRegister).toHaveBeenCalledWith(9, {

@@ -432,7 +432,7 @@ export default function DetailPurchaseOrder() {
 
       doc.setFontSize(18);
       doc.setFont("helvetica", "bold");
-      doc.text("Purchase Order", 14, y);
+      doc.text(t("page.purchaseOrder.list.title"), 14, y);
       doc.setFontSize(11);
       doc.setFont("helvetica", "normal");
       doc.text(po.orderNumber || "-", pageWidth - 14, y, { align: "right" });
