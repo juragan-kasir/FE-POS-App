@@ -35,7 +35,7 @@ describe("localizeSentence", () => {
     ],
     ["Category name already exists", "Nama kategori ini sudah ada."],
     ["Product with this name already exists.", "Produk dengan nama ini sudah ada."],
-    ["Purchase order is already cancelled", "Purchase order sudah dibatalkan."],
+    ["Purchase order is already cancelled", "Pesanan belanja sudah dibatalkan."],
     ["Split bill already paid", "Split bill sudah dibayar."],
     ["AR is already fully paid", "Piutang sudah lunas."],
     ["Invalid store value", "Toko tidak valid."],

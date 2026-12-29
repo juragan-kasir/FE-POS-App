@@ -9,12 +9,12 @@ import { useUserSession } from "@/hooks/useUserSession";
 import { endSession, SESSION_END_REASON } from "@/services/session";
 import { useTranslation } from "react-i18next";
 
-const roleLabels = {
-  super_admin: "Super Admin",
-  admin: "Admin",
-  kasir: "Kasir",
-  cashier: "Kasir",
-  user: "User"
+const roleLabelKeys = {
+  super_admin: "page.role.type.superAdmin",
+  admin: "page.role.type.admin",
+  kasir: "page.role.type.kasir",
+  cashier: "page.role.type.kasir",
+  user: "page.role.type.user"
 };
 
 export const AccessDenied = () => {
@@ -35,7 +35,9 @@ export const AccessDenied = () => {
       <p className="text-2xl font-bold text-foreground">{t("error.forbiddenTitle")}</p>
       <p className="max-w-md text-sm text-muted-foreground leading-relaxed">
         {t("component.requireRole.ui.youDoNotHavePermission")}
-        {user?.roleType ? ` (Role: ${roleLabels[user.roleType] || user.roleType})` : ""}
+        {user?.roleType
+          ? ` (${roleLabelKeys[user.roleType] ? t(roleLabelKeys[user.roleType]) : user.roleType})`
+          : ""}
       </p>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
         <Button variant="outline" size="sm" onClick={() => navigate(-1)}>

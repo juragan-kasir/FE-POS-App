@@ -356,10 +356,11 @@ const CashRegisterHistory = () => {
     }
   ];
 
+  // The owner lands here from the "Buka & Tutup Kas" menu; staff open it as the history.
   const breadcrumbs = isSuperAdmin
     ? [
         { label: t("breadcrumb.home"), href: "/dashboard-super-admin", i18nKey: "breadcrumb.home" },
-        { i18nKey: "page.cashRegister.history.breadcrumb" }
+        { i18nKey: "page.cashRegister.current.title" }
       ]
     : [
         { label: t("breadcrumb.home"), href: "/dashboard-super-admin", i18nKey: "breadcrumb.home" },
@@ -374,7 +375,9 @@ const CashRegisterHistory = () => {
     <div className="space-y-6">
       <PageHeader
         breadcrumbs={breadcrumbs}
-        title={t("page.cashRegister.history.title")}
+        title={t(
+          isSuperAdmin ? "page.cashRegister.current.title" : "page.cashRegister.history.title"
+        )}
         description={t("page.cashRegister.history.desc")}
       />
 
