@@ -79,6 +79,8 @@ const CashMovements = ({ registerId, canManage }) => {
   const invalidate = () => {
     queryClient.invalidateQueries(["cash-movements", registerId]);
     queryClient.invalidateQueries(["cash-register"]);
+    queryClient.invalidateQueries(["cash-register-current"]);
+    queryClient.invalidateQueries(["cash-register-z-report", registerId]);
   };
 
   const recordMut = useMutation(
