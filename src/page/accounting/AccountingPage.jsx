@@ -131,6 +131,7 @@ const JOURNAL_SOURCES = [
   "ingredient_processing",
   "ingredient_processing_reversal",
   "consignment",
+  "cash_movement",
   "stock_transfer_out",
   "stock_transfer_in",
   "stock_transfer_cancel",
@@ -1468,13 +1469,16 @@ const BalanceSheetTab = ({ storeId, isAll }) => {
   );
   const bs = data?.data;
 
-  const rowValue = (r) => (r.normalBalance === "debit" ? Number(r.net || 0) : -Number(r.net || 0));
+  // `net` is debit minus credit. The group decides the sign, not the account's
+  // normal balance: Owner Drawings sits in equity with a debit balance and must
+  // show as a minus, or the rows would not add up to the total.
+  const rowValue = (r, isAsset) => (isAsset ? 1 : -1) * Number(r.net || 0) || 0;
 
-  const renderSection = (title, rows, total, icon) => (
+  const renderSection = (title, rows, total, icon, isAsset = false) => (
     <CardSection title={title} icon={icon}>
       {rows.length === 0 && <p className="text-sm text-muted-foreground italic">-</p>}
       {rows.map((r) => (
-        <ReportRow key={r.code} label={`${r.code} · ${r.name}`} value={rowValue(r)} />
+        <ReportRow key={r.code} label={`${r.code} · ${r.name}`} value={rowValue(r, isAsset)} />
       ))}
       <div className="border-t border-dashed border-border/60 pt-2 mt-1">
         <ReportRow label={t("page.accounting.balance.total")} value={total} strong />
@@ -1543,7 +1547,8 @@ const BalanceSheetTab = ({ storeId, isAll }) => {
               t("page.accounting.balance.assets"),
               bs.assets,
               bs.totalAssets,
-              Landmark
+              Landmark,
+              true
             )}
             {renderSection(
               t("page.accounting.balance.liabilities"),
@@ -1861,5 +1866,5 @@ const AccountingPage = () => {
   );
 };
 
-export { JournalTab };
+export { JournalTab, BalanceSheetTab };
 export default AccountingPage;

@@ -7672,6 +7672,7 @@
   "page.accounting.journal.pageInfo": "Page {{page}} of {{pages}}",
   "page.accounting.journal.source.order": "Order",
   "page.accounting.journal.source.expense": "Expense",
+  "page.accounting.journal.source.cash_movement": "Cash Drawer",
   "page.accounting.journal.source.manual": "Manual",
   "page.accounting.journal.source.manual_reversal": "Manual Reversal",
   "page.accounting.journal.source.cogs": "COGS",
