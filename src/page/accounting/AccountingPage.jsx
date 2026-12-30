@@ -60,6 +60,7 @@ import { FIELD_LIMITS, CURRENT_DB_LIMITS } from "@/constants/fieldLimits";
 import { dateLocale } from "@/lib/locale";
 import { formatRupiah } from "@/lib/format";
 import OpeningBalance from "./OpeningBalance";
+import OwnerMoneyTab from "./OwnerMoneyTab";
 
 const formatIDR = (num) => {
   if (num == null || isNaN(num)) return "Rp 0";
@@ -1762,6 +1763,7 @@ AccountingOverview.propTypes = {
 
 const AccountingPage = () => {
   const { t } = useTranslation();
+  const [tab, setTab] = useState("money");
   const [cookie] = useCookies();
   const user = cookie?.user;
   const cookieStoreId = cookie?.activeStore || user?.store;
@@ -1829,13 +1831,14 @@ const AccountingPage = () => {
         )}
       </PageHeader>
 
-      <AccountingOverview storeId={storeId} isAll={isAll} />
-
-      <Tabs defaultValue="accounts">
-        {/* ponytail: 5 tab lebih lebar dari layar ponsel — scroll kiri-kanan
+      <Tabs value={tab} onValueChange={setTab}>
+        {/* ponytail: 6 tab lebih lebar dari layar ponsel — scroll kiri-kanan
             seperti pola di add-supplier */}
         <div className="overflow-x-auto -mx-1 px-1">
           <TabsList className="w-max">
+            <TabsTrigger value="money">
+              <Wallet size={14} className="mr-1.5" /> {t("page.accounting.tabs.money")}
+            </TabsTrigger>
             <TabsTrigger value="accounts">
               <BookOpen size={14} className="mr-1.5" /> {t("page.accounting.tabs.accounts")}
             </TabsTrigger>
@@ -1853,6 +1856,15 @@ const AccountingPage = () => {
             </TabsTrigger>
           </TabsList>
         </div>
+        {/* Everyday money comes first; the report cards belong to the report tabs. */}
+        {tab !== "money" && (
+          <div className="mt-4">
+            <AccountingOverview storeId={storeId} isAll={isAll} />
+          </div>
+        )}
+        <TabsContent value="money">
+          <OwnerMoneyTab key={storeId} storeId={storeId} isAll={isAll} />
+        </TabsContent>
         <TabsContent value="accounts">
           <AccountsTab storeId={storeId} isAll={isAll} />
         </TabsContent>
