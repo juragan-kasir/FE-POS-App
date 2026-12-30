@@ -28,6 +28,7 @@ jest.mock("sonner", () => ({
   toast: { success: jest.fn(), error: jest.fn(), info: jest.fn() }
 }));
 
+jest.mock("@/services/cash-register", () => ({}));
 jest.mock("@/services/accounting", () => ({
   getAccounts: jest.fn(() => Promise.resolve({ data: [] })),
   createAccount: jest.fn(),

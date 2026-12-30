@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { QueryClient, QueryClientProvider } from "react-query";
 import AccountingPage from "../page/accounting/AccountingPage";
@@ -16,9 +16,11 @@ jest.mock("@/queries/useLocations", () => ({
 }));
 jest.mock("@/components/ui/StoreFilter", () => () => null);
 jest.mock("@/components/ui/PageHeader", () => () => null);
+jest.mock("@/services/cash-register", () => ({}));
 jest.mock("@/services/accounting", () => ({
   getAccounts: jest.fn(() => Promise.resolve({ data: [] })),
-  getAccountingOverview: jest.fn(() => Promise.resolve({ data: {} }))
+  getAccountingOverview: jest.fn(() => Promise.resolve({ data: {} })),
+  getOwnerMoney: jest.fn(() => Promise.resolve({ data: null }))
 }));
 globalThis.ResizeObserver = class {
   observe() {}
@@ -36,6 +38,7 @@ test.each([
       <AccountingPage />
     </QueryClientProvider>
   );
+  fireEvent.mouseDown(screen.getByRole("tab", { name: "page.accounting.tabs.accounts" }));
   await waitFor(() => expect(getAccounts).toHaveBeenLastCalledWith(store));
   expect(screen.getByText("page.accounting.tabs.accounts")).toBeInTheDocument();
 });

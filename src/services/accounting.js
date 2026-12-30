@@ -110,3 +110,21 @@ export const cancelOpeningBalance = async (store) => {
   const { data } = await axiosInstance.delete("/accounting/opening-balance", { params: { store } });
   return data;
 };
+
+// BR-FIN-018: the owner's money outside sales and expenses.
+export const getOwnerMoney = async (params) => {
+  const { data } = await axiosInstance.get("/accounting/owner-money", { params });
+  return data;
+};
+
+export const recordOwnerMoney = async (payload) => {
+  const { data } = await axiosInstance.post("/accounting/owner-money", payload);
+  return data;
+};
+
+export const cancelOwnerMoney = async (store, id) => {
+  const { data } = await axiosInstance.delete(`/accounting/owner-money/${id}`, {
+    params: { store }
+  });
+  return data;
+};
