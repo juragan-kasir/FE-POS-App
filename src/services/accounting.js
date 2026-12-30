@@ -128,3 +128,20 @@ export const cancelOwnerMoney = async (store, id) => {
   });
   return data;
 };
+
+// BR-FIN-016, 019–021: what an outlet has and owes. `path`: assets, assets/:id/dispose,
+// loans, loans/:id/payments; to cancel: assets/:id, loans/:id, loan-payments/:id.
+export const getWealth = async (store) => {
+  const { data } = await axiosInstance.get("/accounting/wealth", { params: { store } });
+  return data;
+};
+
+export const saveWealth = async (path, payload) => {
+  const { data } = await axiosInstance.post(`/accounting/${path}`, payload);
+  return data;
+};
+
+export const cancelWealth = async (store, path) => {
+  const { data } = await axiosInstance.delete(`/accounting/${path}`, { params: { store } });
+  return data;
+};

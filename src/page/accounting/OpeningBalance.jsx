@@ -17,7 +17,12 @@ import {
 } from "@/services/accounting";
 
 const FIELDS = ["cash", "bank", "stock", "fixedAssets", "debts"];
-const KNOWN_ERRORS = ["OPENING_BALANCE_EXISTS", "NOTHING_TO_BOOK", "DATE_IN_FUTURE"];
+const KNOWN_ERRORS = [
+  "OPENING_BALANCE_EXISTS",
+  "NOTHING_TO_BOOK",
+  "DATE_IN_FUTURE",
+  "OPENING_BALANCE_HAS_ASSETS"
+];
 const MAX_DIGITS = 12;
 const KEY = "page.accounting.opening";
 
