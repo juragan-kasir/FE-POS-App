@@ -55,7 +55,13 @@ const KNOWN_ERRORS = [
   "INVALID_STATE",
   "NOT_FOUND",
   "DRAWER_IS_TODAY",
-  "BEFORE_OPENING_BALANCE"
+  "BEFORE_OPENING_BALANCE",
+  "BEFORE_DEPRECIATION",
+  "NOT_IN_OPENING_BALANCE",
+  "MORE_THAN_OPENING_BALANCE",
+  "LOAN_HAS_PAYMENTS",
+  "ALREADY_DISPOSED",
+  "MORE_THAN_OWED"
 ];
 
 /** Locale key for a refused or lost request. Only a form can be sent again (`resend`). */

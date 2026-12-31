@@ -61,6 +61,7 @@ import { dateLocale } from "@/lib/locale";
 import { formatRupiah } from "@/lib/format";
 import OpeningBalance from "./OpeningBalance";
 import OwnerMoneyTab from "./OwnerMoneyTab";
+import WealthTab from "./WealthTab";
 
 const formatIDR = (num) => {
   if (num == null || isNaN(num)) return "Rp 0";
@@ -1839,6 +1840,9 @@ const AccountingPage = () => {
             <TabsTrigger value="money">
               <Wallet size={14} className="mr-1.5" /> {t("page.accounting.tabs.money")}
             </TabsTrigger>
+            <TabsTrigger value="wealth">
+              <Scale size={14} className="mr-1.5" /> {t("page.accounting.tabs.wealth")}
+            </TabsTrigger>
             <TabsTrigger value="accounts">
               <BookOpen size={14} className="mr-1.5" /> {t("page.accounting.tabs.accounts")}
             </TabsTrigger>
@@ -1857,13 +1861,16 @@ const AccountingPage = () => {
           </TabsList>
         </div>
         {/* Everyday money comes first; the report cards belong to the report tabs. */}
-        {tab !== "money" && (
+        {!["money", "wealth"].includes(tab) && (
           <div className="mt-4">
             <AccountingOverview storeId={storeId} isAll={isAll} />
           </div>
         )}
         <TabsContent value="money">
           <OwnerMoneyTab key={storeId} storeId={storeId} isAll={isAll} />
+        </TabsContent>
+        <TabsContent value="wealth">
+          <WealthTab key={storeId} storeId={storeId} isAll={isAll} />
         </TabsContent>
         <TabsContent value="accounts">
           <AccountsTab storeId={storeId} isAll={isAll} />
