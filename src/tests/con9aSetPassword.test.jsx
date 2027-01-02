@@ -36,9 +36,11 @@ const open = (search = "?token=abc123") => {
   );
 };
 const fill = async (password, confirm = password) => {
-  fireEvent.change(await screen.findByLabelText("Password baru"), { target: { value: password } });
-  fireEvent.change(screen.getByLabelText("Ulangi password"), { target: { value: confirm } });
-  fireEvent.click(screen.getByRole("button", { name: "Simpan password" }));
+  fireEvent.change(await screen.findByLabelText("Kata sandi baru"), {
+    target: { value: password }
+  });
+  fireEvent.change(screen.getByLabelText("Ulangi kata sandi"), { target: { value: confirm } });
+  fireEvent.click(screen.getByRole("button", { name: "Simpan kata sandi" }));
 };
 const refuse = (data) => consumePasswordLink.mockRejectedValue({ response: { data } });
 
@@ -51,7 +53,7 @@ test("saves the password without a login, then offers Masuk", async () => {
   consumePasswordLink.mockResolvedValue({ success: true });
   open();
   await fill("warung-2026");
-  expect(await screen.findByRole("heading", { name: "Password tersimpan" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Kata sandi tersimpan" })).toBeInTheDocument();
   expect(consumePasswordLink).toHaveBeenCalledWith({
     token: "abc123",
     newPassword: "warung-2026"
@@ -81,7 +83,7 @@ test("opened without a token: same screen, no form", async () => {
   expect(
     await screen.findByRole("heading", { name: "Link sudah tidak berlaku" })
   ).toBeInTheDocument();
-  expect(screen.queryByLabelText("Password baru")).toBeNull();
+  expect(screen.queryByLabelText("Kata sandi baru")).toBeNull();
 });
 
 test("a refused password keeps the form; no connection has its own message", async () => {
@@ -92,7 +94,7 @@ test("a refused password keeps the form; no connection has its own message", asy
     expect(screen.getByRole("alert")).toHaveTextContent("Password tidak boleh sama dengan username")
   );
   consumePasswordLink.mockRejectedValue(new Error("Network Error"));
-  fireEvent.click(screen.getByRole("button", { name: "Simpan password" }));
+  fireEvent.click(screen.getByRole("button", { name: "Simpan kata sandi" }));
   await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Periksa koneksi"));
 });
 

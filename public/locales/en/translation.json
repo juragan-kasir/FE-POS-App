@@ -6754,6 +6754,7 @@
   "page.changePassword.hide": "Hide password",
   "page.changePassword.currentRequired": "Current password is required.",
   "page.changePassword.length": "New password must be 8–120 characters.",
+  "page.changePassword.confirmRequired": "Confirm the new password.",
   "page.changePassword.mismatch": "Password confirmation does not match.",
   "page.changePassword.submit": "Save new password",
   "page.changePassword.invalidCurrent": "Current password is incorrect.",

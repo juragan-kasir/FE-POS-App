@@ -32,7 +32,9 @@ const validate = (values, t) => {
   ) {
     errors.newPassword = t("page.changePassword.length");
   }
-  if (values.confirmPassword !== values.newPassword) {
+  if (!values.confirmPassword) {
+    errors.confirmPassword = t("page.changePassword.confirmRequired");
+  } else if (values.confirmPassword !== values.newPassword) {
     errors.confirmPassword = t("page.changePassword.mismatch");
   }
   return errors;
@@ -66,6 +68,7 @@ export default function ChangePasswordPage() {
   const { mustChangePassword } = useMustChangePassword();
   const [values, setValues] = useState(EMPTY_VALUES);
   const [errors, setErrors] = useState({});
+  const [confirmTouched, setConfirmTouched] = useState(false);
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -104,6 +107,11 @@ export default function ChangePasswordPage() {
     }
   };
 
+  const confirmError =
+    errors.confirmPassword ||
+    (confirmTouched && values.confirmPassword && values.confirmPassword !== values.newPassword
+      ? t("page.changePassword.mismatch")
+      : null);
   const passwordType = show ? "text" : "password";
 
   return (
@@ -152,13 +160,14 @@ export default function ChangePasswordPage() {
             <Label htmlFor="confirm-password">{t("page.changePassword.confirm")}</Label>
             <Input
               id="confirm-password"
-              aria-invalid={Boolean(errors.confirmPassword)}
+              aria-invalid={Boolean(confirmError)}
               type={passwordType}
               autoComplete="new-password"
               value={values.confirmPassword}
               onChange={setField("confirmPassword")}
+              onBlur={() => setConfirmTouched(true)}
             />
-            <FieldError>{errors.confirmPassword}</FieldError>
+            <FieldError>{confirmError}</FieldError>
           </div>
           {errors.form && (
             <p role="alert" className="text-sm font-medium text-destructive">
