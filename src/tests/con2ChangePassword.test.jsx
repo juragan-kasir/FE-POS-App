@@ -178,3 +178,44 @@ test("flag false tetap menampilkan app seperti perilaku lama", async () => {
   expect(await screen.findByText("isi halaman")).toBeInTheDocument();
   expect(screen.queryByRole("heading", { name: idTexts["page.changePassword.title"] })).toBeNull();
 });
+
+describe("temuan QA FIND0010 dan FIND0011", () => {
+  const field = (key) => screen.getByLabelText(idTexts[`page.changePassword.${key}`]);
+  const type = (key, value) => fireEvent.change(field(key), { target: { value } });
+  const open = async () => {
+    mockGetAuthContext.mockResolvedValue(context(true));
+    renderApp("/product-list");
+    await screen.findByLabelText(idTexts["page.changePassword.confirm"]);
+  };
+
+  test("konfirmasi yang berbeda langsung diberi tahu saat pindah kolom, hilang saat sama", async () => {
+    await open();
+    type("new", "baru12345");
+    type("confirm", "baru123");
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.blur(field("confirm"));
+    expect(screen.getByRole("alert")).toHaveTextContent(idTexts["page.changePassword.mismatch"]);
+    type("confirm", "baru12345");
+    expect(screen.queryByRole("alert")).toBeNull();
+    type("new", "baru123456");
+    expect(screen.getByRole("alert")).toHaveTextContent(idTexts["page.changePassword.mismatch"]);
+    expect(mockChangePassword).not.toHaveBeenCalled();
+  });
+
+  test("konfirmasi kosong punya pesan sendiri", async () => {
+    await open();
+    type("current", "lama12345");
+    type("new", "baru12345");
+    fireEvent.click(screen.getByRole("button", { name: idTexts["page.changePassword.submit"] }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Konfirmasi kata sandi wajib diisi.");
+    expect(mockChangePassword).not.toHaveBeenCalled();
+  });
+
+  test("teks Indonesia memakai kata sandi, bukan password", () => {
+    const bundled = jest.requireActual("../i18n/id.json");
+    for (const texts of [idTexts, bundled]) {
+      const mixed = Object.entries(texts).filter(([, text]) => /password/i.test(String(text)));
+      expect(mixed).toEqual([]);
+    }
+  });
+});
