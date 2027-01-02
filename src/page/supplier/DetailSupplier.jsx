@@ -301,21 +301,23 @@ const DetailSupplier = () => {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         {/* ponytail: 6 tab terlalu sempit di ponsel — scroll horizontal */}
         <div className="overflow-x-auto -mx-1 px-1">
-          <TabsList className="grid w-full grid-cols-6 min-w-[660px]">
-            <TabsTrigger value="general">
+          <TabsList className="w-full">
+            <TabsTrigger value="general" className="flex-1">
               {t("page.supplier.detail.tabs.general", "Informasi Umum")}
             </TabsTrigger>
-            <TabsTrigger value="contacts">
+            <TabsTrigger value="contacts" className="flex-1">
               {t("page.supplier.detail.tabs.contacts", "Kontak")}
             </TabsTrigger>
-            <TabsTrigger value="purchase">
+            <TabsTrigger value="purchase" className="flex-1">
               {t("page.supplier.detail.tabs.purchase", "Pembelian / Produk")}
             </TabsTrigger>
-            <TabsTrigger value="tax">{t("page.supplier.detail.tabs.tax", "Pajak")}</TabsTrigger>
-            <TabsTrigger value="bank">
+            <TabsTrigger value="tax" className="flex-1">
+              {t("page.supplier.detail.tabs.tax", "Pajak")}
+            </TabsTrigger>
+            <TabsTrigger value="bank" className="flex-1">
               {t("page.supplier.detail.tabs.bank", "Rekening Bank")}
             </TabsTrigger>
-            <TabsTrigger value="debt">
+            <TabsTrigger value="debt" className="flex-1">
               {t("page.supplier.detail.tabs.debt", "Saldo Utang")}
             </TabsTrigger>
           </TabsList>

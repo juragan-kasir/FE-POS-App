@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useTranslation } from "react-i18next";
+import { useFormItemField } from "@/components/ui/form-item-context";
 
 export function Combobox({
   id,
@@ -26,7 +27,8 @@ export function Combobox({
   disabled = false,
   loading = false,
   onClear,
-  className
+  className,
+  "aria-label": ariaLabel
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
@@ -34,11 +36,15 @@ export function Combobox({
   const selected = options.find((opt) => opt.value === value);
   const showClear = !!onClear && !!selected && !disabled && !loading;
 
+  const field = useFormItemField(id);
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild disabled={disabled || loading}>
         <Button
-          id={id}
+          id={field.id}
+          // A combobox without a label still needs a name; its text is only its value.
+          aria-label={ariaLabel ?? (field.id ? undefined : placeholder)}
           variant="outline"
           role="combobox"
           aria-expanded={open}

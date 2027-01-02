@@ -144,7 +144,16 @@
     --foreground: 222.2 47.4% 11.2%;
 
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted-foreground: 215.4 16.3% 43%;
+
+    /* Status words and amounts (text-green-600, text-amber-600, ...): at least 4.5:1 on a card. */
+    --status-text-green: 21 128 61;
+    --status-text-emerald: 4 120 87;
+    --status-text-amber: 180 83 9;
+    --status-text-orange: 194 65 12;
+    --status-text-yellow: 161 98 7;
+    --status-text-red: 185 28 28;
+    --status-text-lime: 77 124 15;
 
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 47.4% 11.2%;
@@ -189,6 +198,14 @@
 
     --muted: 223 47% 11%;
     --muted-foreground: 215.4 16.3% 56.9%;
+
+    --status-text-green: 74 222 128;
+    --status-text-emerald: 52 211 153;
+    --status-text-amber: 251 191 36;
+    --status-text-orange: 251 146 60;
+    --status-text-yellow: 250 204 21;
+    --status-text-red: 248 113 113;
+    --status-text-lime: 163 230 53;
 
     --accent: 216 34% 17%;
     --accent-foreground: 210 40% 98%;

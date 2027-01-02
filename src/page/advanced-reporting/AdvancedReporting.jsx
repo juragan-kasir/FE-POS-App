@@ -125,7 +125,7 @@ const AdvancedReporting = () => {
         title={t("page.advancedReporting.title")}
         description={t("page.advancedReporting.description")}>
         <Select value={period} onValueChange={setPeriod}>
-          <SelectTrigger className="w-[140px]">
+          <SelectTrigger className="w-[140px]" aria-label={t("page.advancedReporting.period")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -138,7 +138,9 @@ const AdvancedReporting = () => {
         </Select>
         {isSuperAdmin && locations.length > 1 && (
           <Select value={store || "all"} onValueChange={setStore}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger
+              className="w-[180px]"
+              aria-label={t("page.advancedReporting.store.placeholder")}>
               <SelectValue placeholder={t("page.advancedReporting.store.placeholder")} />
             </SelectTrigger>
             <SelectContent>

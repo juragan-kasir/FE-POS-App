@@ -3,6 +3,7 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { Controller, FormProvider, useFormContext } from "react-hook-form";
 
+import { FormItemContext } from "@/components/ui/form-item-context";
 import { cn } from "@/lib/utils";
 import { useUnsavedChangesGuard } from "@/contexts/UnsavedChangesContext";
 import { Label } from "./label";
@@ -53,8 +54,6 @@ const useFormField = () => {
   };
 };
 
-const FormItemContext = React.createContext({});
-
 const FormItem = React.forwardRef(({ className, ...props }, ref) => {
   const id = React.useId();
 
@@ -72,6 +71,7 @@ const FormLabel = React.forwardRef(({ className, ...props }, ref) => {
   return (
     <Label
       ref={ref}
+      id={`${formItemId}-label`}
       className={cn(error && "text-destructive", className)}
       htmlFor={formItemId}
       {...props}
@@ -82,11 +82,14 @@ FormLabel.displayName = "FormLabel";
 
 const FormControl = React.forwardRef(({ ...props }, ref) => {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
+  // A box around the field (icon + input) cannot carry a label: leave the id to the
+  // input inside, which takes it from FormItemContext.
+  const isBox = props.children?.type === "div";
 
   return (
     <Slot
       ref={ref}
-      id={formItemId}
+      id={isBox ? undefined : formItemId}
       aria-describedby={!error ? `${formDescriptionId}` : `${formDescriptionId} ${formMessageId}`}
       aria-invalid={!!error}
       {...props}

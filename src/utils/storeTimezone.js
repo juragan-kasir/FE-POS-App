@@ -40,17 +40,15 @@ const toDate = (value) => {
   return Number.isNaN(d.getTime()) ? null : d;
 };
 
-// Matches the existing `date.toLocaleDateString("id")` format used across
-// the cash-register pages (numeric day/month/year, Indonesian locale) —
-// same locale, only the timezone changes from browser-local to the
-// store's IANA timezone.
+// "2 Jan 2027" (UI-STANDARD-V2 dates): the month in letters, because 2/1/2027
+// can be read as 1 February. Indonesian locale, in the store's IANA timezone.
 export const formatStoreDate = (value, timezone) => {
   const d = toDate(value);
   if (!d) return null;
   return new Intl.DateTimeFormat("id", {
     timeZone: resolveTimezone(timezone),
     day: "numeric",
-    month: "numeric",
+    month: "short",
     year: "numeric"
   }).format(d);
 };

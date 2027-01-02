@@ -554,6 +554,7 @@ const AddStockTransfer = () => {
                         <td className="px-4 py-3 min-w-[140px]">
                           <Input
                             {...form.register(`items.${idx}.notes`)}
+                            aria-label={`${t("page.stockTransfer.add.table.notes")} ${idx + 1}`}
                             className="h-9 text-xs"
                             placeholder={t("page.stockTransfer.add.table.notesPlaceholder")}
                           />

@@ -58,6 +58,7 @@ const EmployeeMultiSelect = ({
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          aria-label={t("page.expense.form.salary.employeePlaceholder")}
           disabled={loading}
           className="w-full justify-between font-normal h-10">
           {selectedIds.length > 0 ? (

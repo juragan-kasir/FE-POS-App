@@ -527,6 +527,7 @@ const AddBom = () => {
                               value={line.qty}
                               onChange={(e) => updateLine(idx, "qty", e.target.value)}
                               className="h-8 text-xs text-right"
+                              aria-label={`${t("page.bom.add.table.qty")} ${idx + 1}`}
                               placeholder={t("page.bom.add.placeholder.qty")}
                             />
                             <FieldError
@@ -550,6 +551,7 @@ const AddBom = () => {
                               value={line.notes}
                               onChange={(e) => updateLine(idx, "notes", e.target.value)}
                               className="h-8 text-xs"
+                              aria-label={`${t("page.bom.add.table.notes")} ${idx + 1}`}
                               placeholder={t("page.bom.add.placeholder.notes")}
                               maxLength={FIELD_LIMITS.SHORT_NOTE}
                             />

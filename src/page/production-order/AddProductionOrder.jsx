@@ -319,7 +319,7 @@ const AddProductionOrder = () => {
         <div className="form-actions">
           <Button
             type="button"
-            variant="success"
+            variant="outline"
             className="w-full sm:w-auto"
             onClick={requestLeave}>
             <X size={16} className="mr-1" /> {t("page.productionOrder.add.cancelButton")}

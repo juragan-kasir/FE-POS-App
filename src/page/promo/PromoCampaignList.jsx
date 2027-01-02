@@ -41,6 +41,7 @@ import Modal from "@/components/organism/modal";
 import { canAccess } from "@/utils/permission";
 import i18next from "i18next";
 import { formatRupiah } from "@/lib/format";
+import { formatDateShort } from "@/lib/locale";
 
 const statusOptions = [
   {
@@ -278,16 +279,9 @@ const PromoCampaignList = () => {
       accessor: "startDate",
       render: (row) => (
         <div className="text-xs">
-          <div>
-            {row.startDate && !isNaN(new Date(row.startDate).getTime())
-              ? new Date(row.startDate).toLocaleDateString()
-              : "-"}
-          </div>
+          <div>{formatDateShort(row.startDate) || "-"}</div>
           <div className="text-muted-foreground">
-            {t("common.ui.until")}{" "}
-            {row.endDate && !isNaN(new Date(row.endDate).getTime())
-              ? new Date(row.endDate).toLocaleDateString()
-              : "-"}
+            {t("common.ui.until")} {formatDateShort(row.endDate) || "-"}
           </div>
         </div>
       )
@@ -322,11 +316,7 @@ const PromoCampaignList = () => {
     {
       header: t("common.createdAt"),
       accessor: "createdAt",
-      render: (row) => (
-        <span className="text-xs">
-          {row.createdAt ? new Date(row.createdAt).toLocaleDateString() : "-"}
-        </span>
-      )
+      render: (row) => <span className="text-xs">{formatDateShort(row.createdAt) || "-"}</span>
     },
     {
       header: t("common.modifiedBy"),
@@ -336,11 +326,7 @@ const PromoCampaignList = () => {
     {
       header: t("common.updatedAt"),
       accessor: "updatedAt",
-      render: (row) => (
-        <span className="text-xs">
-          {row.updatedAt ? new Date(row.updatedAt).toLocaleDateString() : "-"}
-        </span>
-      )
+      render: (row) => <span className="text-xs">{formatDateShort(row.updatedAt) || "-"}</span>
     },
     {
       header: t("common.action"),

@@ -126,8 +126,10 @@ const PageHeader = ({
             ) : dynamicDescription ? (
               <p className="text-sm text-muted-foreground mt-1">{dynamicDescription}</p>
             ) : null}
+            {/* Not on a phone: outlet and profile are already in the top bar, and this
+                pushed the content a full row down on every page. */}
             {showMeta && (
-              <div className="flex flex-wrap items-center gap-2 mt-2">
+              <div className="mt-2 hidden flex-wrap items-center gap-2 sm:flex">
                 {roleName && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium capitalize">
                     <Tag size={11} />

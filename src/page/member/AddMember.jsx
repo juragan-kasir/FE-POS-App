@@ -302,6 +302,7 @@ const AddMember = () => {
                   value={form.address}
                   onChange={handleChange}
                   className="w-full p-4 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:ring-offset-1 focus:outline-none transition-all bg-background text-sm resize-none"
+                  aria-label={t("page.member.add.fullAddress")}
                   placeholder={t("page.member.add.addressPlaceholder")}
                   rows={4}
                   maxLength={FIELD_LIMITS.ADDRESS}

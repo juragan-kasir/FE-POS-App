@@ -93,7 +93,7 @@ export default function SetupProgressButton() {
         type="button"
         data-slot="setup"
         onClick={() => setOpen(true)}
-        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/15">
+        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/15 sm:px-3">
         <Rocket size={14} />
         <span className="hidden sm:inline">
           {t("header.startHere", { defaultValue: "Mulai di sini" })}

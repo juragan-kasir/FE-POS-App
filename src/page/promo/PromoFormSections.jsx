@@ -53,9 +53,9 @@ const PromoFormSections = ({ idPrefix, form, editor, isSuperAdmin }) => {
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           {/* ponytail: tab scroll horizontal di layar sempit */}
           <div className="overflow-x-auto -mx-1 px-1 mb-4">
-            <TabsList className="grid w-full grid-cols-6 min-w-[640px]">
+            <TabsList className="w-full">
               {TABS.map(({ value, icon: Icon, labelKey }) => (
-                <TabsTrigger key={value} value={value} className="gap-1.5">
+                <TabsTrigger key={value} value={value} className="flex-1 gap-1.5">
                   <Icon size={14} />
                   {t(labelKey)}
                 </TabsTrigger>

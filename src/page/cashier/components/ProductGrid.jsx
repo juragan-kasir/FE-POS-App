@@ -214,7 +214,7 @@ const ProductGridTile = React.memo(function ProductGridTile({
           onShowDetail(product);
         }}
         title={t("page.product.form.detail", "Detail Produk")}
-        className="absolute top-2 right-2 z-20 w-7 h-7 rounded-lg bg-background/95 border border-border/40 flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-background transition-colors shadow-sm">
+        className="absolute top-2 right-2 z-20 w-9 h-9 rounded-lg bg-background/95 border border-border/40 flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-background transition-colors shadow-sm">
         <Eye size={14} />
       </button>
     </div>
@@ -722,7 +722,7 @@ const ProductGrid = ({
             onClick={() => setInputMode("search")}
             aria-pressed={inputMode === "search"}
             aria-label={t("page.cashier.searchPlaceholder")}
-            className={`p-1.5 rounded-lg transition-all ${
+            className={`flex h-9 w-9 items-center justify-center rounded-lg transition-all ${
               inputMode === "search"
                 ? "bg-background shadow-sm text-foreground"
                 : "text-muted-foreground hover:text-foreground"
@@ -734,7 +734,7 @@ const ProductGrid = ({
             onClick={() => setInputMode("barcode")}
             aria-pressed={inputMode === "barcode"}
             aria-label={t("page.cashier.barcodePlaceholder")}
-            className={`p-1.5 rounded-lg transition-all ${
+            className={`flex h-9 w-9 items-center justify-center rounded-lg transition-all ${
               inputMode === "barcode"
                 ? "bg-background shadow-sm text-foreground"
                 : "text-muted-foreground hover:text-foreground"
@@ -810,7 +810,7 @@ const ProductGrid = ({
             onClick={() => setViewMode("grid")}
             aria-pressed={viewMode === "grid"}
             aria-label={t("page.cashier.ui.gridView")}
-            className={`p-1.5 rounded-lg transition-all ${
+            className={`flex h-9 w-9 items-center justify-center rounded-lg transition-all ${
               viewMode === "grid"
                 ? "bg-background shadow-sm text-foreground"
                 : "text-muted-foreground hover:text-foreground"
@@ -822,7 +822,7 @@ const ProductGrid = ({
             onClick={() => setViewMode("list")}
             aria-pressed={viewMode === "list"}
             aria-label={t("page.cashier.ui.listView")}
-            className={`p-1.5 rounded-lg transition-all ${
+            className={`flex h-9 w-9 items-center justify-center rounded-lg transition-all ${
               viewMode === "list"
                 ? "bg-background shadow-sm text-foreground"
                 : "text-muted-foreground hover:text-foreground"
@@ -844,7 +844,7 @@ const ProductGrid = ({
               type="button"
               aria-pressed={!categoryId}
               onClick={() => onCategoryChange("")}
-              className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${
+              className={`h-9 shrink-0 px-3 text-xs font-medium rounded-lg border transition-all ${
                 !categoryId
                   ? "bg-primary text-primary-foreground border-primary shadow-sm"
                   : "bg-card border-border/60 text-muted-foreground hover:border-border hover:text-foreground"
@@ -857,7 +857,7 @@ const ProductGrid = ({
                 key={cat.id || cat._id}
                 aria-pressed={categoryId === (cat.id || cat._id)}
                 onClick={() => onCategoryChange(cat.id || cat._id)}
-                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${
+                className={`inline-flex h-9 shrink-0 items-center gap-1.5 px-3 text-xs font-medium rounded-lg border transition-all ${
                   categoryId === (cat.id || cat._id)
                     ? "bg-primary text-primary-foreground border-primary shadow-sm"
                     : "bg-card border-border/60 text-muted-foreground hover:border-border hover:text-foreground"

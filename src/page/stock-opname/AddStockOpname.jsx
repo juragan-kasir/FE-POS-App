@@ -208,6 +208,7 @@ const LokasiSelect = ({ value, locations, loading, onChange, onAddNew, t, hasErr
         onChange(val);
       }}>
       <SelectTrigger
+        aria-label={t("page.stockOpname.form.selectLocation")}
         className={`h-9 border-0 border-b rounded-none focus:border-primary focus:border-solid shadow-none px-0 text-sm ${
           hasError ? "border-destructive" : "border-dashed border-muted-foreground/30"
         }`}>
@@ -775,6 +776,7 @@ const AddStockOpname = () => {
                               <input
                                 type="text"
                                 {...form.register(`items.${index}.kodeBarang`)}
+                                aria-label={`${t("page.stockOpname.table.kodeBarang")} ${index + 1}`}
                                 placeholder={t("page.stockOpname.form.kodePlaceholder")}
                                 className={rowInputClass(false)}
                               />
@@ -790,6 +792,7 @@ const AddStockOpname = () => {
                                       });
                                     }
                                   })}
+                                  aria-label={`${t("page.stockOpname.table.namaBarang")} ${index + 1}`}
                                   placeholder={t("page.stockOpname.form.namaPlaceholder")}
                                   className={`flex-1 bg-transparent border-0 border-b text-sm outline-none transition-colors px-0 py-1 ${
                                     rowErrors?.namaBarang
@@ -958,6 +961,7 @@ const AddStockOpname = () => {
                               <input
                                 type="text"
                                 {...form.register(`items.${index}.keterangan`)}
+                                aria-label={`${t("page.stockOpname.table.keterangan")} ${index + 1}`}
                                 placeholder={t("page.stockOpname.form.keteranganPlaceholder")}
                                 className={rowInputClass(false)}
                               />
@@ -968,8 +972,8 @@ const AddStockOpname = () => {
                                 type="button"
                                 onClick={() => removeRow(index)}
                                 disabled={fields.length <= 1}
-                                className="text-muted-foreground/30 hover:text-destructive transition-colors disabled:opacity-20">
-                                <X size={14} />
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-destructive disabled:opacity-30">
+                                <X size={16} />
                               </button>
                             </td>
                           </tr>

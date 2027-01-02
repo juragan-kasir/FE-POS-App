@@ -422,6 +422,7 @@ const DataTable = ({
                 options={pageSizeOptions.map((opt) => ({ value: String(opt), label: String(opt) }))}
                 value={String(pageSize || 10)}
                 onChange={(v) => onPageSizeChange(Number(v))}
+                aria-label={t("common.rowsPerPage", { defaultValue: "Rows per page" })}
                 placeholder="10"
                 searchPlaceholder={t("common.search.generic")}
               />
