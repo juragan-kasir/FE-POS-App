@@ -106,6 +106,7 @@ const GoodsRequestGroupEditor = ({
                   <DecimalInput
                     value={item.qty}
                     onChange={(qty) => onItemChange(iIdx, "qty", qty)}
+                    aria-label={`${t("page.goodsRequest.add.table.qty")} ${iIdx + 1}`}
                     className="h-8 text-xs text-center w-20 mx-auto"
                     placeholder="0"
                   />
@@ -125,6 +126,7 @@ const GoodsRequestGroupEditor = ({
                   <Input
                     value={item.notes || ""}
                     onChange={(e) => onItemChange(iIdx, "notes", e.target.value)}
+                    aria-label={`${t("page.goodsRequest.add.form.notesLabel")} ${iIdx + 1}`}
                     className="h-8 text-xs"
                     placeholder={t("page.goodsRequest.add.placeholder.notes")}
                     maxLength={FIELD_LIMITS.SHORT_NOTE}
@@ -135,7 +137,7 @@ const GoodsRequestGroupEditor = ({
                     aria-label={t("common.delete")}
                     type="button"
                     onClick={() => onRemoveItem(iIdx)}
-                    className="text-muted-foreground/40 hover:text-destructive">
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:text-destructive">
                     <Trash2 size={14} />
                   </button>
                 </td>

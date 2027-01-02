@@ -419,7 +419,7 @@ const EditMemberTier = () => {
                 </h3>
               </div>
               <div className="space-y-3" id="perks-list">
-                {formData.perks.map((perk) => (
+                {formData.perks.map((perk, index) => (
                   <div key={perk.id} className="flex items-center gap-2 group">
                     <div className="group flex-1 relative">
                       <CheckCircle
@@ -434,6 +434,7 @@ const EditMemberTier = () => {
                         value={perk.text}
                         onChange={(e) => handlePerkChange(perk.id, e.target.value)}
                         className="w-full bg-background border border-border rounded-lg pl-10 pr-3 py-2.5 focus:ring-2 focus:ring-primary focus:ring-offset-1 focus:outline-none transition-all text-sm disabled:opacity-50"
+                        aria-label={`${t("page.memberTier.edit.benefits")} ${index + 1}`}
                         placeholder={t("page.memberTier.edit.perkPlaceholder")}
                         maxLength={FIELD_LIMITS.SHORT_NOTE}
                       />
@@ -544,7 +545,7 @@ const EditMemberTier = () => {
             </div>
 
             <div className="bg-secondary/10 border border-secondary/20 rounded-xl p-4 flex gap-3">
-              <Info size={18} className="text-secondary mt-0.5 text-base" />
+              <Info size={18} className="text-muted-foreground mt-0.5 text-base" />
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {t("page.memberTier.add.footerHint")}
               </p>

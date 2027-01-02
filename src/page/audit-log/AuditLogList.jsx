@@ -15,9 +15,28 @@ import NoStore from "@/components/ui/NoStore";
 import { getAuditLogs } from "@/services/auditLog";
 import { useLocations } from "@/queries/useLocations";
 import PageHeader from "@/components/ui/PageHeader";
+import { formatDateTimeShort } from "@/lib/locale";
+import { auditName } from "@/utils/auditNames";
+
+const ACTIONS = [
+  "create",
+  "update",
+  "delete",
+  "approve",
+  "reject",
+  "import",
+  "void",
+  "payment",
+  "refund",
+  "login",
+  "status_change",
+  "report_export",
+  "receipt_read"
+];
 
 const AuditLogList = () => {
   const { t } = useTranslation();
+  const codeName = (group, code) => auditName(t, group, code);
 
   const [cookie] = useCookies();
   const user = cookie?.user;
@@ -146,19 +165,7 @@ const AuditLogList = () => {
                     }}
                     options={[
                       { value: "", label: t("page.auditLog.allActions") },
-                      { value: "create", label: "CREATE" },
-                      { value: "update", label: "UPDATE" },
-                      { value: "delete", label: "DELETE" },
-                      { value: "approve", label: "APPROVE" },
-                      { value: "reject", label: "REJECT" },
-                      { value: "import", label: "IMPORT" },
-                      { value: "void", label: "VOID" },
-                      { value: "payment", label: "PAYMENT" },
-                      { value: "refund", label: "REFUND" },
-                      { value: "login", label: "LOGIN" },
-                      { value: "status_change", label: "STATUS CHANGE" },
-                      { value: "report_export", label: "REPORT EXPORT" },
-                      { value: "receipt_read", label: "RECEIPT READ" }
+                      ...ACTIONS.map((a) => ({ value: a, label: codeName("action", a) }))
                     ]}
                     className="w-full sm:w-48"
                   />
@@ -246,17 +253,17 @@ const AuditLogList = () => {
                                                   ? "bg-violet-100 text-violet-700"
                                                   : "bg-muted text-muted-foreground"
                             }`}>
-                            {log.action?.toUpperCase()}
+                            {codeName("action", log.action)}
                           </span>
-                          <span className="font-bold text-sm font-mono text-primary">
-                            {log.entity}
+                          <span className="text-sm font-semibold text-primary">
+                            {codeName("entity", log.entity)}
                             {log.entityId && (
-                              <span className="text-muted-foreground">:#{log.entityId}</span>
+                              <span className="text-muted-foreground"> #{log.entityId}</span>
                             )}
                           </span>
                           <span className="px-2 py-0.5 bg-muted text-xs rounded">
                             <Clock size={10} className="mr-1 inline" />
-                            {new Date(log.createdAt).toLocaleString("id-ID")}
+                            {formatDateTimeShort(log.createdAt)}
                           </span>
                         </div>
                         <div className="mt-2 text-sm text-muted-foreground">

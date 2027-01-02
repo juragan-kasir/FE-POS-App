@@ -148,7 +148,7 @@ const StockForecast = () => {
         title={t("page.stockForecast.title")}>
         {isSuperAdmin && (
           <Select value={store} onValueChange={setStore}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-[180px]" aria-label={t("page.table.form.storePlaceholder")}>
               <SelectValue placeholder={t("page.table.form.storePlaceholder")} />
             </SelectTrigger>
             <SelectContent>

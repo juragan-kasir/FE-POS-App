@@ -235,7 +235,7 @@ const StockOpnameList = () => {
       align: "center",
       render: (item) => (
         <div className="flex items-center justify-center gap-2">
-          <div className="w-7 h-7 rounded-full bg-secondary/20 text-secondary flex items-center justify-center text-xs font-bold">
+          <div className="w-7 h-7 rounded-full bg-muted text-foreground flex items-center justify-center text-xs font-bold">
             {item.auditor
               ?.split(" ")
               .map((n) => n[0])

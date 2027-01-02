@@ -695,23 +695,23 @@ const AddLocation = () => {
             className="p-6">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <div className="overflow-x-auto -mx-1 px-1 mb-4">
-                <TabsList className="grid w-full grid-cols-4 min-w-[560px]">
-                  <TabsTrigger value="informasi" className="gap-1.5">
+                <TabsList className="w-full">
+                  <TabsTrigger value="informasi" className="flex-1 gap-1.5">
                     <MapPin size={14} />
                     {t("page.location.form.tabInformasi")}
                     <span className={`w-2 h-2 rounded-full ${locationTabDot(locationTabs[0])}`} />
                   </TabsTrigger>
-                  <TabsTrigger value="alamat" className="gap-1.5">
+                  <TabsTrigger value="alamat" className="flex-1 gap-1.5">
                     <Home size={14} />
                     {t("page.location.form.tabAlamat")}
                     <span className={`w-2 h-2 rounded-full ${locationTabDot(locationTabs[1])}`} />
                   </TabsTrigger>
-                  <TabsTrigger value="pengaturan" className="gap-1.5">
+                  <TabsTrigger value="pengaturan" className="flex-1 gap-1.5">
                     <Settings size={14} />
                     {t("page.location.form.tabPengaturan")}
                     <span className={`w-2 h-2 rounded-full ${locationTabDot(locationTabs[2])}`} />
                   </TabsTrigger>
-                  <TabsTrigger value="lainnya" className="gap-1.5">
+                  <TabsTrigger value="lainnya" className="flex-1 gap-1.5">
                     <MoreHorizontal size={14} />
                     {t("page.location.form.tabLainnya")}
                     <span className={`w-2 h-2 rounded-full ${locationTabDot(locationTabs[3])}`} />

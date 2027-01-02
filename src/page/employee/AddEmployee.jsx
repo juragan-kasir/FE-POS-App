@@ -532,36 +532,36 @@ const AddEmployee = () => {
                     <div className="col-span-12 space-y-6">
                       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                         <div className="overflow-x-auto -mx-1 px-1 mb-4">
-                          <TabsList className="grid w-full grid-cols-5 min-w-[680px]">
-                            <TabsTrigger value="profile" className="gap-1.5">
+                          <TabsList className="w-full">
+                            <TabsTrigger value="profile" className="flex-1 gap-1.5">
                               <User size={14} />
                               {t("page.employee.add.personalInfo")}
                               <span
                                 className={`w-2 h-2 rounded-full ${employeeTabDot(employeeTabs[0])}`}
                               />
                             </TabsTrigger>
-                            <TabsTrigger value="account" className="gap-1.5">
+                            <TabsTrigger value="account" className="flex-1 gap-1.5">
                               <Lock size={14} />
                               {t("page.employee.add.accountSection")}
                               <span
                                 className={`w-2 h-2 rounded-full ${employeeTabDot(employeeTabs[1])}`}
                               />
                             </TabsTrigger>
-                            <TabsTrigger value="employment" className="gap-1.5">
+                            <TabsTrigger value="employment" className="flex-1 gap-1.5">
                               <Briefcase size={14} />
                               {t("page.employee.add.jobInfo")}
                               <span
                                 className={`w-2 h-2 rounded-full ${employeeTabDot(employeeTabs[2])}`}
                               />
                             </TabsTrigger>
-                            <TabsTrigger value="salary" className="gap-1.5">
+                            <TabsTrigger value="salary" className="flex-1 gap-1.5">
                               <DollarSign size={14} />
                               {t("page.employee.add.salarySection")}
                               <span
                                 className={`w-2 h-2 rounded-full ${employeeTabDot(employeeTabs[3])}`}
                               />
                             </TabsTrigger>
-                            <TabsTrigger value="documents" className="gap-1.5">
+                            <TabsTrigger value="documents" className="flex-1 gap-1.5">
                               <FileTextIcon size={14} />
                               {t("page.employee.add.documents")}
                               <span
@@ -1244,6 +1244,11 @@ const AddEmployee = () => {
                                       <button
                                         type="button"
                                         onClick={() => setShowPassword(!showPassword)}
+                                        aria-label={t(
+                                          showPassword
+                                            ? "page.login.hidePassword"
+                                            : "page.login.showPassword"
+                                        )}
                                         className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground cursor-pointer">
                                         {showPassword ? (
                                           <Eye size={18} className="text-base" />

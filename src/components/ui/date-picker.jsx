@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { Calendar } from "./calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { useFormItemField } from "@/components/ui/form-item-context";
 
 function DatePicker({
   id,
@@ -51,12 +52,15 @@ function DatePicker({
     return dateOnly < minOnly;
   };
 
+  const field = useFormItemField(id);
+
   return (
     <div className={cn("relative", className)}>
       <Popover>
         <PopoverTrigger asChild>
           <Button
-            id={id}
+            id={field.id}
+            aria-labelledby={field.labelledBy}
             variant="outline"
             disabled={disabled}
             className={cn(

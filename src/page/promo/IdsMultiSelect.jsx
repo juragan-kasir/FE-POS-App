@@ -37,6 +37,7 @@ const IdsMultiSelect = ({
             variant="outline"
             role="combobox"
             aria-expanded={open}
+            aria-label={value.length > 0 ? `${value.length} ${selectedLabel}` : placeholder}
             disabled={loading}
             className="w-full justify-between font-normal h-10 bg-background">
             <span className="truncate text-muted-foreground">

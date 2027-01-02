@@ -15,6 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { ScrollArea } from "@/components/ui/scroll-area";
 import i18next from "i18next";
 import { useTranslation } from "react-i18next";
+import { useFormItemField } from "@/components/ui/form-item-context";
 
 function generateTimeSlots() {
   const slots = [];
@@ -64,13 +65,17 @@ export const TimePicker = React.forwardRef(function TimePicker(
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
 
+  const field = useFormItemField(id);
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild disabled={disabled}>
         <Button
-          id={id}
+          id={field.id}
           variant="outline"
           role="combobox"
+          // A combobox is not named by its text: the field label (via id) or this names it.
+          aria-label={field.id ? undefined : [placeholder, value].filter(Boolean).join(": ")}
           aria-expanded={open}
           disabled={disabled}
           className={cn(

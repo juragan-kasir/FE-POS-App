@@ -9,7 +9,9 @@ const ActionLegend = ({ items = [], className }) => {
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-x-5 gap-y-1.5 px-4 py-2.5 border-b border-border bg-muted/30",
+        // On a phone the row actions sit in a menu with their names, and the
+        // "Legenda" button under the table still opens the full list.
+        "hidden flex-wrap items-center gap-x-5 gap-y-1.5 px-4 py-2.5 border-b border-border bg-muted/30 sm:flex",
         className
       )}>
       <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">

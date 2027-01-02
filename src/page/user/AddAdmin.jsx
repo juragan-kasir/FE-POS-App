@@ -232,6 +232,9 @@ const AddAdmin = () => {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
+                      aria-label={t(
+                        showPassword ? "page.login.hidePassword" : "page.login.showPassword"
+                      )}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground cursor-pointer">
                       {showPassword ? (
                         <Eye size={18} className="text-base" />

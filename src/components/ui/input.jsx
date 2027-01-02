@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useFormItemField } from "@/components/ui/form-item-context";
 import {
   LengthCounter,
   atLimitClass,
@@ -65,11 +66,13 @@ const CountedInput = React.forwardRef(
 CountedInput.displayName = "CountedInput";
 
 const Input = React.forwardRef(
-  ({ className, containerClassName, unstyled, showCount = true, type, ...props }, ref) => {
+  ({ className, containerClassName, unstyled, showCount = true, type, id, ...props }, ref) => {
+    const field = useFormItemField(id);
     if (showCount && hasLengthCounter(props.maxLength, type)) {
       return (
         <CountedInput
           ref={ref}
+          id={field.id}
           type={type}
           className={className}
           containerClassName={containerClassName}
@@ -79,7 +82,13 @@ const Input = React.forwardRef(
       );
     }
     return (
-      <input type={type} className={cn(!unstyled && inputClass, className)} ref={ref} {...props} />
+      <input
+        id={field.id}
+        type={type}
+        className={cn(!unstyled && inputClass, className)}
+        ref={ref}
+        {...props}
+      />
     );
   }
 );

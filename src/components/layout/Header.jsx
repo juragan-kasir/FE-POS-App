@@ -151,7 +151,7 @@ const StoreSelector = ({ cookie }) => {
         aria-expanded={open}
         aria-label={`${t("header.selectStore")}: ${storeName}`}
         title={storeName}
-        className="flex h-10 w-full max-w-[9.5rem] items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 text-sm transition-colors hover:bg-accent sm:max-w-[16rem]">
+        className="flex h-10 w-full max-w-[9.5rem] items-center gap-1 rounded-lg border border-border bg-muted/50 px-2 text-sm transition-colors hover:bg-accent sm:gap-2 sm:px-3 sm:max-w-[16rem]">
         <Building2 size={16} className="hidden shrink-0 text-primary sm:block" />
         <span className="min-w-0 truncate font-medium text-foreground">
           {isLoading ? "…" : storeName}
@@ -270,7 +270,8 @@ export const UserDropdown = () => {
     <button
       type="button"
       onClick={onClick}
-      className="h-7 w-7 sm:h-8 sm:w-8 rounded-full overflow-hidden border-2 border-primary flex items-center justify-center bg-accent text-foreground text-xs font-bold shrink-0 hover:brightness-90 transition-all">
+      aria-label={`${userFullName} · ${userRoleName}`}
+      className="h-9 w-9 rounded-full overflow-hidden border-2 border-primary flex items-center justify-center bg-accent text-foreground text-xs font-bold shrink-0 hover:brightness-90 transition-all">
       {userImage ? (
         <img src={userImage} alt={userName} className="h-full w-full object-cover" />
       ) : (
@@ -482,9 +483,13 @@ export const NotificationBell = () => {
     <button
       type="button"
       data-tour="header-notification"
-      aria-label={t("header.notifications")}
+      aria-label={
+        localUnread > 0
+          ? `${t("header.notifications")}: ${localUnread > 99 ? "99+" : localUnread}`
+          : t("header.notifications")
+      }
       onClick={handleClick}
-      className="relative p-1.5 sm:p-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+      className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
       <Bell size={16} className="sm:size-[18px]" />
       {localUnread > 0 && (
         <span className="absolute -top-0.5 -right-0.5 min-w-[16px] sm:min-w-[18px] h-[16px] sm:h-[18px] flex items-center justify-center bg-destructive text-destructive-foreground text-[9px] sm:text-[10px] font-bold rounded-full px-1 leading-none shadow-sm">
@@ -634,8 +639,9 @@ const Header = ({
       </div>
       <SetupProgressButton />
 
-      <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
-        <div data-slot="extra" className="flex items-center gap-1 sm:gap-1.5">
+      {/* shrink-0: on a phone the outlet name gives way, never the last button (the profile). */}
+      <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-2">
+        <div data-slot="extra" className="flex items-center gap-0 sm:gap-1.5">
           <button
             type="button"
             data-tour="header-search"

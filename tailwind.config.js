@@ -100,6 +100,17 @@ module.exports = {
           foreground: "hsl(var(--card-foreground))"
         }
       },
+      // text-*-600 only (not bg/border): the stock 600 shades are 2.9-3.8:1 on white,
+      // too faint for amounts and status words. Values per theme are in index.css.
+      textColor: {
+        green: { 600: "rgb(var(--status-text-green) / <alpha-value>)" },
+        emerald: { 600: "rgb(var(--status-text-emerald) / <alpha-value>)" },
+        amber: { 600: "rgb(var(--status-text-amber) / <alpha-value>)" },
+        orange: { 600: "rgb(var(--status-text-orange) / <alpha-value>)" },
+        yellow: { 600: "rgb(var(--status-text-yellow) / <alpha-value>)" },
+        red: { 600: "rgb(var(--status-text-red) / <alpha-value>)" },
+        lime: { 600: "rgb(var(--status-text-lime) / <alpha-value>)" }
+      },
       spacing: {
         xs: "4px",
         md: "16px",

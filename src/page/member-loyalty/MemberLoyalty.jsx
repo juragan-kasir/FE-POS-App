@@ -164,7 +164,7 @@ const MemberLoyalty = () => {
         title={t("page.memberLoyalty.title")}>
         {isSuperAdmin && (
           <Select value={store} onValueChange={setStore}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-[180px]" aria-label={t("page.table.form.storePlaceholder")}>
               <SelectValue placeholder={t("page.table.form.storePlaceholder")} />
             </SelectTrigger>
             <SelectContent>

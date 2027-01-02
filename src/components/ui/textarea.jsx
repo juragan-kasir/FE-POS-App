@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useFormItemField } from "@/components/ui/form-item-context";
 import { LengthCounter, atLimitClass, useLengthCount } from "@/components/ui/length-counter";
 
 const textareaClass =
@@ -38,11 +39,13 @@ const CountedTextarea = React.forwardRef(
 CountedTextarea.displayName = "CountedTextarea";
 
 const Textarea = React.forwardRef(
-  ({ className, containerClassName, unstyled, showCount = true, ...props }, ref) => {
+  ({ className, containerClassName, unstyled, showCount = true, id, ...props }, ref) => {
+    const field = useFormItemField(id);
     if (showCount && Number.isInteger(props.maxLength) && props.maxLength > 0) {
       return (
         <CountedTextarea
           ref={ref}
+          id={field.id}
           className={className}
           containerClassName={containerClassName}
           unstyled={unstyled}
@@ -50,7 +53,14 @@ const Textarea = React.forwardRef(
         />
       );
     }
-    return <textarea className={cn(!unstyled && textareaClass, className)} ref={ref} {...props} />;
+    return (
+      <textarea
+        id={field.id}
+        className={cn(!unstyled && textareaClass, className)}
+        ref={ref}
+        {...props}
+      />
+    );
   }
 );
 Textarea.displayName = "Textarea";

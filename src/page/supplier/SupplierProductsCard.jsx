@@ -387,7 +387,7 @@ const SupplierProductsCard = ({
 
   return (
     <Card className="p-6 space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-foreground">
             {t("page.supplier.products.title")}
@@ -396,7 +396,7 @@ const SupplierProductsCard = ({
             {t("page.supplier.products.description")}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant="success"

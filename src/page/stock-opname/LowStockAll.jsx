@@ -23,7 +23,6 @@ import AbortController from "@/components/organism/abort-controller";
 import { TipsCard } from "@/components/ui/tips-card";
 import StatCard from "@/components/ui/StatCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useSidebar } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import Modal from "@/components/organism/modal";
 import { toast } from "sonner";
@@ -36,7 +35,6 @@ const LowStockAll = () => {
   const [cookie] = useCookies();
   const user = cookie?.user;
   const isSuperAdmin = user?.roleType === "super_admin";
-  const sidebarCollapsed = useSidebar();
   const queryClient = useQueryClient();
   const [confirmModal, setConfirmModal] = useState(false);
   const [page, setPage] = usePageParam();
@@ -311,16 +309,9 @@ const LowStockAll = () => {
         <NoStore />
       ) : (
         <>
-          <div className="flex flex-wrap gap-4">
-            {statCards.map((card, i) => (
-              <div
-                key={i}
-                style={{
-                  width: `calc((100% - ${sidebarCollapsed ? 4 : 2}rem) / ${sidebarCollapsed ? 5 : 3})`,
-                  transition: "width 300ms ease"
-                }}>
-                <StatCard {...card} />
-              </div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+            {statCards.map((card) => (
+              <StatCard key={card.label ?? card.title} {...card} />
             ))}
           </div>
 

@@ -242,7 +242,7 @@ const StockAdjustment = () => {
                             id="stock-adjustment-product"
                             variant="outline"
                             role="combobox"
-                            className="w-full justify-between h-9">
+                            className="h-9 w-full min-w-0 justify-between">
                             {field.value
                               ? `${field.value.nameProduct} (${t("page.stockAdjustment.form.stockAvailable")}: ${formatQty(field.value.stock)})`
                               : t("page.stockAdjustment.form.productPlaceholder")}
@@ -298,7 +298,9 @@ const StockAdjustment = () => {
                       name="sign"
                       render={({ field }) => (
                         <Select value={field.value} onValueChange={field.onChange}>
-                          <SelectTrigger className="w-14 h-9">
+                          <SelectTrigger
+                            className="w-14 h-9"
+                            aria-label={t("page.stockAdjustment.form.sign")}>
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent className="w-14 max-w-14">

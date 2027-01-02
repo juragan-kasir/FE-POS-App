@@ -411,20 +411,20 @@ const EditIngredient = () => {
               {/* ponytail: tab layout pola /add-supplier */}
               <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <div className="overflow-x-auto -mx-1 px-1 mb-4">
-                  <TabsList className="grid w-full grid-cols-4 min-w-[480px]">
-                    <TabsTrigger value="informasi" className="gap-1.5">
+                  <TabsList className="w-full">
+                    <TabsTrigger value="informasi" className="flex-1 gap-1.5">
                       <Info size={14} />
                       {t("page.ingredient.add.sectionInformasi")}
                     </TabsTrigger>
-                    <TabsTrigger value="konversi" className="gap-1.5">
+                    <TabsTrigger value="konversi" className="flex-1 gap-1.5">
                       <ArrowRightLeft size={14} />
                       {t("page.ingredient.form.sectionKonversi")}
                     </TabsTrigger>
-                    <TabsTrigger value="stok" className="gap-1.5">
+                    <TabsTrigger value="stok" className="flex-1 gap-1.5">
                       <Package size={14} />
                       {t("page.ingredient.form.sectionStok")}
                     </TabsTrigger>
-                    <TabsTrigger value="status" className="gap-1.5">
+                    <TabsTrigger value="status" className="flex-1 gap-1.5">
                       <ToggleLeft size={14} />
                       {t("page.ingredient.form.sectionStatus")}
                     </TabsTrigger>

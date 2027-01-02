@@ -211,7 +211,7 @@ const EditCategory = () => {
           <div className="form-actions">
             <Button
               type="button"
-              variant="success"
+              variant="outline"
               onClick={requestLeave}
               className="w-full sm:w-auto justify-center">
               <X size={16} className="mr-1" />

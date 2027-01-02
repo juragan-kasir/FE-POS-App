@@ -38,9 +38,9 @@ const SupplierFormTabs = ({
     <Tabs value={activeTab} onValueChange={setActiveTab}>
       {/* ponytail: tab scroll horizontal di layar sempit */}
       <div className="overflow-x-auto -mx-1 px-1">
-        <TabsList className="grid w-full grid-cols-4 min-w-[440px]">
+        <TabsList className="w-full">
           {TABS.map(({ value, icon: Icon, labelKey, fallback }) => (
-            <TabsTrigger key={value} value={value} className="gap-1.5">
+            <TabsTrigger key={value} value={value} className="flex-1 gap-1.5">
               <Icon size={14} />
               {t(labelKey, fallback)}
             </TabsTrigger>

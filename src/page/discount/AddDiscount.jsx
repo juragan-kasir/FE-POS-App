@@ -1159,6 +1159,11 @@ function ProductMultiSelect({ products, value, onChange }) {
             variant="outline"
             role="combobox"
             aria-expanded={open}
+            aria-label={
+              selectedIds.length > 0
+                ? `${selectedIds.length} ${t("page.discount.form.productSelected")}`
+                : t("page.discount.form.selectProduct")
+            }
             className="w-full justify-between font-normal h-10">
             <span className="truncate text-muted-foreground">
               {selectedIds.length > 0

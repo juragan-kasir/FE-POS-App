@@ -500,22 +500,25 @@ const AddGoodsReceipt = () => {
               if (v === "informasi" || hasSelectedPo) setActiveTab(v);
             }}>
             <div className="overflow-x-auto -mx-1 px-1 mb-4">
-              <TabsList className="grid w-full grid-cols-4 min-w-[480px]">
-                <TabsTrigger value="informasi" className="gap-1.5">
+              <TabsList className="w-full">
+                <TabsTrigger value="informasi" className="flex-1 gap-1.5">
                   <Package size={14} />
                   {t("page.goodsReceipt.add.tabs.info")}
                 </TabsTrigger>
-                <TabsTrigger value="items" disabled={!hasSelectedPo} className="gap-1.5">
+                <TabsTrigger value="items" disabled={!hasSelectedPo} className="flex-1 gap-1.5">
                   <ClipboardCheck size={14} />
                   {t("page.goodsReceipt.add.tabs.items")}
                   {!hasSelectedPo && <Lock size={10} className="ml-1 opacity-50" />}
                 </TabsTrigger>
-                <TabsTrigger value="dokumentasi" disabled={!hasSelectedPo} className="gap-1.5">
+                <TabsTrigger
+                  value="dokumentasi"
+                  disabled={!hasSelectedPo}
+                  className="flex-1 gap-1.5">
                   <FileText size={14} />
                   {t("page.goodsReceipt.add.tabs.documentation")}
                   {!hasSelectedPo && <Lock size={10} className="ml-1 opacity-50" />}
                 </TabsTrigger>
-                <TabsTrigger value="ringkasan" disabled={!hasSelectedPo} className="gap-1.5">
+                <TabsTrigger value="ringkasan" disabled={!hasSelectedPo} className="flex-1 gap-1.5">
                   <History size={14} />
                   {t("page.goodsReceipt.add.tabs.summary")}
                   {!hasSelectedPo && <Lock size={10} className="ml-1 opacity-50" />}

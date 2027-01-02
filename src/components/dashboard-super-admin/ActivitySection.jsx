@@ -10,6 +10,7 @@ import {
 import SectionCard from "./SectionCard";
 import { useTranslation } from "react-i18next";
 import { formatCurrencyRupiah } from "@/utils/formatter-currency";
+import { auditName } from "@/utils/auditNames";
 
 const ActivitySection = ({ activity }) => {
   const { t, i18n } = useTranslation();
@@ -149,12 +150,12 @@ const ActivitySection = ({ activity }) => {
                 <span className="text-sm font-medium text-foreground truncate">
                   {a.userName || t("page.dashboardSuperAdmin.activity.system")}
                 </span>
-                <span className="text-xs font-semibold uppercase bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400 px-1.5 py-0.5 rounded shrink-0">
-                  {a.action}
+                <span className="text-xs font-semibold bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400 px-1.5 py-0.5 rounded shrink-0">
+                  {auditName(t, "action", a.action)}
                 </span>
               </div>
               <p className="text-xs text-muted-foreground truncate">
-                {a.entity}
+                {auditName(t, "entity", a.entity)}
                 {a.entityId ? ` #${a.entityId}` : ""}
                 {a.description ? ` — ${a.description}` : ""}
               </p>

@@ -756,6 +756,7 @@ const OrderPicker = ({ isLoading, orders, onSelect }) => {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          aria-label={t("page.salesReturn.create.selectOrder.searchPlaceholder")}
           placeholder={t("page.salesReturn.create.selectOrder.searchPlaceholder")}
           className="w-full h-10 pl-9 pr-3 border rounded-lg text-sm bg-background focus:outline-none focus:ring-2 focus:ring-primary"
         />

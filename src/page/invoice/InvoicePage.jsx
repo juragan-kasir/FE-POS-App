@@ -677,6 +677,7 @@ const InvoicePage = () => {
                     <Textarea
                       value={footerText}
                       onChange={(e) => setFooterText(e.target.value)}
+                      aria-label={t("page.invoice.footer")}
                       placeholder={t("page.invoice.footerPlaceholder")}
                       className="text-sm min-h-[80px]"
                       rows={4}
